@@ -393,8 +393,9 @@ $("#go").onclick = () => {
 function done(s) {
   fanfare(); speak("今天吃" + s.n); $("#cheer").textContent = "就決定是你了！";
   $("#result").innerHTML = `<div class="note">今天就吃</div>` + placeHead(s, true) +
-    `<div class="row"><button class="btn red" id="seeit">看評分、評論、地圖</button><a class="btn" href="${esc(gDir(s))}" target="_blank" rel="noopener">導航過去</a><button class="btn ghost" id="again">再轉一次</button></div>`;
+    `<div id="rg" style="margin-top:8px"></div><div class="row"><button class="btn red" id="seeit">看評論、照片</button><a class="btn" href="${esc(gDir(s))}" target="_blank" rel="noopener">導航過去</a><button class="btn ghost" id="again">再轉一次</button></div>`;
   $("#result").classList.add("on");
+  if (CFG.mapsKey) renderGoogle(s, $("#rg"), false);
   $("#seeit").onclick = () => openPlace(s);
   $("#again").onclick = () => $("#go").click();
 }
@@ -465,16 +466,89 @@ $("#shops").onclick = e => { const c = e.target.closest("[data-open]"); if (c) {
 $("#shops").onkeydown = e => { if (e.key === "Enter") $("#shops").onclick(e); };
 $("#q").oninput = () => { shown = PAGE; renderShops(); }; $("#sort").onchange = () => { if ($("#sort").value === "near" && !me) locate(); renderShops(); };
 
+
+// ---------- Google 地圖即時資料（有設定金鑰才會用；每日用量上限設在免費額度內） ----------
+// 依 Google 條款，評分、評論、照片不能存起來，只放在這次開啟頁面的記憶體裡。
+let gLib = null, gLoading = null, gOut = false;
+const gMem = new Map();
+function loadGoogle() {
+  if (!CFG.mapsKey) return Promise.resolve(null);
+  if (gLoading) return gLoading;
+  gLoading = new Promise(res => {
+    window.__tsfMaps = async () => { try { gLib = await google.maps.importLibrary("places"); res(gLib); } catch (e) { res(null); } };
+    window.gm_authFailure = () => { gLib = null; res(null); };
+    const sc = document.createElement("script");
+    sc.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(CFG.mapsKey)}&v=weekly&language=zh-TW&region=TW&loading=async&callback=__tsfMaps`;
+    sc.async = true; sc.onerror = () => res(null); document.head.appendChild(sc);
+  });
+  return gLoading;
+}
+const G_FIELDS = ["id", "displayName", "rating", "userRatingCount", "priceLevel", "priceRange", "businessStatus", "googleMapsURI", "formattedAddress", "reviews", "photos"];
+async function googleInfo(s) {
+  if (gMem.has(s.id)) return gMem.get(s.id);
+  if (gOut) return { err: "quota" };
+  const lib = await loadGoogle(); if (!lib) return { err: "off" };
+  const req = { textQuery: s.n + (s.lat ? "" : " 淡水"), language: "zh-TW", region: "tw", maxResultCount: 1 };
+  if (s.lat) req.locationBias = { center: { lat: s.lat, lng: s.lon }, radius: 300 };
+  let places;
+  try { ({ places } = await lib.Place.searchByText({ ...req, fields: G_FIELDS })); }
+  catch (e) {
+    const m = String(e && (e.message || e));
+    if (/RESOURCE_EXHAUSTED|quota|429/i.test(m)) { gOut = true; return { err: "quota" }; }
+    try { ({ places } = await lib.Place.searchByText({ ...req, fields: G_FIELDS.filter(f => f !== "priceRange") })); }
+    catch (e2) { console.error(e2); if (/RESOURCE_EXHAUSTED|quota|429/i.test(String(e2.message))) { gOut = true; return { err: "quota" }; } return { err: "fail" }; }
+  }
+  const p = places && places[0];
+  const r = p ? { p, far: s.lat && p.location ? distM({ lat: s.lat, lon: s.lon }, { lat: p.location.lat(), lon: p.location.lng() }) > 400 : false } : { err: "none" };
+  gMem.set(s.id, r); return r;
+}
+function gPrice(p) {
+  const pr = p.priceRange, num = x => x && (x.units != null ? Number(x.units) : null);
+  if (pr && (pr.startPrice || pr.endPrice)) { const a = num(pr.startPrice), b = num(pr.endPrice); if (a != null || b != null) return `$${a ?? ""}${b != null ? "–" + b : "+"}`; }
+  const lv = String(p.priceLevel || "");
+  return /VERY_EXPENSIVE/.test(lv) ? "$$$$" : /INEXPENSIVE/.test(lv) ? "$" : /MODERATE/.test(lv) ? "$$" : /EXPENSIVE/.test(lv) ? "$$$" : "";
+}
+async function renderGoogle(s, el, full) {
+  if (!CFG.mapsKey) { el.innerHTML = `<iframe class="embed" src="${esc(gEmbed(s))}" title="${esc(s.n)} 的 Google 地圖" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`; return; }
+  el.innerHTML = `<p class="note">讀取 Google 評分中…</p>`;
+  const r = await googleInfo(s);
+  if (r.err) {
+    el.innerHTML = `<p class="note">${r.err === "quota" ? "今天的 Google 免費查詢次數用完了，明天會恢復。" : r.err === "none" ? "Google 地圖上找不到這家店。" : "Google 資料暫時讀不到。"}<a href="${esc(gSearch(s))}" target="_blank" rel="noopener">直接到 Google 地圖看</a></p>`;
+    return;
+  }
+  const p = r.p, bs = String(p.businessStatus || "OPERATIONAL"), price = gPrice(p), url = (p.googleMapsURI || "").startsWith("https://") ? p.googleMapsURI : gSearch(s);
+  let html = `<div class="score"><b>★ ${p.rating ? p.rating.toFixed(1) : "–"}</b><span>${(p.userRatingCount || 0).toLocaleString("zh-TW")} 則 Google 評論</span>${price ? `<span class="tag">Google 價位 ${esc(price)}</span>` : ""}
+    ${bs === "CLOSED_PERMANENTLY" ? '<span class="tag warn">Google 顯示：永久歇業</span>' : bs === "CLOSED_TEMPORARILY" ? '<span class="tag warn">Google 顯示：暫停營業</span>' : ""}</div>
+    ${r.far || (p.displayName && p.displayName !== s.n) ? `<p class="note">Google 上對到的是「${esc(p.displayName || "")}」${p.formattedAddress ? "（" + esc(p.formattedAddress) + "）" : ""}，請確認是不是同一家。</p>` : ""}`;
+  if (full) {
+    const ph = (p.photos || [])[0];
+    if (ph) {
+      try {
+        const au = (ph.authorAttributions || [])[0];
+        html += `<img class="photo" style="margin-top:8px;max-height:280px;object-fit:cover" src="${esc(ph.getURI({ maxWidth: 800, maxHeight: 600 }))}" alt="${esc(s.n)} 的 Google 照片" loading="lazy">` +
+          (au ? `<div class="attr">照片：${(au.uri || "").startsWith("https://") ? `<a href="${esc(au.uri)}" target="_blank" rel="noopener">${esc(au.displayName || "Google 使用者")}</a>` : esc(au.displayName || "")}</div>` : "");
+      } catch (e) { }
+    }
+    const rv = p.reviews || [];
+    html += rv.length ? rv.map(x => {
+      const a = x.authorAttribution || {}, u = (a.uri || "").startsWith("https://") ? a.uri : "";
+      return `<div class="rv"><div><span class="stars">${"★".repeat(Math.round(x.rating || 0))}</span> <span class="note">${esc(x.relativePublishTimeDescription || "")}</span></div><div>${esc(x.text || "")}</div><div class="note">— ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(a.displayName || "Google 使用者")}</a>` : esc(a.displayName || "Google 使用者")}</div></div>`;
+    }).join("") : "";
+    html += `<p class="attr">資料來源：Google 地圖・Google 最多提供 5 則評論，<a href="${esc(url)}" target="_blank" rel="noopener">到 Google 地圖看全部</a></p>`;
+  }
+  el.innerHTML = html;
+}
+
 // ---------- 店家頁 ----------
 async function openPlace(s) {
   const st = stat(s), body = $("#pbody");
   body.innerHTML = placeHead(s, true) + `
    <div class="row" style="justify-content:flex-start"><a class="btn" href="${esc(gDir(s))}" target="_blank" rel="noopener">導航過去</a><button class="btn red" id="peat">記一餐 / 寫評論</button><a class="btn ghost" href="${esc(gSearch(s))}" target="_blank" rel="noopener">Google 評論</a></div>
-   <h3 style="margin:16px 0 4px">Google 地圖（左上角小卡有 Google 評分）</h3>
-   <iframe class="embed" src="${esc(gEmbed(s))}" title="${esc(s.n)} 的 Google 地圖" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+   <h3 style="margin:16px 0 4px">Google 評分與評論</h3><div id="pg"></div>
    <h3 style="margin:16px 0 4px">大家的評論與照片</h3><div id="prv"><p class="note">${S.fb ? "載入中…" : "雲端沒有設定，看不到評論。"}</p></div>
    <div class="row" style="justify-content:flex-start;margin-top:12px">${s.phone ? `<span class="note">電話：${esc(s.phone)}</span>` : ""}<button class="btn ghost sm" id="pclosed">回報已歇業</button></div>`;
   $("#dlgp").showModal();
+  renderGoogle(s, $("#pg"), true);
   $("#peat").onclick = () => { $("#dlgp").close(); openMeal(s.n, null, s); };
   $("#pclosed").onclick = async () => {
     const b = $("#pclosed"); if (b.textContent !== "確定這家關了？") { b.textContent = "確定這家關了？"; return; }
