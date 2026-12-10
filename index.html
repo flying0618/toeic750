@@ -356,6 +356,47 @@ h2{font-size:18px;margin:22px 0 10px;display:flex;align-items:center;justify-con
 .binp.bc{font:800 26px Rubik,sans-serif;letter-spacing:.2em;text-transform:uppercase;text-align:center}
 .brow{display:flex;gap:10px}
 .brow>*{flex:1}
+nav button{min-width:0}
+.mdgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mdgrid button{text-align:left;border-radius:16px;padding:10px 12px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);color:#fff;display:flex;flex-direction:column;gap:2px}
+.mdgrid button:last-child{grid-column:1/-1}
+.mdgrid button.on{border-color:#ffd84a;background:rgba(255,216,74,.16);box-shadow:0 0 18px rgba(255,216,74,.35)}
+.mdgrid .ic{font-size:24px;line-height:1}
+.mdgrid b{font-size:16px}
+.mdgrid span:last-child{font-size:12px;opacity:.8;line-height:1.4}
+.rkb{display:flex;gap:12px;align-items:center}
+.rkt{font-size:11px;opacity:.85;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.rkch{margin-left:8px;font:800 14px Rubik,sans-serif;padding:2px 8px;border-radius:99px}
+.rkch.up{background:#12b36a}.rkch.dn{background:#e23a52}
+.hpb{width:100%;max-width:130px;height:12px;border-radius:8px;background:rgba(255,255,255,.15);overflow:hidden;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25);margin-top:4px}
+.hpb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#12b36a,#7dffb9);transition:width .45s cubic-bezier(.3,1.4,.5,1)}
+.hpb.low i{background:linear-gradient(90deg,#e23a52,#ff8a8a);animation:pulse .6s infinite}
+.bsc.sm{font-size:18px}
+.pc.hit .av{animation:hit .45s}
+@keyframes hit{0%,100%{transform:none}20%{transform:translateX(-8px) rotate(-6deg);filter:brightness(2)}50%{transform:translateX(7px) rotate(5deg)}75%{transform:translateX(-4px)}}
+.dmg{position:absolute;top:8px;z-index:3;font:900 24px Rubik,"Noto Sans TC";color:#ff5a6e;text-shadow:0 2px 0 #000;animation:fly 1.3s forwards;pointer-events:none;white-space:nowrap}
+.dmg.crit{color:#ffd84a;font-size:30px}
+.dmg.self{color:#ffb0bc;font-size:18px}
+.bpop.neg{color:#ff8a8a}
+.ko{position:absolute;inset:0;display:grid;place-items:center;z-index:20;font:900 110px Rubik,sans-serif;color:#ffd84a;text-shadow:0 0 30px #ff3b55,0 6px 0 #000;animation:cd 1.4s forwards;pointer-events:none;background:rgba(10,13,36,.45)}
+.bt{position:relative}
+.bans{position:relative}
+.ink{position:absolute;inset:-6px;z-index:5;pointer-events:none;animation:inkf 3.6s forwards}
+.ink i{position:absolute;border-radius:48% 52% 45% 55%/55% 42% 58% 45%;background:radial-gradient(circle at 40% 40%,#2a1640,#08040f);box-shadow:0 0 0 6px rgba(8,4,15,.6)}
+@keyframes inkf{0%{transform:scale(.4);opacity:0}8%{transform:scale(1.05);opacity:1}75%{opacity:.97}100%{opacity:0}}
+.bt .opt.gone2{opacity:.15;pointer-events:none}
+.itembar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.itembar button{border-radius:14px;padding:8px 4px;background:linear-gradient(180deg,rgba(255,216,74,.25),rgba(255,138,28,.2));border:1.5px solid rgba(255,216,74,.6);color:#fff;font-size:12px;display:flex;flex-direction:column;align-items:center}
+.itembar b{font:900 20px Rubik,sans-serif}
+.itembar button:disabled{opacity:.3;filter:grayscale(1)}
+.bsp{font:700 24px Rubik,sans-serif;letter-spacing:.06em;text-align:center}
+.bsp.ok{border-color:#7dffb9;background:rgba(18,179,106,.35)}
+.bsp.no{border-color:#ffb0bc;background:rgba(226,58,82,.3)}
+.bt .listen .bigspk{width:64px;height:64px}
+.kpis.bk .kpi{background:rgba(255,255,255,.08);color:#fff}
+.wrow{background:none;border:0;color:inherit;text-align:left;padding:0;font:inherit}
+.wn{background:rgba(226,58,82,.1);border-left:4px solid #e23a52;padding:8px 10px;border-radius:8px;margin-bottom:8px;font-size:14px}
+
 .shake{animation:shake .4s}
 .flash{animation:flash .5s}
 @keyframes flash{0%{box-shadow:inset 0 0 0 400px rgba(255,216,74,.35)}}
@@ -377,6 +418,7 @@ h2{font-size:18px;margin:22px 0 10px;display:flex;align-items:center;justify-con
 <nav id="nav">
 <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>首頁</button>
 <button data-tab="words"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4zM20 4h-5a2 2 0 00-2 2v14a2 2 0 012-2h5z"/></svg>單字本</button>
+<button data-tab="bt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5L21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/></svg>對戰</button>
 <button data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4v2a3 3 0 003 3M16 6h4v2a3 3 0 01-3 3M12 14v4M8 20h8"/></svg>成就</button>
 </nav>
 <canvas id="fx"></canvas>
@@ -410,7 +452,7 @@ const G=[
 {lv:4,q:'The proposal will be approved ____ the budget is reduced.',o:['provided that','in spite of','so as to','in case of'],x:'provided that = 只要；後接子句。in spite of / in case of 後接名詞。'}];
 const LV=[{r:'頻率最高',n:'起飛'},{r:'頻率次高',n:'爬升'},{r:'頻率中等',n:'巡航'},{r:'頻率較低',n:'降落'}];
 const TITLES=['實習生','助理','專員','資深專員','主任','副理','經理','資深經理','總監','執行長'];
-const BADGES=[['first','首航','完成第一次練習'],['daily','打卡成功','完成每日挑戰'],['s3','三天連飛','連續 3 天'],['s7','一週不斷','連續 7 天'],['c10','十連對','一次連對 10 題'],['sp30','拼字達人','累計拼對 30 字'],['m25','熟記 25','熟記 25 個字'],['m100','百字斬','熟記 100 個字'],['m500','五百達陣','熟記 500 個字'],['m1000','千字王','熟記 1000 個字'],['m3000','全制霸','熟記 3000 個字'],['l4','最後航段','解鎖航段 4'],['fav','收藏家','收藏 10 個最愛單字'],['sb20','造句高手','句子重組答對 20 題'],['ex','滿分考生','模擬考 10 題以上全對'],['goal','說到做到','達成每日 XP 目標'],['win1','初次勝利','贏得第一場對戰'],['win10','十勝將軍','累積贏 10 場對戰']];
+const BADGES=[['first','首航','完成第一次練習'],['daily','打卡成功','完成每日挑戰'],['s3','三天連飛','連續 3 天'],['s7','一週不斷','連續 7 天'],['c10','十連對','一次連對 10 題'],['sp30','拼字達人','累計拼對 30 字'],['m25','熟記 25','熟記 25 個字'],['m100','百字斬','熟記 100 個字'],['m500','五百達陣','熟記 500 個字'],['m1000','千字王','熟記 1000 個字'],['m3000','全制霸','熟記 3000 個字'],['l4','最後航段','解鎖航段 4'],['fav','收藏家','收藏 10 個最愛單字'],['sb20','造句高手','句子重組答對 20 題'],['ex','滿分考生','模擬考 10 題以上全對'],['goal','說到做到','達成每日 XP 目標'],['win1','初次勝利','贏得第一場對戰'],['win10','十勝將軍','累積贏 10 場對戰'],['gold','黃金戰士','對戰段位升到黃金']];
 const TARGET={fc:8,mc:6,dc:5};
 const NL=l=>W.filter(x=>x.lv===l).length,NEED=l=>Math.ceil(NL(l)*.4);
 /* ---------- icons ---------- */
@@ -441,7 +483,7 @@ const today=()=>key(new Date());
 const addDays=(k,n)=>{const [y,m,d]=k.split('-').map(Number);return key(new Date(y,m-1,d+n))};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- state ---------- */
-const fresh=()=>({v:1,placed:false,est:0,lv:1,unl:1,pl:1,xp:0,streak:0,last:'',days:{},dd:[],srs:{},daily:{d:'',fc:0,mc:0,dc:0,done:false},badges:{},sp:0,bestCombo:0,bk:'',hideInst:0,mute:0,gem:0,frz:0,fz:[],wr:{},mtBest:0,qd:{d:'',ids:[],c:{},claimed:0},fav:{},bgm:1,goal:null,gd:'',mh:{},xc:{src:'lv',ty:['zh','en','bl','tr'],n:10,ex:0},xh:[],name:'',bt:{w:0,l:0,d:0},sbn:0});
+const fresh=()=>({v:1,placed:false,est:0,lv:1,unl:1,pl:1,xp:0,streak:0,last:'',days:{},dd:[],srs:{},daily:{d:'',fc:0,mc:0,dc:0,done:false},badges:{},sp:0,bestCombo:0,bk:'',hideInst:0,mute:0,gem:0,frz:0,fz:[],wr:{},mtBest:0,qd:{d:'',ids:[],c:{},claimed:0},fav:{},bgm:1,goal:null,gd:'',mh:{},xc:{src:'lv',ty:['zh','en','bl','tr'],n:10,ex:0},xh:[],name:'',bt:{w:0,l:0,d:0},sbn:0,bm:'classic',rk:{t:0,s:0,ws:0,hi:0}});
 let S=fresh();
 try{const r=localStorage.getItem('toeic750');if(r)S=Object.assign(fresh(),JSON.parse(r))}catch(e){}
 let dbRef=null,writing=false,again=false,tmr=0;
@@ -485,14 +527,17 @@ const SFX={
  hit:()=>{tone(160,0,.12,'sawtooth',.12,60);tone(1568,0,.18,'triangle',.11,2093)},
  lose:()=>{tone(440,0,.18,'triangle',.08,220);tone(330,.15,.35,'triangle',.07,160)},
  emo:()=>tone(1046,0,.12,'sine',.08,1568),
- fin:()=>[440,0,440,0,659].forEach((f,i)=>f&&tone(f,i*.12,.12,'sawtooth',.06))};
+ fin:()=>[440,0,440,0,659].forEach((f,i)=>f&&tone(f,i*.12,.12,'sawtooth',.06)),
+ splat:()=>{tone(220,0,.25,'sawtooth',.08,60);tone(90,.05,.3,'square',.06,50)},
+ rise:()=>{tone(220,0,.9,'sawtooth',.045,1760);tone(330,.1,.8,'triangle',.04,1320)}};
 function sfx(k,a){if(S.mute)return;try{SFX[k](a)}catch(e){}}
 const buzz=ms=>{try{if(!S.mute)navigator.vibrate?.(ms)}catch(e){}};
 /* ---------- background music (procedural Web Audio, composed for this app) ---------- */
 const mf=n=>440*2**((n-69)/12);
 const TRK={calm:{bpm:84,sub:2,v:.6,ch:[[48,55,59,64],[45,52,55,60],[41,48,52,57],[43,50,55,62]]},
  battle:{bpm:136,sub:4,v:.55,ch:[[45,52,57,60],[41,48,53,57],[48,55,60,64],[43,50,55,59]]}};
-const MUS={tr:null,g:null,iv:0,nt:0,st:0,nb:null};
+const MUS={tr:null,g:null,iv:0,nt:0,st:0,nb:null,hy:1};
+const LEAD=[[76,74,76,79,81,79,76,74],[72,74,76,77,76,74,72,69],[72,76,79,84,79,76,79,81],[74,79,83,81,79,77,79,83]];
 function mnote(f,t,d,type,g,f2,flt){const a=AC,o=a.createOscillator(),v=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d*.6);
   v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+Math.min(.02,d/4));v.gain.exponentialRampToValueAtTime(.0001,t+d);let n=o;
   if(flt){const b=a.createBiquadFilter();b.type='lowpass';b.frequency.value=flt;o.connect(b);n=b}n.connect(v);v.connect(MUS.g);o.start(t);o.stop(t+d+.05)}
@@ -502,11 +547,14 @@ function mstep(T,k,t,sp){const n=T.sub*4,bar=Math.floor(k/n)%4,s=k%n,c=T.ch[bar]
   if(T===TRK.calm){if(s===0)c.forEach(m=>mnote(mf(m),t,sp*n*.95,'sine',.018));
     if(s===0||s===4)mnote(mf(c[0]-12+(s===4?7:0)),t,sp*3.5,'triangle',.06);
     mnote(mf(c[[0,1,2,3,2,1,3,2][s]]+12),t,sp*1.8,'triangle',s%2?.014:.022)}
-  else{if(s%4===0)mnote(150,t,.16,'sine',.3,45);
-    if(s===4||s===12)mnoise(t,.14,.09,1800);
-    if(s%2===1)mnoise(t,.04,.022,7000);
-    if(s%2===0)mnote(mf(c[0]-12+(s%8===6?12:0)),t,sp*1.6,'sawtooth',.05,0,700);
-    mnote(mf(c[[0,2,1,3][s%4]]+12+(bar===3&&s>=8?12:0)),t,sp*.8,'square',.013)}}
+  else{const h=MUS.hy;if(h===0){if(s===0||s===8)mnote(150,t,.16,'sine',.22,45);if(s===4||s===12)mnoise(t,.08,.03,6000);if(s%4===0)mnote(mf(c[0]-12),t,sp*3,'triangle',.05);return}
+    if(s%4===0||(h>=2&&s===14))mnote(150,t,.16,'sine',h>=2?.34:.3,45);
+    if(s===4||s===12)mnoise(t,.14,h>=2?.11:.09,1800);
+    if(h>=2&&bar===3&&s>=12)mnoise(t,.07,.07,1500);
+    if(h>=2||s%2===1)mnoise(t,.04,h>=2&&s%2===0?.014:.022,7000);
+    if(s%2===0)mnote(mf(c[0]-12+(s%8===6?12:0)),t,sp*1.6,'sawtooth',h>=2?.06:.05,0,h>=2?1100:700);
+    mnote(mf(c[[0,2,1,3][s%4]]+12+(bar===3&&s>=8?12:0)),t,sp*.8,'square',.013);
+    if(h>=2&&s%2===0)mnote(mf(LEAD[bar][s/2]),t,sp*1.8,'square',.022,0,2600)}}
 function musTick(){const T=TRK[MUS.tr];if(!T||!AC||!MUS.g)return;const sp=60/T.bpm/T.sub;if(MUS.nt<AC.currentTime)MUS.nt=AC.currentTime+.05;while(MUS.nt<AC.currentTime+.25){mstep(T,MUS.st,MUS.nt,sp);MUS.nt+=sp;MUS.st++}}
 function bgm(tr){if(!S.bgm||document.hidden)tr=null;if(MUS.tr===tr)return;const a=ac();if(!a)return;
   if(MUS.g){const g=MUS.g;g.gain.setTargetAtTime(.0001,a.currentTime,.15);setTimeout(()=>{try{g.disconnect()}catch(e){}},900);MUS.g=null}
@@ -514,7 +562,9 @@ function bgm(tr){if(!S.bgm||document.hidden)tr=null;if(MUS.tr===tr)return;const 
   MUS.g=a.createGain();MUS.g.gain.value=.0001;MUS.g.gain.setTargetAtTime(TRK[tr].v,a.currentTime,.4);MUS.g.connect(a.destination);
   MUS.nt=a.currentTime+.1;MUS.st=0;MUS.iv=setInterval(musTick,60);musTick()}
 function duck(on){try{if(MUS.g&&AC)MUS.g.gain.setTargetAtTime(on?.12:TRK[MUS.tr].v,AC.currentTime,.1)}catch(e){}}
-function musSync(){bgm(B?(B.ph==='lobby'||B.ph==='end'?null:'battle'):Q&&!Q.fin?(Q.kind==='mt'?'battle':Q.kind==='pt'?null:'calm'):null)}
+function musSync(){let hy=1;if(B){if(B.ph==='lobby'||B.ph==='wait'||B.ph==='join')hy=0;else if(B.me&&B.i>=0&&(B.md==='hp'?Math.min(bHP('me',1),bHP('op',1))<=300:B.i>=B.R-3))hy=2}
+  if(hy>MUS.hy&&MUS.tr==='battle'&&hy===2)sfx('rise');MUS.hy=hy;
+  bgm(B?(B.ph==='end'?null:'battle'):Q&&!Q.fin?(Q.kind==='mt'||Q.kind==='bw'?'battle':Q.kind==='pt'?null:'calm'):null)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm(null);else musSync()});
 const mbtn=()=>`<button class="x" data-act="bgm" aria-label="背景音樂開關">${S.bgm?I.note:I.note0}</button>`;
 /* ---------- favorites, word detail ---------- */
@@ -635,6 +685,7 @@ function start(kind){const lv=S.pl;let items=[];
   else if(kind==='rv'){const ws=shuf(W.filter(x=>S.wr[x.w])).slice(0,10);if(!ws.length){toast('錯題本是空的，太棒了！');return}items=ws.map((w,i)=>i%3===2?{t:'dc',w}:mkMC(w,['zh','en','bl'][i%3]))}
   else if(kind==='mt'){const ws=pick(6,S.pl);const tiles=shuf(ws.flatMap((w,i)=>[{k:'w',txt:w.w,pair:i},{k:'z',txt:w.z.split('；')[0],pair:i}]));
     Q={kind,items:[{t:'mt'}],i:0,xp:0,ok:0,n:0,combo:0,best:0,ans:false,fin:false,m:{ws,tiles,sel:null,left:6,t0:Date.now(),pen:0,bad:{},iv:0}};getT();render();return}
+  else if(kind==='bw'){if(!bwList.length)return;items=bwList.map((w,i)=>i%3===2?{t:'dc',w}:mkMC(w,['zh','en','bl'][i%3]))}
   else if(kind==='sb')items=pick(10,lv).map((w,i)=>i%5===4?mkMC(w,'tr'):mkSB(w));
   else if(kind==='cx'){const c=S.xc,pool=shuf(exPool(c.src));if(!pool.length){toast('這個題庫目前沒有字');return}if(!c.ty.length){toast('至少選一種題型');return}
     const n=Math.min(c.n,pool.length);if(n<c.n)toast('題庫只有 '+pool.length+' 個字，出 '+n+' 題');
@@ -666,7 +717,7 @@ function vHome(){const d=dailyS(),h=new Date().getHours(),t=today();
   <div class="stats"><span class="pill" title="連續天數">${I.flame}${streakNow()}</span><span class="pill" title="寶石">${I.gem}${S.gem}</span><span class="pill" title="經驗值">${I.bolt}${S.xp}</span><button class="pill mutebtn" data-act="mute" aria-label="音效開關">${S.mute?I.mute:I.snd}</button></div></div>
   <div class="route"><svg id="rsvg" viewBox="0 0 600 180" role="img" aria-label="航線進度"></svg></div>
   <p class="rnote">航段 ${S.unl}「${LV[S.unl-1].n}」· ${LV[S.unl-1].r}的字 · 熟記 ${mastered(S.unl)}/${NL(S.unl)} · 熟悉 ${known(S.unl)}/${NEED(S.unl)} 解鎖下一段</p></section>
-  <section class="pad">${!isStand()&&!S.hideInst?`<div class="card" style="margin-bottom:14px;display:flex;gap:12px;align-items:center"><div style="flex:1"><b>加到主畫面，紀錄不怕不見</b><div class="note" style="margin:2px 0 0">像 App 一樣打開，也能離線練習</div></div><button class="chip on" data-act="inst">怎麼做</button><button class="x" data-act="hideinst" aria-label="關閉提示">${I.x}</button></div>`:''}${needBackup()?`<div class="card" style="margin-bottom:14px;border-color:var(--sun);display:flex;gap:12px;align-items:center"><div style="flex:1"><b>該備份囉</b><div class="note" style="margin:2px 0 0">${S.bk?'距離上次備份超過 7 天':'你還沒備份過進度'}，下載一個備份檔最安心</div></div><button class="chip on" data-act="dl">下載</button></div>`:''}${vPlan()}<div class="daily ${d.done?'done':''}"><div class="top"><div><h3>${d.done?'今日挑戰完成':'今日挑戰'}</h3><p class="sub">${d.done?'明天再來把連續天數接下去':'完成三項任務，額外 +40 XP 並累積連續天數'}</p></div><span class="pill" style="background:var(--bg);border:1px solid var(--line)">${I.flame}${streakNow()} 天</span></div>
+  <section class="pad">${!isStand()&&!S.hideInst?`<div class="card" style="margin-bottom:14px;display:flex;gap:12px;align-items:center"><div style="flex:1"><b>加到主畫面，紀錄不怕不見</b><div class="note" style="margin:2px 0 0">像 App 一樣打開，也能離線練習</div></div><button class="chip on" data-act="inst">怎麼做</button><button class="x" data-act="hideinst" aria-label="關閉提示">${I.x}</button></div>`:''}${needBackup()?`<div class="card" style="margin-bottom:14px;border-color:var(--sun);display:flex;gap:12px;align-items:center"><div style="flex:1"><b>該備份囉</b><div class="note" style="margin:2px 0 0">${S.bk?'距離上次備份超過 7 天':'你還沒備份過進度'}，下載一個備份檔最安心</div></div><button class="chip on" data-act="dl">下載</button></div>`:''}${vPlan()}<div class="daily ${d.done?'done':''}"><div class="top"><div><h3>${d.done?'今日挑戰完成':'今日挑戰'}</h3><p class="sub">${d.done?'明天再來把連續天數接下去':'完成三項任務，額外 +40 XP 並累積連續天數'}${(()=>{const n=W.filter(x=>S.srs[x.w]&&S.srs[x.w].due<=t&&x.lv<=S.unl).length;return n?`<br>今天有 <b>${n}</b> 個字到了複習時間，會優先出現`:''})()}</p></div><span class="pill" style="background:var(--bg);border:1px solid var(--line)">${I.flame}${streakNow()} 天</span></div>
   <div class="rings">${ring(d.fc,TARGET.fc,'#ff6b4a','字卡')}${ring(d.mc,TARGET.mc,'#7a4dff','選擇題')}${ring(d.dc,TARGET.dc,'#00a3a3','聽寫')}</div>
   <button class="big" data-act="daily">${d.done?I.check+' 再練一輪也可以':all?`繼續挑戰（${all}/${tot}）`:'開始今日挑戰'}</button></div>
   ${vQuests()}${vDS()}
@@ -718,7 +769,7 @@ function vMe(){const r=rank(),a=rankXp(r),b=rankXp(r+1),t=today();
   <h2>我的紀錄存在哪裡</h2><div class="card"><p style="margin:0">進度存在<b>這台裝置的這個瀏覽器</b>裡（同時存兩份互相備援），每個人各自一份。${isStand()?'你正在用主畫面 App，紀錄比較不會被清掉。':'建議<b>加入主畫面</b>再使用，iPhone 才不會因 7 天沒開而清掉紀錄。'}${S.bk?' 上次備份：'+S.bk:' 還沒備份過。'}</p>${isStand()?'':'<button class="big blue" style="margin-top:12px" data-act="inst">加入主畫面</button>'}<button class="big" style="margin-top:12px" data-act="dl">下載備份檔</button><textarea class="code" id="myc" readonly aria-label="我的進度代碼">${enc()}</textarea><div class="two"><button class="big blue" data-act="copy">複製進度代碼</button><button class="big ghost" data-act="rs">貼上代碼還原</button></div></div></section>`}
 /* ---------- session views ---------- */
 const ML={zh:'選出正確的中文意思',en:'選出對應的英文單字',bl:'句子填空 · 選出最適合的單字（句中可能是變化形）',ls:'聽力 · 聽發音，選出中文意思',tr:'句子翻譯 · 選出這句話的正確中文'};
-const pfx=()=>Q.kind==='rv'?'錯題本 · ':Q.kind==='cx'?(Q.ex?'模擬考 ':'考試 ')+(Q.i+1)+'/'+Q.items.length+' · ':'';
+const pfx=()=>Q.kind==='rv'?'錯題本 · ':Q.kind==='bw'?'對戰錯字 · ':Q.kind==='cx'?(Q.ex?'模擬考 ':'考試 ')+(Q.i+1)+'/'+Q.items.length+' · ':'';
 function vSess(){const it=Q.items[Q.i],pct=Q.i/Q.items.length*100;let body='';
   if(it.t==='fc')body=`<p class="lab">字卡 · 想想看意思，點卡片翻面</p><div class="flip" id="fl"><div class="fi"><div class="face front">${favBtn(it.w.w)}<div class="word">${esc(it.w.w)}</div><div class="pos">${esc(it.w.p)}</div><button class="spk" data-say="${esc(it.w.w)}" aria-label="播放發音">${I.spk}</button><div class="tap">點一下翻面</div></div>
   <div class="face back"><p class="zh">${esc(it.w.z)}</p><p class="ex en">${hl(it.w)}</p><span class="ezh">${esc(it.w.ez)}</span><button class="spk" data-say="${esc(it.w.e)}" aria-label="播放例句">${I.spk}</button>${it.w.s?`<div class="tap" style="color:var(--mut)">${srcTag(it.w)}</div>`:''}</div></div></div>
@@ -760,7 +811,7 @@ function vResult(){const acc=Q.n?Math.round(Q.ok/Q.n*100):100;
   return `<div class="res"><div class="stars">${[1,2,3].map(i=>I.star(i<=stars)).join('')}</div>${Q.perfect?'<span class="bonus">全對獎勵 +20 XP、+5 寶石</span>':''}${dd&&Q.dgem?'<span class="bonus">每日挑戰獎勵 +10 寶石</span>':''}<svg class="trophy" viewBox="0 0 100 100" style="width:110px;height:110px"><path d="M30 14h40v24a20 20 0 01-40 0z" fill="#ffb81c"/><path d="M30 20H16v6a14 14 0 0014 14M70 20h14v6a14 14 0 01-14 14" fill="none" stroke="#ffb81c" stroke-width="6"/><path d="M42 14h8v40h-8z" fill="#fff" opacity=".35"/><rect x="44" y="56" width="12" height="16" fill="#e69a00"/><rect x="30" y="72" width="40" height="12" rx="4" fill="#2346ff"/></svg>
   <h1>${dd?'今日挑戰完成！':acc>=80?'太強了！':'完成一輪！'}</h1><p style="margin:0;color:var(--mut)">${dd?'連續 '+streakNow()+' 天，記得明天回來':'每練一輪，單字就更熟一點'}</p>
   <div class="kpis"><div class="kpi k1"><b>+${Q.xp}</b><span>XP</span></div><div class="kpi k2"><b>${acc}%</b><span>正確率</span></div><div class="kpi k3"><b>${Q.best}</b><span>最高連對</span></div></div>
-  <button class="big" data-act="home">回首頁</button>${!dd&&(Q.kind!=='rv'||Object.keys(S.wr).length)?`<button class="big ghost" data-act="${Q.kind}">再來一輪</button>`:''}</div>`}
+  <button class="big" data-act="home">回首頁</button>${Q.kind==='bw'?'<button class="big ghost" data-act="bt">回對戰大廳</button>':''}${!dd&&Q.kind!=='bw'&&(Q.kind!=='rv'||Object.keys(S.wr).length)?`<button class="big ghost" data-act="${Q.kind}">再來一輪</button>`:''}</div>`}
 /* ---------- session events ---------- */
 function bindSess(){if(Q.fin)return;if(Q.kind==='mt'){clearInterval(Q.m.iv);Q.m.iv=setInterval(()=>{const e=$('#mtm');if(!e||!Q||Q.fin){clearInterval(Q&&Q.m?Q.m.iv:0);return}e.textContent=mtNow().toFixed(1)},100);return}const it=Q.items[Q.i];
   if(it.t==='fc'){const fl=$('#fl');fl.onclick=e=>{if(e.target.closest('[data-say],[data-fav]'))return;fl.classList.toggle('on');sfx('flip');$('#fcb').style.visibility='visible'};say(it.w.w)}
@@ -783,8 +834,11 @@ function done(ok,w,xp,html,el){const it=Q.items[Q.i];Q.ans=true;Q.n++;if(Q.log)Q
   requestAnimationFrame(()=>fb.classList.add('show'));setTimeout(()=>fb.querySelector('button')?.focus({preventScroll:true}),300)}
 function answer(i){if(Q.ans)return;const it=Q.items[Q.i],ok=i===it.a,bs=[...document.querySelectorAll('.opt')];$('#opts').classList.add('lock');
   if(Q.ex)bs[i].classList.add('pick');else{bs[it.a].classList.add('ok');if(!ok)bs[i].classList.add('no')}Q.yr=it.o[i];
-  let h;if(it.t==='gr')h=`<b class="en">${esc(it.o[it.a])}</b>：${esc(it.g.x)}`;else h=fbWord(it.w);
+  let h;if(it.t==='gr')h=`<b class="en">${esc(it.o[it.a])}</b>：${esc(it.g.x)}`;else h=(ok||Q.ex?'':wrongNote(it,i))+fbWord(it.w);
   done(ok,it.t==='gr'?null:it.w,10,h,bs[i])}
+function wrongNote(it,i){const x=it.ow&&it.ow[i];if(!x||x===it.w)return '';
+  const t=it.m==='zh'||it.m==='ls'?`你選的「${esc(x.z)}」是 <b class="en">${esc(x.w)}</b> 的意思`:it.m==='tr'?`你選的那句是這個例句的翻譯：<span class="en">${esc(x.e)}</span>`:`你選的 <b class="en">${esc(x.w)}</b> 是「${esc(x.z)}」的意思`;
+  return `<div class="wn">${t}</div>`}
 function checkDC(){if(Q.ans)return;const it=Q.items[Q.i],inp=$('#inp'),v=inp.value.trim().toLowerCase();if(!v){inp.focus();return}
   const w=it.w.w,ok=v===w;inp.disabled=true;
   Q.yr=v;if(!Q.ex)$('#tiles').innerHTML=[...w].map((c,i)=>`<span class="${v[i]===c?'':'n'}" style="animation-delay:${i*40}ms">${esc(c)}</span>`).join('');
@@ -796,69 +850,116 @@ function finish(){
   if(Q.kind==='cx'){if(Q.ex&&Q.xp)gain(Q.xp);S.xh=[{d:today(),s:Math.round(Q.ok/Q.n*100),n:Q.n,src:S.xc.src,ex:Q.ex},...S.xh].slice(0,5);if(Q.ex&&Q.n>=10&&Q.ok===Q.n)award('ex')}
   if(Q.kind!=='pt'&&Q.n>=5&&Q.ok===Q.n&&Q.items.some(x=>x.t!=='fc')){Q.perfect=1;Q.xp+=20;gain(20);S.gem+=5}
   checks();save();Q.fin=true;render();sfx('win');confetti();if(Q.lvup)lvUp()}
-/* ---------- battle: bots, live friend rooms (PeerJS), challenge links ---------- */
-const BOTS=[{n:'見習機器人',a:'見',acc:.55,ms:6200},{n:'經理機器人',a:'經',acc:.75,ms:4600},{n:'執行長機器人',a:'執',acc:.9,ms:3200}];
-const BR=10,BT=10000,BV='5',EMO=['👍','😱','🔥','😎'];
+/* ---------- battle: 5 modes, ranks, bots, live friend rooms (PeerJS), challenge links ---------- */
+const BOTS=[{n:'見習機器人',a:'見',acc:.55,ms:6200,cap:1},{n:'經理機器人',a:'經',acc:.75,ms:4600,cap:3},{n:'執行長機器人',a:'執',acc:.9,ms:3200,cap:9}];
+const BM={classic:{n:'經典對決',ic:'⚔️',d:'10 題比快比準，連對加分，最後一題分數 ×2',r:10,t:10000},
+ hp:{n:'血量戰',ic:'❤️',d:'各有 1000 血。答對就攻擊對手 60～100 點，越快越痛，連對 3 題起爆擊 ×1.5；答錯反噬自己 50 血。先歸零就 K.O.',r:15,t:10000},
+ buzz:{n:'搶答賽',ic:'⚡',d:'誰先答對誰拿 100 分；答錯扣 50 分並被鎖住，換對手作答',r:10,t:10000},
+ spell:{n:'聽寫競速',ic:'🎧',d:'聽發音拼出單字，拼錯可以馬上重打，比誰先拼對',r:8,t:15000},
+ item:{n:'道具戰',ic:'🎁',d:'每人 3 個道具各用一次：刪去兩個錯誤選項、本題分數加倍、對對手潑墨',r:10,t:10000}};
+const BV='6',EMO=['👍','😱','🔥','😎'];
+const RK=['青銅','白銀','黃金','白金','鑽石','大師'],RKC=['#c27a45','#9aa7b8','#f2b31b','#2fc7b0','#5b8cff','#b05bff'];
+const rkTxt=k=>RK[k.t]+' '+(k.t<5?'★'.repeat(k.s)+'☆'.repeat(3-k.s):'★×'+k.s);
+const rkSvg=(t,sz)=>`<svg viewBox="0 0 40 46" width="${sz}" height="${Math.round(sz*1.15)}"><path d="M20 2l17 6v13c0 11-7.5 19-17 23C10.5 40 3 32 3 21V8z" fill="${RKC[t]}" stroke="#fff" stroke-width="2.5"/><path d="M20 12l3 6.5 7 .8-5.2 4.8 1.5 7L20 27.5 13.7 31l1.5-7-5.2-4.8 7-.8z" fill="#fff" opacity=".92"/></svg>`;
 const myName=()=>(S.name||'').trim().slice(0,12)||'玩家';
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>{try{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return JSON.parse(decodeURIComponent(escape(atob(s))))}catch(e){return null}};
-function btOpen(o){btClose();Q=null;B={ph:'lobby',join:(o&&o.join)||'',ch:(o&&o.ch)||null,msg:(o&&o.msg)||'',tms:[]};render()}
+function btOpen(o){btClose();Q=null;if(!BM[S.bm])S.bm='classic';B={ph:'lobby',join:(o&&o.join)||'',ch:(o&&o.ch)||null,msg:(o&&o.msg)||'',tms:[]};render()}
 function btClose(){if(!B)return;clearTimeout(B.tm);clearTimeout(B.graceT);clearInterval(B.iv);(B.tms||[]).forEach(clearTimeout);try{B.peer&&B.peer.destroy()}catch(e){}B=null}
-function bItems(lv){const ws=shuf(W.filter(x=>x.lv<=lv&&x.lv>=Math.max(1,lv-1))).slice(0,BR),ms=shuf(['zh','en','bl','tr']);return ws.map((w,i)=>mkMC(w,ms[i%4]))}
+function bItems(lv,md){const n=BM[md].r,pool=W.filter(x=>x.lv<=lv&&x.lv>=Math.max(1,lv-1)&&(md!=='spell'||/^[a-z]{3,10}$/.test(x.w)));const ws=shuf(pool).slice(0,n);
+  if(md==='spell')return ws.map(w=>({t:'sp',m:'sp',w,ow:[],o:[],a:1}));const ms=shuf(['zh','en','bl','tr']);return ws.map((w,i)=>mkMC(w,ms[i%4]))}
 const bSer=it=>it.map(q=>[q.w.w,q.m,q.ow.map(x=>x.w),q.a]);
-function bDe(a){try{const it=a.slice(0,BR).map(([w,m,ow,an])=>{if(!['zh','en','bl','tr'].includes(m))throw 0;const q={t:'mc',m,w:WM.get(w),ow:ow.slice(0,4).map(x=>WM.get(x)),a:+an};if(!q.w||q.ow.length!==4||q.ow.some(x=>!x)||!(q.a>=0&&q.a<4))throw 0;q.o=q.ow.map(x=>disp(x,m));return q});return it.length===BR?it:null}catch(e){return null}}
-function bPts(ok,ms,i,P){if(!ok){P.st=0;return 0}P.st++;let p=100+Math.floor(Math.max(0,BT-ms)/100);if(P.st>=3)p+=20;if(i===BR-1)p*=2;return p}
-function bStart(mode,it,op){if(!B)return;(B.tms||[]).forEach(clearTimeout);clearInterval(B.iv);clearTimeout(B.tm);
-  Object.assign(B,{mode,it,op:{n:op.n,a:op.a||[...op.n][0]||'?',s:0,st:0,rp:{}},me:{s:0,st:0},i:-1,oa:{},ma:{},reMe:0,reOp:0,botc:op.bot||null,gh:op.gh||null,fwait:0,tms:[],res:null,msg:''});
+function bDe(a){try{const it=a.slice(0,15).map(([w,m,ow,an])=>{if(m==='sp'){const x=WM.get(w);if(!x)throw 0;return {t:'sp',m:'sp',w:x,ow:[],o:[],a:1}}
+  if(!['zh','en','bl','tr'].includes(m))throw 0;const q={t:'mc',m,w:WM.get(w),ow:ow.slice(0,4).map(x=>WM.get(x)),a:+an};if(!q.w||q.ow.length!==4||q.ow.some(x=>!x)||!(q.a>=0&&q.a<4))throw 0;q.o=q.ow.map(x=>disp(x,m));return q});return it.length>=5?it:null}catch(e){return null}}
+function bPts(ok,ms,i,P,x2){P.lc=0;if(B.md==='hp'){if(!ok){P.st=0;P.sd+=50;return 0}P.st++;let d=60+Math.floor(Math.max(0,B.T-ms)/B.T*40);if(P.st>=3){d=Math.round(d*1.5);P.lc=1}return d}
+  if(!ok){P.st=0;return 0}P.st++;let p=100+Math.floor(Math.max(0,B.T-ms)/B.T*100);if(P.st>=3)p+=20;if(i===B.R-1)p*=2;if(x2)p*=2;return p}
+const bP=()=>({s:0,st:0,sd:0,rp:{},sdr:{},cr:{},cs:0,bst:0,items:{h:1,x:1,k:1},x2r:-1});
+function bStart(mode,it,op,md){if(!B)return;(B.tms||[]).forEach(clearTimeout);clearInterval(B.iv);clearTimeout(B.tm);md=BM[md]?md:'classic';
+  Object.assign(B,{mode,md,it,R:it.length,T:BM[md].t,op:Object.assign(bP(),{n:op.n,a:op.a||[...op.n][0]||'?',rk:op.rk||''}),me:bP(),i:-1,oa:{},ma:{},reMe:0,reOp:0,botc:op.bot||null,gh:op.gh||null,fwait:0,tms:[],res:null,msg:'',botInk:0,botX2:0,promo:0,demo:0,rkch:0,rkmsg:''});
   B.ph='cd';B.cd=3;render();sfx('tick');
   const step=()=>{if(!B||B.ph!=='cd')return;B.cd--;if(B.cd>0){sfx('tick');const e=$('#cdn');if(e){e.textContent=B.cd;e.style.animation='none';void e.offsetWidth;e.style.animation=''}B.tm=setTimeout(step,900)}else{sfx('go');bRound(0)}};B.tm=setTimeout(step,900)}
-function bRound(i){if(!B)return;B.i=i;B.ph='q';B.t0=performance.now();B.my=null;B.end=0;render();if(i===BR-1)sfx('fin');
-  const q=B.it[i];
-  if(B.botc){const b=B.botc,ms=Math.round(Math.max(1200,Math.min(9300,b.ms*(.6+Math.random()*.8)*(q.m==='tr'?1.25:1)))),ok=Math.random()<b.acc,c=ok?q.a:[0,1,2,3].filter(x=>x!==q.a)[Math.floor(Math.random()*3)];B.tms.push(setTimeout(()=>bOp(i,c,ms),ms))}
-  if(B.gh){const r=B.gh[i];if(r&&r[0]>=0)B.tms.push(setTimeout(()=>bOp(i,r[0],r[1]),r[1]))}
-  let last=11;clearInterval(B.iv);B.iv=setInterval(()=>{if(!B||B.ph!=='q'||B.i!==i)return;const left=Math.max(0,BT-(performance.now()-B.t0)),s=Math.ceil(left/1000);
-    const tr=$('#btr');if(tr)tr.style.strokeDashoffset=176*(1-left/BT);const tn=$('#btn');if(tn)tn.textContent=s;
+function bBot(i,delayAdd,accAdd){const b=B.botc,q=B.it[i],sp=B.md==='spell';let ms=Math.round(Math.max(1200,Math.min(B.T-700,b.ms*(sp?1.6:1)*(.6+Math.random()*.8)*(q.m==='tr'?1.25:1))));
+  if(delayAdd)ms=Math.min(B.T-200,Math.round(performance.now()-B.t0)+delayAdd+Math.round(Math.random()*800));
+  const ok=Math.random()<b.acc*(sp?.85:1)+(accAdd||0),c=sp?(ok?1:-1):ok?q.a:[0,1,2,3].filter(x=>x!==q.a)[Math.floor(Math.random()*3)];
+  let x2=0;if(B.md==='item'&&!B.botX2&&Math.random()<.2){B.botX2=1;x2=1}
+  const wait=Math.max(50,ms-(performance.now()-B.t0));clearTimeout(B.botT);B.botT=setTimeout(()=>{if(!(sp&&c<0))bOp(i,c,ms,x2)},wait);B.tms.push(B.botT)}
+function bRound(i){if(!B)return;B.i=i;B.ph='q';B.t0=performance.now();B.my=null;B.end=0;B.hinted=0;B.tries=0;render();if(i===B.R-1&&B.md!=='hp')sfx('fin');
+  if(B.botc){bBot(i);if(B.md==='item'&&B.botInk<2&&Math.random()<.25){B.botInk++;B.tms.push(setTimeout(()=>{if(B&&B.ph==='q'&&B.i===i&&B.my==null)bInk()},900+Math.random()*1800))}}
+  if(B.gh){const r=B.gh[i];if(r&&r[0]>=0){B.ghT=setTimeout(()=>bOp(i,r[0],r[1],r[2]),r[1]);B.tms.push(B.ghT)}}
+  const T=B.T;let last=99;clearInterval(B.iv);B.iv=setInterval(()=>{if(!B||B.ph!=='q'||B.i!==i)return;const el=performance.now()-B.t0,left=Math.max(0,T-el),s=Math.ceil(left/1000);
+    const tr=$('#btr');if(tr)tr.style.strokeDashoffset=176*(1-left/T);const tn=$('#btn');if(tn)tn.textContent=s;
     if(s<=3&&s<last&&s>0){if(B.my==null)sfx('tick');$('#btm')?.classList.add('low')}last=s;
+    if(B.md==='spell'&&!B.hinted&&el>7000&&B.my==null){B.hinted=1;const p=$('#bsp');if(p)p.placeholder='提示：'+B.it[i].w.w[0]+'…'}
     if(left<=0){if(B.my==null)bMine(-1);else bMaybeEnd()}},100)}
-function bMine(c){if(!B||B.ph!=='q'||B.my!=null)return;const i=B.i,q=B.it[i],ms=c<0?BT:Math.min(BT,Math.round(performance.now()-B.t0)),ok=c===q.a;B.my=c;B.ma[i]=[c,ms];
-  const p=bPts(ok,ms,i,B.me);B.me.s+=p;
-  if(B.conn)try{B.conn.send({t:'a',i,c,ms})}catch(e){}
-  const bs=[...document.querySelectorAll('[data-bo]')];$('#bopts')?.classList.add('lock');
-  if(c>=0){bs[c]?.classList.add(ok?'ok':'no','mine');if(!ok)bs[q.a]?.classList.add('ok')}else bs[q.a]?.classList.add('ok');
-  if(ok){sfx('hit');buzz(30)}else{sfx('bad');buzz(80);const t=$('.bt');if(t){t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake')}}
-  bPop('me',p);bScore();const e=$('#sme');if(e)e.textContent=c<0?'時間到':ok?'答對':'答錯';
-  bMaybeEnd()}
-function bOp(i,c,ms){if(!B||!B.it||B.oa[i]||!(i>=0&&i<BR))return;const q=B.it[i];if(!(c>=-1&&c<4))c=-1;const ok=c===q.a;B.oa[i]=[c,ms];const p=bPts(ok,Math.min(ms,BT),i,B.op);B.op.s+=p;B.op.rp[i]=p;
-  if(B.i===i&&B.ph==='q'){const e=$('#sop');if(e){e.textContent='已作答';e.classList.add('on')}sfx('tap');bMaybeEnd()}else bScore()}
+function bMark(c,ok){const q=B.it[B.i];if(B.md==='spell'){const p=$('#bsp');if(p){p.disabled=true;p.value=q.w.w;p.classList.add(ok?'ok':'no')}const g=$('[data-bt="spgo"]');if(g)g.disabled=true;return}
+  const bs=[...document.querySelectorAll('[data-bo]')];$('#bopts')?.classList.add('lock');if(c>=0){bs[c]?.classList.add(ok?'ok':'no','mine');if(!ok)bs[q.a]?.classList.add('ok')}else bs[q.a]?.classList.add('ok')}
+function bMine(c,why){if(!B||B.ph!=='q'||B.my!=null)return;const i=B.i,q=B.it[i],ms=c<0?B.T:Math.min(B.T,Math.round(performance.now()-B.t0)),ok=c===q.a,x2=B.me.x2r===i?1:0;B.my=c;B.ma[i]=[c,ms,x2];
+  if(ok){B.me.cs++;B.me.bst=Math.max(B.me.bst,B.me.cs)}else B.me.cs=0;
+  let p=0;if(B.md!=='buzz'){const sd0=B.me.sd;p=bPts(ok,ms,i,B.me,x2);B.me.s+=p;B.me.rp[i]=p;B.me.cr[i]=B.me.lc;B.me.sdr[i]=B.me.sd-sd0}
+  if(B.conn)try{B.conn.send({t:'a',i,c,ms,x2})}catch(e){}
+  bMark(c,ok);document.querySelectorAll('[data-bi]').forEach(b=>b.disabled=true);
+  if(ok){sfx('hit');buzz(30)}else if(why!=='beat'){sfx('bad');buzz(80);const t=$('.bt');if(t){t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake')}}
+  if(B.md==='hp'){if(ok)bDmg('op',p,B.me.lc);else if(c>=0||why!=='beat')bDmg('me',50,2)}else if(B.md!=='buzz')bPop('me',p);
+  const e=$('#sme');if(e){e.classList.remove('on');e.textContent=c<0?(why==='beat'?'被搶先了':'時間到'):ok?(B.md==='buzz'?'搶答！':B.md==='spell'?'拼對了':'答對'):(B.md==='buzz'?'答錯·鎖住':'答錯')}
+  if(B.md==='buzz'&&ok&&!B.conn&&!B.oa[i]){clearTimeout(B.botT);clearTimeout(B.ghT);bOp(i,-1,B.T)}
+  bScore();bMaybeEnd()}
+function bOp(i,c,ms,x2){if(!B||!B.it||!(i>=0&&i<B.R)||B.oa[i])return;const q=B.it[i];if(!(c>=-1&&c<4))c=-1;const ok=c===q.a;x2=x2?1:0;B.oa[i]=[c,ms,x2];
+  if(ok)B.op.cs++;else B.op.cs=0;
+  if(B.md!=='buzz'){const sd0=B.op.sd,p=bPts(ok,Math.min(ms,B.T),i,B.op,x2);B.op.s+=p;B.op.rp[i]=p;B.op.cr[i]=B.op.lc;B.op.sdr[i]=B.op.sd-sd0}
+  if(B.i===i&&B.ph==='q'){const e=$('#sop');if(e){e.textContent=B.md==='buzz'&&c>=0&&!ok?'答錯·鎖住':B.md==='spell'?'已拼出':'已作答';e.classList.add('on')}sfx('tap');
+    if(B.md==='buzz'&&ok&&B.my==null)bMine(-1,'beat');bMaybeEnd()}else bScore()}
 function bMaybeEnd(){if(!B||B.ph!=='q'||B.end)return;const i=B.i;if(B.my==null)return;
-  if(B.oa[i]||(B.gh&&!(B.gh[i]&&B.gh[i][0]>=0))){bReveal();return}
-  if(performance.now()-B.t0>=BT){if(!B.conn){bReveal();return}
-    if(!B.graceT){B.graceT=setTimeout(()=>{if(B){B.graceT=0;if(B.ph==='q'&&B.i===i)bReveal()}},1500);const e=$('#sop');if(e)e.textContent='等待對手…'}}}
+  const ghNone=B.gh&&!(B.gh[i]&&B.gh[i][0]>=0),botNone=B.botc&&B.md==='spell'&&!B.oa[i];
+  if(B.oa[i]||(ghNone&&B.md!=='buzz')){bReveal();return}
+  if(performance.now()-B.t0>=B.T||(ghNone&&B.md==='buzz')){if(!B.conn){bReveal();return}
+    if(!B.graceT){B.graceT=setTimeout(()=>{if(B){B.graceT=0;if(B.ph==='q'&&B.i===i)bReveal()}},1500);const e=$('#sop');if(e)e.textContent='等待對手…'}}
+  else if(botNone){/* bot will not spell it; wait for time-out */}}
+function bHP(w,full){const q=!full&&B.ph==='q',i=B.i,opS=B.op.s-(q?(B.op.rp[i]||0):0),opSd=B.op.sd-(q?(B.op.sdr[i]||0):0);return Math.max(0,w==='me'?1000-opS-B.me.sd:1000-B.me.s-opSd)}
 function bReveal(){if(!B)return;clearTimeout(B.graceT);B.graceT=0;B.end=1;const i=B.i,q=B.it[i];B.ph='rev';
-  if(!B.oa[i]&&!B.conn){B.oa[i]=[-1,BT];B.op.st=0}
-  const oa=B.oa[i],bs=[...document.querySelectorAll('[data-bo]')];$('#bopts')?.classList.add('lock');bs[q.a]?.classList.add('ok');
-  if(oa&&oa[0]>=0&&bs[oa[0]]){bs[oa[0]].insertAdjacentHTML('beforeend',`<span class="otag">${esc(B.op.n)}</span>`);if(oa[0]!==q.a)bs[oa[0]].classList.add('no')}
-  const e=$('#sop');if(e){e.classList.remove('on');e.textContent=!oa?'沒作答':oa[0]===q.a?'答對':oa[0]<0?'時間到':'答錯'}
-  bPop('op',B.op.rp[i]||0);bScore();
-  const mine=!!(B.ma[i]&&B.ma[i][0]===q.a),his=!!(oa&&oa[0]===q.a);if(!mine&&his)setTimeout(()=>sfx('lose'),150);
+  if(!B.oa[i]&&!B.conn){B.oa[i]=[-1,B.T,0];B.op.st=0;B.op.cs=0}
+  const oa=B.oa[i],his=!!(oa&&oa[0]===q.a),mine=!!(B.ma[i]&&B.ma[i][0]===q.a);
+  if(B.md==='buzz'){const mA=B.ma[i]||[-1,B.T],oA=oa||[-1,B.T],mult=i===B.R-1?2:1;let mp=0,op=0;
+    if(mine&&(!his||mA[1]<=oA[1]))mp=100*mult;if(his&&(!mine||oA[1]<=mA[1]))op=100*mult;if(mA[0]>=0&&!mine)mp=-50;if(oA[0]>=0&&!his)op=-50;
+    B.me.s+=mp;B.op.s+=op;B.me.rp[i]=mp;B.op.rp[i]=op;bPop('me',mp);bPop('op',op);if(mine&&his)toast(mp&&op?'同時答對！':mp?'你比較快！':'對手快了一步')}
+  if(B.md==='spell'){const p=$('#bsp');if(p&&!p.disabled){p.disabled=true;p.value=q.w.w}}
+  else{const bs=[...document.querySelectorAll('[data-bo]')];$('#bopts')?.classList.add('lock');bs[q.a]?.classList.add('ok');bs.forEach(b=>b.classList.remove('gone2'));
+    if(oa&&oa[0]>=0&&bs[oa[0]]){bs[oa[0]].insertAdjacentHTML('beforeend',`<span class="otag">${esc(B.op.n)}</span>`);if(oa[0]!==q.a)bs[oa[0]].classList.add('no')}}
+  const e=$('#sop');if(e){e.classList.remove('on');e.textContent=!oa?'沒作答':his?(B.md==='spell'?'拼對了':'答對'):oa[0]<0?(B.md==='buzz'&&mine?'被搶先了':'時間到'):'答錯'}
+  if(B.md==='hp'){if(his)bDmg('me',B.op.rp[i],B.op.cr[i]);else if(oa&&oa[0]>=0)bDmg('op',50,2)}else if(B.md!=='buzz')bPop('op',B.op.rp[i]||0);
+  if(oa&&oa[2])bEmo('op','×2');
+  bScore();if(!mine&&his)setTimeout(()=>sfx('lose'),150);
   if(B.botc&&Math.random()<.3&&his&&!mine)setTimeout(()=>bEmo('op','😎'),500);
   if(B.botc&&Math.random()<.3&&mine&&!his)setTimeout(()=>bEmo('op','😱'),500);
-  B.tm=setTimeout(()=>{if(!B||B.ph!=='rev')return;if(i+1<BR)bRound(i+1);else bFinish()},1900)}
-function bScore(){if(!B||!B.me)return;const ms=B.me.s,os=B.op.s-(B.ph==='q'?(B.op.rp[B.i]||0):0);const a=$('#bme'),b=$('#bop');if(a)a.textContent=ms;if(b)b.textContent=os;
-  const p=50+(ms-os)/Math.max(ms+os,1)*42,t=$('#tug'),tb=$('.tug');if(t)t.style.left=p+'%';if(tb)tb.style.background=`linear-gradient(90deg,#ff8a1c 0 ${p}%,#5b6cff ${p}% 100%)`}
-function bPop(w,p){const el=$('.pc.'+w);if(!el||!p)return;const d=document.createElement('div');d.className='bpop';d.textContent='+'+p;el.appendChild(d);setTimeout(()=>d.remove(),1200)}
+  const ko=B.md==='hp'&&(bHP('me',1)<=0||bHP('op',1)<=0);
+  if(ko){setTimeout(()=>{if(!B)return;const t=$('.bt');if(t)t.insertAdjacentHTML('beforeend','<div class="ko">K.O.</div>');sfx('chest');buzz(200)},500);B.tm=setTimeout(()=>{if(B&&B.ph==='rev')bFinish()},2300);return}
+  musSync();B.tm=setTimeout(()=>{if(!B||B.ph!=='rev')return;if(i+1<B.R)bRound(i+1);else bFinish()},1900)}
+function bScore(){if(!B||!B.me)return;if(B.md==='hp'){['me','op'].forEach(w=>{const h=bHP(w),b=$('#h'+w),n=$('#b'+w);if(b){b.firstElementChild.style.width=h/10+'%';b.classList.toggle('low',h<=300)}if(n)n.textContent=h});return}
+  const ms=B.me.s,os=B.op.s-(B.ph==='q'?(B.op.rp[B.i]||0):0);const a=$('#bme'),b=$('#bop');if(a)a.textContent=ms;if(b)b.textContent=os;
+  const tot=Math.abs(ms)+Math.abs(os),p=Math.max(8,Math.min(92,50+(ms-os)/Math.max(tot,1)*42)),t=$('#tug'),tb=$('.tug');if(t)t.style.left=p+'%';if(tb)tb.style.background=`linear-gradient(90deg,#ff8a1c 0 ${p}%,#5b6cff ${p}% 100%)`}
+function bPop(w,p){const el=$('.pc.'+w);if(!el||!p)return;const d=document.createElement('div');d.className='bpop'+(p<0?' neg':'');d.textContent=(p>0?'+':'')+p;el.appendChild(d);setTimeout(()=>d.remove(),1200)}
+function bDmg(w,p,cr){const el=$('.pc.'+w);if(!el||!p)return;el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');const d=document.createElement('div');d.className='dmg'+(cr===1?' crit':cr===2?' self':'');d.textContent=(cr===1?'爆擊 ':cr===2?'反噬 ':'')+'-'+p;el.appendChild(d);setTimeout(()=>d.remove(),1300);if(cr===1)sfx('combo');if(w==='me'&&cr!==2)buzz(60);bScore()}
 function bEmo(w,e){const el=$('.pc.'+w);if(!el)return;const d=document.createElement('div');d.className='emob';d.textContent=e;el.appendChild(d);setTimeout(()=>d.remove(),1600);sfx('emo')}
+function bInk(){const a=$('#bans');if(!a)return;a.insertAdjacentHTML('beforeend','<div class="ink"><i style="left:8%;top:10%;width:46%;height:46%"></i><i style="left:46%;top:30%;width:52%;height:50%"></i><i style="left:20%;top:55%;width:40%;height:42%"></i><i style="left:70%;top:2%;width:22%;height:24%"></i></div>');sfx('splat');toast(B.op.n+' 對你潑墨！');setTimeout(()=>a.querySelector('.ink')?.remove(),3700)}
+function bItem(k){if(!B||B.ph!=='q'||B.my!=null||B.md!=='item'||!B.me.items[k])return;B.me.items[k]=0;const q=B.it[B.i],bt=$(`[data-bi="${k}"]`);if(bt)bt.disabled=true;
+  if(k==='h'){shuf([0,1,2,3].filter(x=>x!==q.a)).slice(0,2).forEach(x=>$(`[data-bo="${x}"]`)?.classList.add('gone2'));sfx('flip')}
+  if(k==='x'){B.me.x2r=B.i;sfx('combo');bEmo('me','×2')}
+  if(k==='k'){sfx('splat');bEmo('op','🦑');if(B.conn){try{B.conn.send({t:'ink'})}catch(e){}}else if(B.botc&&!B.oa[B.i])bBot(B.i,1500,-.2)}}
+function rkApply(r){const k=S.rk;B.rkch=0;if(B.mode==='ghost'){B.rkmsg='挑戰錄影不影響段位';return}if(B.mode==='bot'&&k.t>B.botc.cap){B.rkmsg='這個難度的機器人已經不影響你的段位，挑戰更強的對手吧';return}
+  if(r==='w'){k.ws++;const n=k.ws>=3?2:1;B.rkch=n;for(let j=0;j<n;j++){k.s++;if(k.t<5&&k.s>3){k.t++;k.s=1;B.promo=1}}if(n===2)B.rkmsg='連勝加碼，多拿 1 顆星'}
+  else if(r==='l'){k.ws=0;if(k.s>0){k.s--;B.rkch=-1}else if(k.t>0){k.t--;k.s=2;B.demo=1;B.rkch=-1}}
+  k.hi=Math.max(k.hi||0,k.t)}
 function bFinish(){if(!B)return;clearInterval(B.iv);
-  if(B.conn&&Object.keys(B.oa).length<BR&&!B.fwait){B.fwait=1;B.tm=setTimeout(bFinish,2500);return}
-  B.ph='end';const me=B.me.s,op=B.op.s,r=me>op?'w':me<op?'l':'d';B.res=r;
-  S.bt[r]=(S.bt[r]||0)+1;const xp=r==='w'?50:r==='d'?30:20;B.xp=xp;holdLv=1;gain(xp);holdLv=0;if(r==='w')S.gem+=5;
-  B.it.forEach((q,i)=>{const m=B.ma[i],ok=!!(m&&m[0]===q.a);grade(q.w.w,ok);if(!ok)S.wr[q.w.w]=Math.min(3,(S.wr[q.w.w]||0)+1);else{qadd('ans');if(S.wr[q.w.w]){S.wr[q.w.w]--;if(!S.wr[q.w.w])delete S.wr[q.w.w]}}});
-  qadd('bt');award('first');if(r==='w')award('win1');if(S.bt.w>=10)award('win10');checks();save();
-  render();if(r==='w'){sfx('win');confetti()}else if(r==='d')sfx('quest');else sfx('lose');if(pendLv){pendLv=0;lvUp()}}
+  if(B.conn&&Object.keys(B.oa).length<B.i+1&&!B.fwait){B.fwait=1;B.tm=setTimeout(bFinish,2500);return}
+  B.ph='end';const hp=B.md==='hp',me=hp?bHP('me',1):B.me.s,op=hp?bHP('op',1):B.op.s,r=me>op?'w':me<op?'l':'d';B.res=r;B.fs=[me,op];
+  S.bt[r]=(S.bt[r]||0)+1;const xp=r==='w'?50:r==='d'?30:20;B.xp=xp;holdLv=1;gain(xp);holdLv=0;if(r==='w')S.gem+=5;rkApply(r);
+  B.wrong=[];for(let i=0;i<=Math.min(B.i,B.R-1);i++){const q=B.it[i],m=B.ma[i],ok=!!(m&&m[0]===q.a);grade(q.w.w,ok);if(!ok){B.wrong.push(q.w);S.wr[q.w.w]=Math.min(3,(S.wr[q.w.w]||0)+1)}else{qadd('ans');if(S.wr[q.w.w]){S.wr[q.w.w]--;if(!S.wr[q.w.w])delete S.wr[q.w.w]}}}
+  qadd('bt');award('first');if(r==='w')award('win1');if(S.bt.w>=10)award('win10');if(S.rk.t>=2)award('gold');checks();save();
+  render();if(r==='w'){sfx('win');confetti()}else if(r==='d')sfx('quest');else sfx('lose');
+  if(B.promo)setTimeout(()=>{sfx('lvl');confetti();modal(`<div style="display:grid;place-items:center">${rkSvg(S.rk.t,96)}</div><h3>晉級 ${RK[S.rk.t]}！</h3><p>你現在是 <b>${rkTxt(S.rk)}</b>。繼續贏，往${S.rk.t<5?RK[S.rk.t+1]:'更多星'}前進！</p>`)},900);else if(pendLv){pendLv=0;lvUp()}}
 function loadPJ(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)})}
 const CA='ABCDEFGHJKMNPQRSTUVWXYZ23456789',gcode=()=>[...Array(5)].map(()=>CA[Math.floor(Math.random()*CA.length)]).join('');
 const bErr=e=>e&&e.type==='peer-unavailable'?'找不到這個房間，請確認房號，或請朋友重新建立房間':e&&/network|server-error|socket/.test(e.type)?'連不上配對伺服器，請稍後再試，或改用挑戰連結':'連線失敗（'+(e&&e.type||'未知')+'），可以改用挑戰連結';
-async function bHost(tries){tries=tries||0;if(!B)return;B.ph='wait';B.host=1;B.code='';B.msg='';render();try{await loadPJ()}catch(e){return bFail('連線元件載入失敗，請檢查網路')}
+async function bHost(tries){tries=tries||0;if(!B)return;B.ph='wait';B.host=1;B.hmd=S.bm;B.code='';B.msg='';render();try{await loadPJ()}catch(e){return bFail('連線元件載入失敗，請檢查網路')}
   if(!B||B.ph!=='wait')return;const code=gcode(),p=new Peer('t750-'+code,{debug:0});B.peer=p;
   B.tm=setTimeout(()=>{if(B&&B.peer===p&&!B.code)bFail('連不上配對伺服器，請稍後再試，或改用挑戰連結')},15000);
   p.on('open',()=>{if(!B||B.peer!==p)return;clearTimeout(B.tm);B.code=code;if(B.ph==='wait')render()});
@@ -873,76 +974,92 @@ async function bJoin(code){if(!B)return;code=String(code||'').toUpperCase().repl
   p.on('error',e=>{if(!B||B.peer!==p)return;if(!B.conn||B.ph==='join')bFail(bErr(e))})}
 function bFail(m){if(!B)return;const j=B.join;btOpen({join:j,msg:m});sfx('bad')}
 function bWire(c){B.conn=c;
-  c.on('open',()=>{if(!B||B.conn!==c)return;clearTimeout(B.tm);try{c.send({t:'hi',n:myName(),u:S.unl,v:BV})}catch(e){}});
+  c.on('open',()=>{if(!B||B.conn!==c)return;clearTimeout(B.tm);try{c.send({t:'hi',n:myName(),u:S.unl,v:BV,rk:rkTxt(S.rk),md:B.host?B.hmd:''})}catch(e){}});
   c.on('data',d=>{if(B&&B.conn===c)bMsg(d)});
   c.on('close',()=>bLost(c));c.on('error',()=>bLost(c))}
 function bLost(c){if(!B||B.conn!==c)return;B.conn=null;if(B.ph==='end'){B.reOp=0;toast('對手已離開');render();return}if(B.ph==='wait'){B.opn=null;return}bFail('對手離線了，比賽中止')}
 function bMsg(d){if(!B||!d||typeof d!=='object')return;
-  if(d.t==='hi'){B.opn={n:String(d.n||'朋友').slice(0,12),u:Math.max(1,Math.min(4,+d.u||1))};if(d.v!==BV)toast('對方的版本不同，建議雙方重新整理頁面');if(B.host&&B.ph==='wait'){sfx('quest');setTimeout(bHostGo,500)}}
-  else if(d.t==='go'&&!B.host){const it=bDe(d.it);if(!it)return bFail('題目載入失敗，請雙方重新整理頁面後再試');sfx('quest');bStart('pvp',it,{n:B.opn?B.opn.n:'朋友'})}
-  else if(d.t==='a')bOp(Math.floor(+d.i),Math.floor(+d.c),Math.max(0,Math.min(BT,+d.ms||BT)))
+  if(d.t==='hi'){B.opn={n:String(d.n||'朋友').slice(0,12),u:Math.max(1,Math.min(4,+d.u||1)),rk:String(d.rk||'').slice(0,14)};if(BM[d.md])B.jmd=d.md;if(d.v!==BV)toast('對方的版本不同，建議雙方重新整理頁面');if(B.host&&B.ph==='wait'){sfx('quest');setTimeout(bHostGo,500)}else if(B.ph==='join')render()}
+  else if(d.t==='go'&&!B.host){const it=bDe(d.it);if(!it)return bFail('題目載入失敗，請雙方重新整理頁面後再試');sfx('quest');bStart('pvp',it,{n:B.opn?B.opn.n:'朋友',rk:B.opn?B.opn.rk:''},d.md)}
+  else if(d.t==='a')bOp(Math.floor(+d.i),Math.floor(+d.c),Math.max(0,Math.min(B.T||BM.spell.t,+d.ms||B.T)),d.x2)
   else if(d.t==='emo'&&EMO.includes(d.e)&&B.ph!=='end')bEmo('op',d.e)
+  else if(d.t==='ink'&&B.ph==='q'&&B.md==='item'&&B.my==null)bInk()
   else if(d.t==='re'){B.reOp=1;if(B.host&&B.reMe)bHostGo();else if(B.ph==='end'){render();sfx('tap')}}
   else if(d.t==='bye')bLost(B.conn)}
-function bHostGo(){if(!B||!B.conn)return;const it=bItems(Math.min(S.unl,B.opn?B.opn.u:S.unl));try{B.conn.send({t:'go',it:bSer(it)})}catch(e){return bFail('連線中斷')}bStart('pvp',it,{n:B.opn?B.opn.n:'朋友'})}
+function bHostGo(){if(!B||!B.conn)return;const md=B.md||B.hmd||'classic',it=bItems(Math.min(S.unl,B.opn?B.opn.u:S.unl),md);try{B.conn.send({t:'go',it:bSer(it),md})}catch(e){return bFail('連線中斷')}bStart('pvp',it,{n:B.opn?B.opn.n:'朋友',rk:B.opn?B.opn.rk:''},md)}
 async function bShare(url,text){try{if(navigator.share){await navigator.share({title:'飛往 750 單字對戰',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text+' '+url);toast('連結已複製，貼給朋友吧')}catch(e){modal(`<h3>傳給朋友</h3><p>長按下面的文字複製，貼給朋友。</p><textarea class="code" readonly>${esc(text+' '+url)}</textarea>`)}}
-let emoT=0;
+let emoT=0,bwList=[];
+function bSpell(){if(!B||B.ph!=='q'||B.md!=='spell'||B.my!=null)return;const p=$('#bsp');if(!p)return;const v=p.value.trim().toLowerCase();if(!v){p.focus();return}
+  if(v===B.it[B.i].w.w){bMine(1);return}B.tries++;sfx('meh');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');p.select();const e=$('#sme');if(e)e.textContent='再試一次（'+B.tries+'）'}
 function bAct(k,b){if(!B)return;
-  if(k==='quit'){if(B.conn)try{B.conn.send({t:'bye'})}catch(e){}btClose();tab='home';render()}
+  if(k==='quit'){if((B.ph==='q'||B.ph==='rev'||B.ph==='cd')&&!b.dataset.ok){modal('<h3>要離開比賽嗎？</h3><p>比賽還沒結束，離開的話這場不會計分。</p>','<div class="two" style="margin-top:12px"><button class="big ghost" data-act="close">繼續比</button><button class="big bad" data-bt="quit" data-ok="1">離開</button></div>');return}
+    $('#modal').innerHTML='';if(B.conn)try{B.conn.send({t:'bye'})}catch(e){}btClose();tab='home';render()}
   else if(k==='lobby'){if(B.conn)try{B.conn.send({t:'bye'})}catch(e){}btOpen({})}
   else if(k==='host'){ac();bHost()}
   else if(k==='join'){ac();bJoin($('#bcode')?.value)}
-  else if(k==='invite'){bShare(location.origin+location.pathname+'?vs='+B.code,`來跟我比多益單字！房號 ${B.code}，點連結直接加入：`)}
-  else if(k==='ghost'){ac();const it=bDe(B.ch.it);if(!it){B.msg='這個挑戰連結的題目讀不到，可能是版本不同';render();return}bStart('ghost',it,{n:B.ch.n+'（錄影）',a:[...B.ch.n][0],gh:B.ch.r})}
+  else if(k==='spgo')bSpell();
+  else if(k==='invite'){bShare(location.origin+location.pathname+'?vs='+B.code,`來跟我比多益單字「${BM[B.hmd].n}」！房號 ${B.code}，點連結直接加入：`)}
+  else if(k==='ghost'){ac();const it=bDe(B.ch.it);if(!it){B.msg='這個挑戰連結的題目讀不到，可能是版本不同';render();return}bStart('ghost',it,{n:B.ch.n+'（錄影）',a:[...B.ch.n][0],gh:B.ch.r,rk:'錄影'},B.ch.md)}
   else if(k==='again'){ac();if(B.mode==='pvp'){if(!B.conn){toast('對手已離開');return}if(B.reMe)return;B.reMe=1;try{B.conn.send({t:'re'})}catch(e){}if(B.host&&B.reOp)bHostGo();else render()}
-    else if(B.mode==='ghost')bStart('ghost',B.it,{n:B.op.n,a:B.op.a,gh:B.gh});else bStart('bot',bItems(S.unl),{n:B.botc.n,a:B.botc.a,bot:B.botc})}
-  else if(k==='share'){const d={v:1,n:myName(),it:bSer(B.it),r:B.it.map((q,i)=>B.ma[i]||[-1,BT]),s:B.me.s};bShare(location.origin+location.pathname+'?ch='+b64e(JSON.stringify(d)),`我在「飛往 750」單字對戰拿了 ${B.me.s} 分，敢來挑戰嗎？`)}}
-const bpc=w=>`<div class="pc ${w}"><div class="av">${esc(w==='me'?[...myName()][0]:B.op.a)}</div><b>${esc(w==='me'?myName():B.op.n)}</b><span class="bsc" id="b${w}">0</span><span class="ost" id="s${w}">${w==='op'?'思考中…':''}</span></div>`;
+    else if(B.mode==='ghost')bStart('ghost',B.it,{n:B.op.n,a:B.op.a,gh:B.gh,rk:'錄影'},B.md);else bStart('bot',bItems(S.unl,B.md),{n:B.botc.n,a:B.botc.a,bot:B.botc,rk:'AI'},B.md)}
+  else if(k==='drill'){bwList=B.wrong.slice();if(B.conn)try{B.conn.send({t:'bye'})}catch(e){}btClose();start('bw')}
+  else if(k==='share'){const d={v:2,md:B.md,n:myName(),it:bSer(B.it),r:B.it.map((q,i)=>B.ma[i]||[-1,B.T,0]),s:B.md==='hp'?B.fs[0]:B.me.s};bShare(location.origin+location.pathname+'?ch='+b64e(JSON.stringify(d)),`我在「飛往 750」單字對戰（${BM[B.md].n}）拿了 ${d.s} ${B.md==='hp'?'剩餘血量':'分'}，敢來挑戰嗎？`)}}
+const bpc=w=>{const me=w==='me',hp=B.md==='hp',rk=me?rkTxt(S.rk):B.op.rk;return `<div class="pc ${w}"><div class="av">${esc(me?[...myName()][0]:B.op.a)}</div><b>${esc(me?myName():B.op.n)}</b>${rk?`<span class="rkt">${esc(rk)}</span>`:''}${hp?`<div class="hpb" id="h${w}"><i></i></div><span class="bsc sm" id="b${w}">1000</span>`:`<span class="bsc" id="b${w}">0</span>`}<span class="ost" id="s${w}">${w==='op'&&B.ph==='q'?(B.md==='spell'?'拼字中…':'思考中…'):''}</span></div>`};
 function bq(q){const w=q.w;return q.m==='zh'?`<p class="q word">${esc(w.w)}</p><p class="lab" style="margin-top:6px">${esc(w.p)}</p>`:q.m==='en'?`<p class="q">${esc(w.z)}</p><p class="lab" style="margin-top:6px">${esc(w.p)}</p>`:q.m==='tr'?`<p class="lab" style="margin:0 0 6px">選出這句的中文意思</p><p class="q en" style="font-size:18px;line-height:1.5">${hl(w)}</p>`:`<p class="q en" style="font-size:19px;line-height:1.5">${blank(w)}</p>`}
 function vBattle(){const ph=B.ph;
-  if(ph==='lobby')return `<div class="bt"><div class="btop"><button class="x" data-bt="quit" aria-label="離開">${I.x}</button><h1>單字對戰</h1>${mbtn()}</div>
-  <div class="card"><b>你的暱稱</b><input class="binp" id="bname" maxlength="12" value="${esc(S.name||'')}" placeholder="給朋友看的名字" style="margin-top:8px"><p class="note" style="margin:6px 0 0">戰績 ${S.bt.w} 勝 ${S.bt.l} 敗 ${S.bt.d} 和</p></div>
-  ${B.ch?`<div class="card" style="border-color:#ffd84a"><b>${esc(B.ch.n)} 向你下戰書！</b><p class="note" style="margin:4px 0 10px">對方拿了 ${B.ch.s} 分。同樣 10 題，畫面上會重播他每題的作答時間和選擇，跟他比快比準。</p><button class="big" data-bt="ghost">接受挑戰</button></div>`:''}
+  if(ph==='lobby'){const md=BM[S.bm],k=S.rk;return `<div class="bt"><div class="btop"><button class="x" data-bt="quit" aria-label="離開">${I.x}</button><h1>單字對戰</h1>${mbtn()}</div>
+  <div class="card rkb">${rkSvg(k.t,58)}<div style="flex:1;min-width:0"><b style="font-size:19px">${rkTxt(k)}</b><p class="note" style="margin:2px 0 6px">戰績 ${S.bt.w} 勝 ${S.bt.l} 敗 ${S.bt.d} 和${k.ws>=2?` · 🔥 ${k.ws} 連勝`:''}</p><input class="binp" id="bname" maxlength="12" value="${esc(S.name||'')}" placeholder="輸入暱稱，朋友才認得你"></div></div>
+  ${B.ch?`<div class="card" style="border-color:#ffd84a"><b>${esc(B.ch.n)} 向你下戰書！（${BM[B.ch.md].ic} ${BM[B.ch.md].n}）</b><p class="note" style="margin:4px 0 10px">對方拿了 ${B.ch.s} ${B.ch.md==='hp'?'剩餘血量':'分'}。同一份題目，畫面上會重播他每題的作答時間和選擇，跟他比快比準。</p><button class="big" data-bt="ghost">接受挑戰</button></div>`:''}
+  <h2 style="margin:6px 0 0">選擇玩法</h2><div class="mdgrid">${Object.entries(BM).map(([key,m])=>`<button class="${S.bm===key?'on':''}" data-bmd="${key}"><span class="ic">${m.ic}</span><b>${m.n}</b><span>${m.d}</span></button>`).join('')}</div>
   <h2 style="margin:6px 0 0">和朋友即時對戰</h2>
-  <div class="card"><button class="big" data-bt="host">建立房間</button><p class="note" style="margin:12px 0 6px">或輸入朋友給你的 5 碼房號：</p><div class="brow"><input class="binp bc" id="bcode" maxlength="5" value="${esc(B.join)}" placeholder="房號" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="big blue" data-bt="join" style="flex:0 0 96px">加入</button></div>
+  <div class="card"><button class="big" data-bt="host">建立房間（${md.ic} ${md.n}）</button><p class="note" style="margin:12px 0 6px">或輸入朋友給你的 5 碼房號（玩法由房主決定）：</p><div class="brow"><input class="binp bc" id="bcode" maxlength="5" value="${esc(B.join)}" placeholder="房號" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="big blue" data-bt="join" style="flex:0 0 96px">加入</button></div>
   ${B.msg?`<p class="note" style="color:#ffb0bc;margin:10px 0 0">${esc(B.msg)}</p>`:''}</div>
-  <h2 style="margin:6px 0 0">單人：挑戰機器人</h2><div class="bot3">${BOTS.map((b,i)=>`<button data-bot="${i}"><div class="av" style="margin:0 auto 6px;width:44px;height:44px;font-size:18px;background:linear-gradient(135deg,#3fd8ff,#7a4dff)">${b.a}</div><b>${b.n.replace('機器人','')}</b><span>答對率約 ${Math.round(b.acc*100)}%</span></button>`).join('')}</div>
-  <p class="note">規則：10 回合、每題 10 秒。答對得 100 分，再依剩下的時間加分（最多 +100）；連對 3 題起每題再 +20；最後一題分數 ×2。題目從雙方都解鎖的航段出。打完可以把同一份題目做成「挑戰連結」傳給朋友。<br>即時對戰透過 PeerJS 的免費公用伺服器配對，再用點對點連線傳資料。有些公司或學校網路會擋，連不上時請改用挑戰連結。</p></div>`;
-  if(ph==='wait')return `<div class="bt"><div class="btop"><button class="x" data-bt="lobby" aria-label="取消">${I.x}</button><h1>等待朋友加入</h1>${mbtn()}</div>
-  <div class="card" style="text-align:center"><p class="note" style="margin:0">房號</p><div class="rcode">${B.code||'·····'}</div>${B.code?`<div class="dots3"><i></i><i></i><i></i></div><p class="note">把房號或連結傳給朋友，他打開「單字對戰」輸入房號就能加入。人到齊會自動開始。</p><button class="big" data-bt="invite">傳邀請連結</button>`:'<div class="dots3"><i></i><i></i><i></i></div><p class="note">建立房間中…</p>'}</div></div>`;
-  if(ph==='join')return `<div class="bt"><div class="btop"><button class="x" data-bt="lobby" aria-label="取消">${I.x}</button><h1>加入房間</h1></div><div class="card" style="text-align:center"><div class="rcode">${esc(B.code)}</div><div class="dots3"><i></i><i></i><i></i></div><p class="note">連線中…</p></div></div>`;
-  if(ph==='cd')return `<div class="bt"><div class="bhead">${bpc('me')}<div class="vs"><b>VS</b><small>${B.mode==='pvp'?'即時對戰':B.mode==='ghost'?'挑戰錄影':'機器人'}</small></div>${bpc('op')}</div><div class="cdn" id="cdn">${B.cd}</div><p style="text-align:center;margin:0 0 30px">準備好了嗎？</p></div>`;
-  if(ph==='end'){const me=B.me.s,op=B.op.s,r=B.res;return `<div class="bt bres"><div class="btop"><button class="x" data-bt="lobby" aria-label="回大廳">${I.x}</button><span style="flex:1"></span>${mbtn()}</div>
-  <h1 class="${r==='w'?'win':''}">${r==='w'?'勝利！':r==='l'?'惜敗':'平手'}</h1>
-  <div class="bscore"><div>${me}<small>${esc(myName())}</small></div><span style="opacity:.5">:</span><div>${op}<small>${esc(B.op.n)}</small></div></div>
-  <p class="note" style="text-align:center;margin:0">+${B.xp} XP${r==='w'?' · +5 寶石':''} · 戰績 ${S.bt.w} 勝 ${S.bt.l} 敗 ${S.bt.d} 和</p>
+  <h2 style="margin:6px 0 0">挑戰機器人（${md.ic} ${md.n}）</h2><div class="bot3">${BOTS.map((b,i)=>`<button data-bot="${i}"><div class="av" style="margin:0 auto 6px;width:44px;height:44px;font-size:18px;background:linear-gradient(135deg,#3fd8ff,#7a4dff)">${b.a}</div><b>${b.n.replace('機器人','')}</b><span>答對率約 ${Math.round(b.acc*100)}%${S.rk.t>b.cap?'<br>不計段位':''}</span></button>`).join('')}</div>
+  <p class="note">段位：贏一場 +1 星，3 連勝起每場 +2 星；輸一場 −1 星，0 星再輸會降一級。3 星再贏就晉級，最高「大師」。機器人太弱時不影響段位。<br>即時對戰透過 PeerJS 的免費公用伺服器配對，再用點對點連線傳資料。有些公司或學校網路會擋，連不上時請先跟機器人打一場，再用「挑戰連結」傳給朋友。</p></div>`}
+  if(ph==='wait'){const md=BM[B.hmd];return `<div class="bt"><div class="btop"><button class="x" data-bt="lobby" aria-label="取消">${I.x}</button><h1>等待朋友加入</h1>${mbtn()}</div>
+  <div class="card" style="text-align:center"><p class="note" style="margin:0">${md.ic} ${md.n} · 房號</p><div class="rcode">${B.code||'·····'}</div>${B.code?`<div class="dots3"><i></i><i></i><i></i></div><p class="note">把房號或連結傳給朋友，他打開「對戰」輸入房號就能加入。人到齊會自動開始。</p><button class="big" data-bt="invite">傳邀請連結</button>`:'<div class="dots3"><i></i><i></i><i></i></div><p class="note">建立房間中…</p>'}</div></div>`}
+  if(ph==='join')return `<div class="bt"><div class="btop"><button class="x" data-bt="lobby" aria-label="取消">${I.x}</button><h1>加入房間</h1></div><div class="card" style="text-align:center"><div class="rcode">${esc(B.code)}</div><div class="dots3"><i></i><i></i><i></i></div><p class="note">${B.opn?`已連上 ${esc(B.opn.n)}${B.jmd?`，玩法：${BM[B.jmd].ic} ${BM[B.jmd].n}`:''}，準備開始…`:'連線中…'}</p></div></div>`;
+  if(ph==='cd'){const m=BM[B.md];return `<div class="bt"><div class="bhead">${bpc('me')}<div class="vs"><b>VS</b><small>${B.mode==='pvp'?'即時對戰':B.mode==='ghost'?'挑戰錄影':'機器人'}</small></div>${bpc('op')}</div><div class="cdn" id="cdn">${B.cd}</div><p style="text-align:center;margin:0 18px 30px"><b>${m.ic} ${m.n}</b><br><span style="opacity:.8;font-size:14px">${m.d}</span></p></div>`}
+  if(ph==='end'){const [me,op]=B.fs,r=B.res,hp=B.md==='hp',n=Math.min(B.i,B.R-1)+1;let ok=0,tm=0;for(let i=0;i<n;i++){const m=B.ma[i];if(m&&m[0]===B.it[i].a){ok++;tm+=m[1]}}
+    return `<div class="bt bres"><div class="btop"><button class="x" data-bt="lobby" aria-label="回大廳">${I.x}</button><span style="flex:1;text-align:center;font-weight:700">${BM[B.md].ic} ${BM[B.md].n}</span>${mbtn()}</div>
+  <h1 class="${r==='w'?'win':''}">${r==='w'?(hp&&op<=0?'K.O. 勝利！':'勝利！'):r==='l'?'惜敗':'平手'}</h1>
+  <div class="bscore"><div>${me}<small>${esc(myName())}</small></div><span style="opacity:.5">:</span><div>${op}<small>${esc(B.op.n)}</small></div></div>${hp?'<p class="note" style="text-align:center;margin:-8px 0 0">剩餘血量</p>':''}
+  <div class="card rkb" style="padding:10px 14px">${rkSvg(S.rk.t,40)}<div style="flex:1"><b>${rkTxt(S.rk)}</b>${B.rkch?`<span class="rkch ${B.rkch>0?'up':'dn'}">${B.rkch>0?'+'+B.rkch:B.rkch} ★</span>`:''}<p class="note" style="margin:2px 0 0">${B.rkmsg||(B.demo?'降級了，下一場扳回來！':B.promo?'晉級成功！':'')} +${B.xp} XP${r==='w'?' · +5 寶石':''}</p></div></div>
+  <div class="kpis bk"><div class="kpi"><b>${Math.round(ok/n*100)}%</b><span>正確率</span></div><div class="kpi"><b>${ok?(tm/ok/1000).toFixed(1):'-'}s</b><span>答對平均</span></div><div class="kpi"><b>${B.me.bst}</b><span>最高連對</span></div></div>
   ${B.mode==='pvp'&&B.reOp&&!B.reMe?'<p class="final">對手想再戰一場！</p>':''}
   <button class="big" data-bt="again" ${B.reMe?'disabled':''}>${B.reMe?'等待對手同意…':'再戰一場'}</button>
+  ${B.wrong.length?`<button class="big ghost" data-bt="drill">把答錯的 ${B.wrong.length} 個字練一遍</button>`:''}
   ${B.mode!=='ghost'?'<button class="big ghost" data-bt="share">用這份題目做挑戰連結傳給朋友</button>':''}
-  <div class="card"><ul class="rvl">${B.it.map((q,i)=>{const m=B.ma[i],ok=!!(m&&m[0]===q.a),o=B.oa[i],ook=!!(o&&o[0]===q.a);return `<li><span class="mk ${ok?'g':'r'}">${ok?'✓':'✗'}</span><div><b class="en">${esc(q.w.w)}</b> ${esc(q.w.z)}<small>你 ${m&&m[0]>=0?(m[1]/1000).toFixed(1)+' 秒':'沒作答'} · 對手${ook?'答對':'沒答對'}</small></div>${favBtn(q.w.w)}</li>`}).join('')}</ul></div>
+  <div class="card"><ul class="rvl">${B.it.slice(0,n).map((q,i)=>{const m=B.ma[i],ok=!!(m&&m[0]===q.a),o=B.oa[i],ook=!!(o&&o[0]===q.a);return `<li><span class="mk ${ok?'g':'r'}">${ok?'✓':'✗'}</span><div><button class="wrow" data-wd="${esc(q.w.w)}"><b class="en">${esc(q.w.w)}</b> ${esc(q.w.z)}</button><small>你 ${ok?(m[1]/1000).toFixed(1)+' 秒答對':m&&m[0]>=0?'答錯':'沒答到'} · 對手${ook?'答對':'沒答對'}</small></div>${favBtn(q.w.w)}</li>`}).join('')}</ul></div>
   <button class="big ghost" data-bt="lobby">回對戰大廳</button></div>`}
-  const q=B.it[B.i],fin=B.i===BR-1;
-  return `<div class="bt ${fin?'flash':''}"><div class="btop"><button class="x" data-bt="quit" aria-label="離開">${I.x}</button><h1 style="font-size:17px">第 ${B.i+1} / ${BR} 回合</h1>${mbtn()}</div>
-  <div class="bhead">${bpc('me')}<div class="vs"><div class="btimer" id="btm"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" stroke="rgba(255,255,255,.15)"/><circle class="tr" id="btr" cx="32" cy="32" r="28" stroke-dasharray="176" stroke-dashoffset="0"/></svg><span id="btn">10</span></div></div>${bpc('op')}</div>
-  <div class="tug"><i id="tug" style="left:50%"></i></div>${fin?'<p class="final" style="margin:0">最終回合 · 分數 ×2</p>':''}
-  <div class="qbox">${bq(q)}</div><div class="opts" id="bopts">${q.o.map((o,i)=>`<button class="opt ${q.m==='en'||q.m==='bl'?'en':''} ${q.m==='tr'?'tr':''}" data-bo="${i}"><kbd>${'ABCD'[i]}</kbd><span>${esc(o)}</span></button>`).join('')}</div>
+  const q=B.it[B.i],fin=B.i===B.R-1&&B.md!=='hp',sp=B.md==='spell';
+  return `<div class="bt ${fin?'flash':''}"><div class="btop"><button class="x" data-bt="quit" aria-label="離開">${I.x}</button><h1 style="font-size:17px">${BM[B.md].ic} 第 ${B.i+1} / ${B.R} 回合</h1>${mbtn()}</div>
+  <div class="bhead">${bpc('me')}<div class="vs"><div class="btimer" id="btm"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" stroke="rgba(255,255,255,.15)"/><circle class="tr" id="btr" cx="32" cy="32" r="28" stroke-dasharray="176" stroke-dashoffset="0"/></svg><span id="btn">${B.T/1000}</span></div></div>${bpc('op')}</div>
+  ${B.md==='hp'?'':'<div class="tug"><i id="tug" style="left:50%"></i></div>'}${fin?'<p class="final" style="margin:0">最終回合 · 分數 ×2</p>':''}
+  ${sp?`<div class="qbox"><p class="lab" style="margin:0">聽發音，拼出這個字</p><div class="listen" style="margin:8px 0"><button class="bigspk" id="bsay" data-say="${esc(q.w.w)}" aria-label="再聽一次">${I.spk}</button></div><p class="q" style="font-size:20px;margin:0">${esc(q.w.z)}</p><p class="lab" style="margin-top:4px">${q.w.w.length} 個字母 · ${esc(q.w.p)}</p></div>
+  <div class="bans" id="bans"><div class="brow"><input class="binp bsp" id="bsp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="輸入拼字，按 Enter 送出"><button class="big blue" data-bt="spgo" style="flex:0 0 84px">送出</button></div></div>`
+  :`<div class="qbox">${bq(q)}</div><div class="bans" id="bans"><div class="opts" id="bopts">${q.o.map((o,i)=>`<button class="opt ${q.m==='en'||q.m==='bl'?'en':''} ${q.m==='tr'?'tr':''}" data-bo="${i}"><kbd>${'ABCD'[i]}</kbd><span>${esc(o)}</span></button>`).join('')}</div></div>`}
+  ${B.md==='item'?`<div class="itembar"><button data-bi="h" ${B.me.items.h?'':'disabled'}><b>✂️</b>刪兩個</button><button data-bi="x" ${B.me.items.x?'':'disabled'}><b>×2</b>分數加倍</button><button data-bi="k" ${B.me.items.k&&!B.gh?'':'disabled'}><b>🦑</b>潑墨</button></div>`:''}
   <div class="emos">${EMO.map(e=>`<button data-emo="${e}" aria-label="送出表情">${e}</button>`).join('')}</div></div>`}
 function bindBattle(){bScore();
-  if(B.ph==='q'&&B.oa[B.i]){const e=$('#sop');if(e){e.textContent='已作答';e.classList.add('on')}}
+  if(B.ph==='q'&&B.oa[B.i]){const e=$('#sop');if(e){e.textContent=B.md==='spell'?'已拼出':'已作答';e.classList.add('on')}}
+  if(B.ph==='q'&&B.md==='spell'){const p=$('#bsp'),w=B.it[B.i].w.w;if(p){setTimeout(()=>p.focus(),60);p.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();bSpell()}}}setTimeout(()=>{if(B&&B.ph==='q')say(w,1,$('#bsay'))},350)}
   const n=$('#bname');if(n)n.oninput=()=>{S.name=n.value.slice(0,12);save()};
   const c=$('#bcode');if(c){c.oninput=()=>{c.value=c.value.toUpperCase();B.join=c.value};c.onkeydown=e=>{if(e.key==='Enter'){ac();bJoin(c.value)}}}}
 function bootParams(){const P=new URLSearchParams(location.search),vs=P.get('vs'),ch=P.get('ch');if(!vs&&!ch)return;try{history.replaceState(null,'',location.pathname)}catch(e){}
   if(!S.placed){S.placed=true;S.lv=1;S.unl=1;S.pl=1;save()}
   if(vs)btOpen({join:vs.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)});
-  else{const d=b64d(ch);if(d&&Array.isArray(d.it)&&Array.isArray(d.r)&&bDe(d.it))btOpen({ch:{n:String(d.n||'朋友').slice(0,12),it:d.it,r:d.r.slice(0,BR).map(x=>[Math.floor(+x[0]),Math.max(0,Math.min(BT,+x[1]||BT))]),s:+d.s||0}});else{toast('這個挑戰連結讀不到，可能不完整');render()}}}
+  else{const d=b64d(ch);if(d&&Array.isArray(d.it)&&Array.isArray(d.r)&&bDe(d.it))btOpen({ch:{n:String(d.n||'朋友').slice(0,12),md:BM[d.md]?d.md:'classic',it:d.it,r:d.r.slice(0,15).map(x=>[Math.floor(+x[0]),Math.max(0,Math.min(15000,+x[1]||15000)),x[2]?1:0]),s:+d.s||0}});else{toast('這個挑戰連結讀不到，可能不完整');render()}}}
 /* ---------- global events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.fav!==undefined){togFav(b.dataset.fav);return}
   if(b.dataset.wd!==undefined){wdModal(b.dataset.wd);return}
   if(b.dataset.bt){bAct(b.dataset.bt,b);return}
-  if(b.dataset.bot!==undefined){ac();const o=BOTS[+b.dataset.bot];if(B&&o)bStart('bot',bItems(S.unl),{n:o.n,a:o.a,bot:o});return}
-  if(b.dataset.bo!==undefined){if(B&&B.ph==='q')bMine(+b.dataset.bo);return}
+  if(b.dataset.bot!==undefined){ac();const o=BOTS[+b.dataset.bot];if(B&&o)bStart('bot',bItems(S.unl,S.bm),{n:o.n,a:o.a,bot:o,rk:'AI'},S.bm);return}
+  if(b.dataset.bmd){if(B&&BM[b.dataset.bmd]){S.bm=b.dataset.bmd;save();sfx('tap');render()}return}
+  if(b.dataset.bi){bItem(b.dataset.bi);return}
+  if(b.dataset.bo!==undefined){if(B&&B.ph==='q'&&!b.classList.contains('gone2'))bMine(+b.dataset.bo);return}
   if(b.dataset.emo){if(B&&(B.ph==='q'||B.ph==='rev')&&Date.now()-emoT>1200){emoT=Date.now();bEmo('me',b.dataset.emo);if(B.conn)try{B.conn.send({t:'emo',e:b.dataset.emo})}catch(x){}}return}
   if(b.dataset.sb!==undefined){const it=Q&&Q.items[Q.i],c=+b.dataset.sb;if(it&&!Q.ans&&!it.pk.includes(c)){it.pk.push(c);it.nw=1;sfx('tap');sbDraw();it.nw=0}return}
   if(b.dataset.sbr!==undefined){const it=Q&&Q.items[Q.i];if(it&&!Q.ans){it.pk.splice(+b.dataset.sbr,1);sbDraw()}return}
@@ -954,7 +1071,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.dataset.gx){GT.dxp=+b.dataset.gx;document.querySelectorAll('[data-gx]').forEach(c=>c.classList.toggle('on',c===b));return}
   if(b.dataset.say!==undefined){say(b.dataset.say,1,b.classList.contains('bigspk')?b:null);return}
   if(b.dataset.slow){say(b.dataset.slow,.7,$('#bs'));return}
-  if(b.dataset.tab){tab=b.dataset.tab;render();view.scrollTop=0;return}
+  if(b.dataset.tab){if(b.dataset.tab==='bt'){ac();btOpen({});return}tab=b.dataset.tab;render();view.scrollTop=0;return}
   if(b.dataset.pl){S.pl=+b.dataset.pl;save();render();return}
   if(b.dataset.wf!==undefined){wf=+b.dataset.wf;wn=150;document.querySelectorAll('[data-wf]').forEach(c=>c.classList.toggle('on',c===b));filterWords();return}
   if(b.dataset.o!==undefined){answer(+b.dataset.o);return}
@@ -975,7 +1092,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     modal(`<svg class="chest" viewBox="0 0 120 110"><g class="glow"><circle cx="60" cy="40" r="34" fill="#ffe38a" opacity=".6"/><path d="M60 0v14M24 14l10 10M96 14L86 24M10 40h14M110 40H96" stroke="#ffc21c" stroke-width="4" stroke-linecap="round"/></g><rect x="20" y="52" width="80" height="48" rx="6" fill="#c2410c"/><rect x="20" y="52" width="80" height="10" fill="#9a3412"/><rect x="54" y="60" width="12" height="16" rx="2" fill="#ffc21c"/><g class="lid"><path d="M20 52v-14a14 14 0 0114-14h52a14 14 0 0114 14v14z" fill="#ea580c"/><rect x="20" y="44" width="80" height="8" fill="#ffc21c"/></g></svg><h3>寶箱打開了！</h3><p><b style="font-size:22px">+${g}</b> 寶石、<b>+20 XP</b>。寶石可以在「成就」頁換連續保護卡。</p>`);setTimeout(confetti,500);if(!Q&&!B)setTimeout(render,50)}
   else if(a==='buyfrz'){if(S.gem>=50&&S.frz<2){S.gem-=50;S.frz++;save();sfx('quest');toast('買到 1 張連續保護卡');render()}}
   else if(a==='next')next();
-  else if(a==='quit'||a==='home'){if(Q&&Q.m)clearInterval(Q.m.iv);if(Q&&Q.kind==='pt'&&!Q.fin&&!S.placed){Q=null;render();return}Q=null;tab='home';render()}
+  else if(a==='quit'&&Q&&!Q.fin&&Q.n>0&&!b.dataset.ok&&Q.kind!=='pt'){modal('<h3>要結束這一輪嗎？</h3><p>已經答的題目會保留紀錄，但這一輪的完成獎勵拿不到。</p>','<div class="two" style="margin-top:12px"><button class="big ghost" data-act="close">繼續練</button><button class="big bad" data-act="quit" data-ok="1">結束</button></div>')}
+  else if(a==='quit'||a==='home'){$('#modal').innerHTML='';if(Q&&Q.m)clearInterval(Q.m.iv);if(Q&&Q.kind==='pt'&&!Q.fin&&!S.placed){Q=null;render();return}Q=null;tab='home';render()}
   else if(a==='check')checkDC();
   else if(a==='hint'){sfx('tap');const it=Q.items[Q.i],inp=$('#inp');Q.hint=(Q.hint||0)+1;inp.value=it.w.w.slice(0,Math.min(Q.hint,it.w.w.length-1));inp.focus();b.textContent='已提示 '+Q.hint+' 個字母'}
   else if(a==='close'){$('#modal').innerHTML='';if(pendLv){pendLv=0;lvUp()}}
@@ -988,7 +1106,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(a==='doRestore'){const r=dec($('#rsc').value);if(!r){$('#rsm').textContent='代碼看起來不完整，請確認整段都有貼上';return}S=Object.assign(fresh(),r);S.placed=true;save();$('#modal').innerHTML='';btClose();Q=null;tab='home';lastFrac=null;render();toast('進度已還原：'+S.xp+' XP');confetti()}});
 document.addEventListener('input',e=>{if(e.target.id==='srch'){wn=150;filterWords()}});
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
-  if(B){if(B.ph==='q'&&e.key.length===1&&'1234abcd'.includes(e.key.toLowerCase()))bMine('1234abcd'.indexOf(e.key.toLowerCase())%4);return}
+  if(B){if(B.ph==='q'&&B.md!=='spell'&&e.key.length===1&&'1234abcd'.includes(e.key.toLowerCase())){const k='1234abcd'.indexOf(e.key.toLowerCase())%4;if(!$(`[data-bo="${k}"]`)?.classList.contains('gone2'))bMine(k)}return}
   if(!Q||Q.fin||Q.kind==='mt')return;const it=Q.items[Q.i];
   if(Q.ans&&e.key==='Enter'){if(!Q.ex){e.preventDefault();next()}return}
   if(it.t==='sb'&&e.key==='Enter'){e.preventDefault();sbCheck();return}
