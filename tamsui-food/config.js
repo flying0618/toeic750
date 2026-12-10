@@ -2,7 +2,7 @@
 // 資料靠 firestore.rules 保護：只有拿到群組網址的人才讀寫得到。
 window.TSF_CONFIG = {
   // Google 地圖金鑰（獨立的 Google Cloud 專案，每日用量上限設在免費額度內）
-  mapsKey: "",
+  mapsKey: "AIzaSyBM5vZBJ_XWa_EFXpTNFw4jAOkDNRJZFos",
   firebase: {
     "apiKey": "AIzaSyATkpiBdSy7Fl82Ec76GameHLARqbFSB_E",
     "authDomain": "tamsui-food-55bc9d.firebaseapp.com",

@@ -37,3 +37,12 @@ Spark 方案有每日免費讀寫次數與 1 GiB 儲存空間（以 Firebase 官
 
 Firebase 的登入功能要從主控台手動按「開始使用」才不會被要求開帳單。
 到 https://console.firebase.google.com/project/tamsui-food-55bc9d/authentication 按「開始使用」→ 開啟「匿名」，再請 Claude 改程式即可。
+
+## Google 地圖資料（評分／評論／價格／照片）
+
+- 用獨立的 Google Cloud 專案 `tamsui-maps-5c08a1`（Firebase 專案維持免費 Spark 方案，兩者分開）。
+- 金鑰只允許 `https://flying0618.github.io/*` 使用，且只能呼叫 Places API 與 Maps JavaScript API。
+- 每日上限（全站所有人共用）：文字搜尋 30 次、照片 30 張；其他 Places 功能設 0。用完當天就只顯示社群評分，隔天（太平洋時間午夜）自動恢復。
+- 預算提醒：此專案費用超過 NT$30 會寄信通知（只是通知，不會自動停用）。
+- Google 資料只放在瀏覽器記憶體，不存進 Firestore 或 localStorage（遵守 Google 條款）。
+- 帳單帳戶目前是 $300 免費試用（90 天）。試用結束後若沒升級，Google 資料會停止顯示，網站其他功能不受影響；升級後在上述上限內仍是 $0。
