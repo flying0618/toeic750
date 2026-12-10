@@ -309,6 +309,7 @@ h2{font-size:18px;margin:22px 0 10px;display:flex;align-items:center;justify-con
 .bsc{font:800 28px Rubik,sans-serif;font-variant-numeric:tabular-nums;line-height:1}
 .ost{font-size:12px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.14);min-height:20px}
 .ost.on{background:#12b36a}
+.ost:empty{visibility:hidden}
 .vs{text-align:center}
 .vs b{font:900 30px Rubik,sans-serif;background:linear-gradient(180deg,#ffd84a,#ff6b4a);-webkit-background-clip:text;background-clip:text;color:transparent;display:block;line-height:1}
 .vs small{font-size:12px;opacity:.8;white-space:nowrap}
@@ -798,7 +799,7 @@ function finish(){
 /* ---------- battle: bots, live friend rooms (PeerJS), challenge links ---------- */
 const BOTS=[{n:'見習機器人',a:'見',acc:.55,ms:6200},{n:'經理機器人',a:'經',acc:.75,ms:4600},{n:'執行長機器人',a:'執',acc:.9,ms:3200}];
 const BR=10,BT=10000,BV='5',EMO=['👍','😱','🔥','😎'];
-const myName=()=>(S.name||'').trim().slice(0,12)||'我';
+const myName=()=>(S.name||'').trim().slice(0,12)||'玩家';
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>{try{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return JSON.parse(decodeURIComponent(escape(atob(s))))}catch(e){return null}};
 function btOpen(o){btClose();Q=null;B={ph:'lobby',join:(o&&o.join)||'',ch:(o&&o.ch)||null,msg:(o&&o.msg)||'',tms:[]};render()}
