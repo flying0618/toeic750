@@ -614,7 +614,11 @@ function renderFilters() {
   });
   const n = (F.a !== null || F.near ? 1 : 0) + (F.p ? 1 : 0) + (F.r ? 1 : 0) + (F.open ? 1 : 0) + (F.norep ? 1 : 0);
   $$("[data-fsum]").forEach(el => el.textContent = n ? `（已套用 ${n} 個條件）` : "");
+  $$("[data-fcount]").forEach(el => el.textContent = n + F.c.size || "");
+  const pn = pool().length;
+  $$("[data-fres]").forEach(el => el.textContent = pn ? `看結果（${pn} 家）` : "沒有符合的店，放寬一點");
 }
+document.addEventListener("click", e => { if (e.target.closest("[data-openf]")) { const d = $("#dlgf"); if (!d.open) { d.showModal(); d.querySelector(".fbody").scrollTop = 0; } } });
 function filtersChanged() { renderFilters(); pickSlices(); drawWheel(); shown = PAGE; renderShops(); }
 
 // ---------- 音效：全部用程式即時合成（原創旋律，沒有用到任何現成音樂） ----------
@@ -1202,7 +1206,7 @@ function renderAll() { cancelAnimationFrame(rq); rq = requestAnimationFrame(() =
 let sq = 0;
 function renderSoon() { clearTimeout(sq); sq = setTimeout(() => { renderShops(); renderLastWin(); renderRecent(); }, 50); }
 // 對話框點背景就關閉
-for (const d of $$("#dlgwin,#dlgp,#dlgv,#dlgloc")) d.addEventListener("click", e => { if (e.target === d) d.close(); });
+for (const d of $$("#dlgwin,#dlgp,#dlgv,#dlgloc,#dlgf")) d.addEventListener("click", e => { if (e.target === d) d.close(); });
 
 locLabel(); if (me) $("#sort").value = "near";
 renderFilters(); route(); renderAll(); renderGroup();
