@@ -1,0 +1,16 @@
+{
+  "name": "飛往 750 多益",
+  "short_name": "飛往750",
+  "description": "多益單字練習：字卡、選擇題、聽寫拼字與每日挑戰",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2346ff",
+  "theme_color": "#2346ff",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

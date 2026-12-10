@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>飛往 750 多益</title>
-<meta name="claude:search" content="A TOEIC vocabulary trainer for climbing from about 400 to 750 points. Take a placement test, then do a daily challenge of flip flashcards, multiple-choice and listening spelling dictation, earning XP, streaks and badges while a plane flies along a route map. Progress is kept in the browser and can be backed up with a copyable progress code. Bright cobalt and sunny yellow game-like study app, similar to a gamified language-learning or flashcard app.">
+<meta name="claude:search" content="A TOEIC vocabulary trainer for climbing from about 400 to 750 points. Take a placement test, then do a daily challenge of flip flashcards, multiple-choice and listening spelling dictation, earning XP, streaks and badges while a plane flies along a route map. Over a thousand business words in four levels. Progress is kept in the browser, can be installed to the home screen, and can be backed up as a file or a copyable code. Bright cobalt and sunny yellow game-like study app, similar to a gamified language-learning or flashcard app.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#2346ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="飛往750">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -206,109 +213,11 @@ h2{font-size:18px;margin:22px 0 10px;display:flex;align-items:center;justify-con
 <div class="toast" id="toast"></div>
 <div id="modal"></div>
 </div>
+<script src="words.js"></script>
 <script>
 {
 /* ---------- data ---------- */
-const RAW=[`appointment|n.|預約；約會|I have a dental appointment at 3 p.m. tomorrow.
-available|adj.|有空的；可取得的|The new model will be available in stores next month.
-schedule|n./v.|行程表；安排|The meeting has been added to the weekly schedule.
-deliver|v.|遞送；交付|We can deliver the package by Friday.
-receipt|n.|收據|Please keep your receipt in case you need a refund.
-customer|n.|顧客|Every customer receives a free bag today.
-discount|n.|折扣|Members get a ten percent discount on all items.
-employee|n.|員工|Each employee must wear an ID badge.
-department|n.|部門|She works in the marketing department.
-purchase|v./n.|購買|You can purchase tickets online.
-refund|n.|退款|The store gave me a full refund.
-invoice|n.|請款單；發票|The invoice must be paid within 30 days.
-deadline|n.|截止期限|The deadline for the report is Monday.
-colleague|n.|同事|I had lunch with a colleague from accounting.
-interview|n.|面試|Her job interview went very well.
-salary|n.|薪水|The position offers a competitive salary.
-contract|n.|合約|Both sides signed the contract yesterday.
-passenger|n.|乘客|Each passenger may bring one carry-on bag.
-delay|n./v.|延誤|The flight delay was caused by bad weather.
-luggage|n.|行李|Please do not leave your luggage unattended.
-repair|v.|修理|A technician will repair the printer this afternoon.
-confirm|v.|確認|Please confirm your reservation by e-mail.
-reserve|v.|預訂；保留|I would like to reserve a table for four.
-manager|n.|經理|The manager approved my vacation request.
-order|n./v.|訂單；訂購|Your order will be shipped tomorrow.`,
-`attend|v.|出席；參加|All staff are expected to attend the training session.
-conference|n.|研討會；會議|The annual conference will be held in Tokyo.
-applicant|n.|應徵者；申請人|Every applicant must submit two references.
-qualified|adj.|合格的；有資格的|We are looking for a qualified accountant.
-budget|n.|預算|The project went over budget.
-expense|n.|費用；開支|Hotel costs are a major business expense.
-estimate|n./v.|估價；估計|The contractor gave us an estimate for the work.
-shipment|n.|運送的貨物|The shipment arrived two days early.
-inventory|n.|存貨；庫存清單|We check the inventory every Friday.
-warranty|n.|保固|The laptop comes with a two-year warranty.
-brochure|n.|宣傳小冊|Please take a brochure at the front desk.
-facility|n.|設施；場所|The new facility will open in March.
-branch|n.|分店；分公司|The bank opened a new branch downtown.
-headquarters|n.|總部|The company's headquarters are in Taipei.
-promote|v.|升職；促銷|The company will promote Ms. Wu to sales director.
-recruit|v.|招募|We plan to recruit ten new engineers this year.
-negotiate|v.|協商；談判|They are trying to negotiate a better price.
-revenue|n.|營收|Online sales now account for half of our revenue.
-agenda|n.|議程|The first item on the agenda is the budget.
-venue|n.|場地；會場|The hotel is a popular venue for weddings.
-itinerary|n.|旅程表|Your travel itinerary has been sent by e-mail.
-renovation|n.|整修；翻新|The lobby is closed for renovation.
-maintenance|n.|維修保養|The elevator is under maintenance today.
-subscription|n.|訂閱|You can cancel your subscription at any time.
-complimentary|adj.|免費贈送的|Guests receive a complimentary breakfast.`,
-`reimburse|v.|核銷；償還費用|The company will reimburse you for the taxi fare.
-comply|v.|遵守|All suppliers must comply with safety regulations.
-mandatory|adj.|強制的；義務的|Attendance at the meeting is mandatory.
-tentative|adj.|暫定的|We have a tentative date for the launch.
-postpone|v.|延期|We had to postpone the event until next week.
-expedite|v.|加速處理|Can you expedite the delivery of our order?
-feasible|adj.|可行的|The plan is not financially feasible.
-allocate|v.|分配；撥出|We need to allocate more funds to research.
-acquisition|n.|收購|The acquisition of the startup was completed in May.
-merger|n.|合併|The merger created the largest bank in the region.
-revise|v.|修訂|Please revise the proposal and send it back.
-implement|v.|實施；執行|The new policy will be difficult to implement.
-evaluate|v.|評估|Managers evaluate staff performance twice a year.
-anticipate|v.|預期；預料|We anticipate strong demand this summer.
-prospective|adj.|潛在的；預期的|We gave prospective clients a tour of the factory.
-outstanding|adj.|未付清的；傑出的|Please pay the outstanding balance by Friday.
-accommodate|v.|容納；通融|The hall can accommodate up to 300 guests.
-adjacent|adj.|鄰近的|The parking lot is adjacent to the main building.
-commute|n./v.|通勤|My daily commute takes about an hour.
-endorse|v.|支持；背書|Several experts endorse the new product.
-incentive|n.|激勵；獎勵|The bonus is an incentive to work harder.
-liability|n.|責任；負債|The company accepts no liability for lost items.
-proficient|adj.|精通的；熟練的|Applicants must be proficient in English.
-quota|n.|配額；業績指標|She met her sales quota for the month.
-surplus|n.|盈餘；過剩|The city reported a budget surplus this year.`,
-`discrepancy|n.|差異；不符|There is a discrepancy between the two reports.
-contingency|n.|意外事件；應變|Every project needs a contingency plan.
-stipulate|v.|規定；明定|The contract will stipulate the terms of payment.
-consolidate|v.|整併；鞏固|We plan to consolidate our two offices into one.
-deteriorate|v.|惡化|Sales began to deteriorate after the price increase.
-lucrative|adj.|有利可圖的|The firm won a lucrative government contract.
-meticulous|adj.|一絲不苟的|She is meticulous about checking every detail.
-preliminary|adj.|初步的|The preliminary results look promising.
-reconcile|v.|核對；調和|Accountants reconcile the accounts at the end of each month.
-solicit|v.|徵求；請求|We would like to solicit feedback from our customers.
-streamline|v.|精簡；使更有效率|The new software will streamline the ordering process.
-tenure|n.|任期|During his tenure as CEO, profits doubled.
-unanimous|adj.|一致同意的|The board reached a unanimous decision.
-waive|v.|免除；放棄|The bank agreed to waive the annual fee.
-collateral|n.|擔保品|The loan requires collateral such as property.
-dividend|n.|股利|Shareholders will receive a dividend in June.
-fiscal|adj.|財政的；會計年度的|The fiscal year ends on December 31.
-forfeit|v.|喪失；被沒收|You will forfeit your deposit if you cancel late.
-inaugurate|v.|為…舉行開幕；使就任|The mayor will inaugurate the new library on Monday.
-itemize|v.|逐項列出|Please itemize all expenses on the form.
-procurement|n.|採購|The procurement team handles all supplier contracts.
-ratify|v.|批准|Members voted to ratify the new agreement.
-scrutinize|v.|仔細審查|Auditors will scrutinize the financial statements.
-succinct|adj.|簡潔的|Keep your summary succinct and clear.
-viable|adj.|可行的|We need a viable alternative to air shipping.`];
+const RAW=window.WORDS||[];
 const W=[];RAW.forEach((b,i)=>b.split('\n').forEach(l=>{const [w,p,z,e]=l.split('|');W.push({w,p,z,e,lv:i+1})}));
 const G=[
 {lv:1,q:'The manager asked everyone to submit the report ____ Friday.',o:['by','until','at','since'],x:'by 表示「在…之前（完成）」；until 表示動作一直持續到某時。'},
@@ -329,8 +238,9 @@ const G=[
 {lv:4,q:'The proposal will be approved ____ the budget is reduced.',o:['provided that','in spite of','so as to','in case of'],x:'provided that = 只要；後接子句。in spite of / in case of 後接名詞。'}];
 const LV=[{r:'400–495',n:'起飛'},{r:'500–595',n:'爬升'},{r:'600–695',n:'巡航'},{r:'700–750+',n:'降落'}];
 const TITLES=['實習生','助理','專員','資深專員','主任','副理','經理','資深經理','總監','執行長'];
-const BADGES=[['first','首航','完成第一次練習'],['daily','打卡成功','完成每日挑戰'],['s3','三天連飛','連續 3 天'],['s7','一週不斷','連續 7 天'],['c10','十連對','一次連對 10 題'],['sp30','拼字達人','累計拼對 30 字'],['m25','熟記 25','熟記 25 個字'],['m100','百字王','熟記全部 100 字'],['l4','最後航段','解鎖航段 4']];
+const BADGES=[['first','首航','完成第一次練習'],['daily','打卡成功','完成每日挑戰'],['s3','三天連飛','連續 3 天'],['s7','一週不斷','連續 7 天'],['c10','十連對','一次連對 10 題'],['sp30','拼字達人','累計拼對 30 字'],['m25','熟記 25','熟記 25 個字'],['m100','百字斬','熟記 100 個字'],['m500','五百達陣','熟記 500 個字'],['m1000','千字王','熟記 1000 個字'],['l4','最後航段','解鎖航段 4']];
 const TARGET={fc:8,mc:6,dc:5};
+const NL=l=>W.filter(x=>x.lv===l).length,NEED=l=>Math.ceil(NL(l)*.5);
 /* ---------- icons ---------- */
 const I={
 flame:'<svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 01-10 0c0-2.5 1.2-4 2.2-5 .3 1.6 1.1 2.5 2 2.8C10.8 8 11 5 12 2z" fill="#ffb81c"/><path d="M12 13c.6 1.8 2.4 2.2 2.4 4.3a2.4 2.4 0 01-4.8 0c0-1.3.8-2.2 1.3-2.6.2.7.6 1 1.1 1 0-1.1-.1-1.8 0-2.7z" fill="#ff6a00"/></svg>',
@@ -340,7 +250,7 @@ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
 lock:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V8a5 5 0 0110 0v2h1a1 1 0 011 1v9a1 1 0 01-1 1H6a1 1 0 01-1-1v-9a1 1 0 011-1zm2 0h6V8a3 3 0 00-6 0z"/></svg>',
 check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
 const plane='<g id="pl"><ellipse cx="0" cy="14" rx="15" ry="3.5" fill="#000" opacity=".18"/><path d="M-20 0 Q-20 -5 -12 -5 L14 -5 Q24 -5 26 0 Q24 5 14 5 L-12 5 Q-20 5 -20 0z" fill="#fff"/><path d="M-2 -4 L-12 -20 L-6 -20 L8 -4z" fill="#ffd84a"/><path d="M-2 4 L-12 20 L-6 20 L8 4z" fill="#e6b800"/><path d="M-18 -2 L-24 -11 L-20 -11 L-13 -3z" fill="#ffd84a"/><circle cx="17" cy="-1" r="1.7" fill="#2346ff"/><circle cx="11" cy="-1" r="1.7" fill="#2346ff"/><circle cx="5" cy="-1" r="1.7" fill="#2346ff"/></g>';
-const badgeSvg=(i)=>{const c=['#ff6b4a','#2346ff','#ffb81c','#ff8a1c','#7a4dff','#00a3a3','#12b36a','#e0398c','#1630c9'][i];return `<svg viewBox="0 0 48 48"><path d="M16 30l-5 14 7-3 4 6 3-14z" fill="${c}" opacity=".7"/><path d="M32 30l5 14-7-3-4 6-3-14z" fill="${c}" opacity=".7"/><circle cx="24" cy="20" r="16" fill="${c}"/><circle cx="24" cy="20" r="11" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><path d="M24 12l2.4 5 5.4.6-4 3.7 1.1 5.3L24 24l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z" fill="#fff"/></svg>`};
+const badgeSvg=(i)=>{const c=['#ff6b4a','#2346ff','#ffb81c','#ff8a1c','#7a4dff','#00a3a3','#12b36a','#e0398c','#0e8f5a','#c2410c','#1630c9'][i%11];return `<svg viewBox="0 0 48 48"><path d="M16 30l-5 14 7-3 4 6 3-14z" fill="${c}" opacity=".7"/><path d="M32 30l5 14-7-3-4 6-3-14z" fill="${c}" opacity=".7"/><circle cx="24" cy="20" r="16" fill="${c}"/><circle cx="24" cy="20" r="11" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><path d="M24 12l2.4 5 5.4.6-4 3.7 1.1 5.3L24 24l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z" fill="#fff"/></svg>`};
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 const view=$('#view'),nav=$('#nav');
@@ -351,11 +261,14 @@ const today=()=>key(new Date());
 const addDays=(k,n)=>{const [y,m,d]=k.split('-').map(Number);return key(new Date(y,m-1,d+n))};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- state ---------- */
-const fresh=()=>({v:1,placed:false,est:0,lv:1,unl:1,pl:1,xp:0,streak:0,last:'',days:{},dd:[],srs:{},daily:{d:'',fc:0,mc:0,dc:0,done:false},badges:{},sp:0,bestCombo:0});
+const fresh=()=>({v:1,placed:false,est:0,lv:1,unl:1,pl:1,xp:0,streak:0,last:'',days:{},dd:[],srs:{},daily:{d:'',fc:0,mc:0,dc:0,done:false},badges:{},sp:0,bestCombo:0,bk:'',hideInst:0});
 let S=fresh();
 try{const r=localStorage.getItem('toeic750');if(r)S=Object.assign(fresh(),JSON.parse(r))}catch(e){}
 let dbRef=null,writing=false,again=false,tmr=0;
-function save(){try{localStorage.setItem('toeic750',JSON.stringify(S))}catch(e){}clearTimeout(tmr);tmr=setTimeout(push,900)}
+const IDB=()=>new Promise((ok,no)=>{try{const r=indexedDB.open('toeic750',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
+async function idbSet(v){try{const d=await IDB();d.transaction('kv','readwrite').objectStore('kv').put(v,'state')}catch(e){}}
+async function idbGet(){try{const d=await IDB();return await new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+function save(){const j=JSON.stringify(S);try{localStorage.setItem('toeic750',j)}catch(e){}clearTimeout(tmr);tmr=setTimeout(()=>{idbSet(j);push()},700)}
 async function push(){if(!dbRef)return;if(writing){again=true;return}writing=true;try{await dbRef.set({s:JSON.stringify(S),at:Date.now()})}catch(e){}writing=false;if(again){again=false;push()}}
 window.claude?.hot?.snapshot?.(()=>S);
 /* ---------- tts ---------- */
@@ -376,12 +289,12 @@ const title=()=>TITLES[Math.min(rank()-1,TITLES.length-1)];
 const rankXp=r=>60*(r-1)**2;
 function streakNow(){const t=today();return (S.last===t||S.last===addDays(t,-1))?S.streak:0}
 function dailyS(){if(S.daily.d!==today())S.daily={d:today(),fc:0,mc:0,dc:0,done:false};return S.daily}
-function routeFrac(){const u=S.unl;if(u>=4&&mastered(4)>=25)return 1;return Math.min(1,(u-1+mastered(u)/25)/4)}
+function routeFrac(){const u=S.unl;return Math.min(1,(u-1+Math.min(1,mastered(u)/NL(u)))/4)}
 function grade(w,ok){const s=S.srs[w]||{b:0};s.b=ok?Math.min(5,s.b+1):0;s.due=addDays(today(),[0,1,2,4,7,15][s.b]);S.srs[w]=s}
 function award(id){if(S.badges[id])return;S.badges[id]=today();const b=BADGES.find(x=>x[0]===id);setTimeout(()=>toast('獲得徽章：'+b[1]),600)}
 function checks(){
-  const m=mastered();if(m>=25)award('m25');if(m>=100)award('m100');
-  if(S.unl<4&&known(S.unl)>=15){S.unl++;S.pl=S.unl;setTimeout(()=>modal(`<svg viewBox="-40 -30 80 60" width="140" height="100">${plane}</svg><h3>航段 ${S.unl} 解鎖！</h3><p>你已經掌握上一段大部分單字，開始挑戰 ${LV[S.unl-1].r} 分程度的字。</p>`),900);confetti()}
+  const m=mastered();if(m>=25)award('m25');if(m>=100)award('m100');if(m>=500)award('m500');if(m>=1000)award('m1000');
+  if(S.unl<4&&known(S.unl)>=NEED(S.unl)){S.unl++;S.pl=S.unl;setTimeout(()=>modal(`<svg viewBox="-40 -30 80 60" width="140" height="100">${plane}</svg><h3>航段 ${S.unl} 解鎖！</h3><p>你已經掌握上一段大部分單字，開始挑戰 ${LV[S.unl-1].r} 分程度的字。</p>`),900);confetti()}
   if(S.unl>=4)award('l4');
   const s=streakNow();if(s>=3)award('s3');if(s>=7)award('s7')}
 function gain(n,el){const r0=rank();S.xp+=n;const t=today();S.days[t]=(S.days[t]||0)+n;
@@ -425,7 +338,7 @@ function render(){
 function vWelcome(){return `<div class="welcome"><div>
   <svg viewBox="0 0 320 170" style="width:100%;max-height:220px"><path d="M20 140 C90 40 170 150 230 80 S300 40 310 30" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" opacity=".7"/>
   <g transform="translate(230 80) rotate(-35) scale(1.6)">${plane}</g><circle cx="20" cy="140" r="8" fill="#ffd84a"/><circle cx="310" cy="30" r="10" fill="#fff"/><text x="20" y="166" fill="#fff" font-family="Rubik" font-weight="800" font-size="16" text-anchor="middle">400</text><text x="296" y="62" fill="#ffd84a" font-family="Rubik" font-weight="800" font-size="20" text-anchor="middle">750</text></svg>
-  <h1>飛往 750</h1><p>每天幾分鐘：字卡翻牌、選擇題、聽寫拼字。先做 12 題分級測驗，幫你找到起飛的航段。</p></div>
+  <h1>飛往 750</h1><p>1,020 個多益常見字，每天幾分鐘：字卡翻牌、選擇題、聽寫拼字。先做 12 題分級測驗，幫你找到起飛的航段。</p></div>
   <div class="wbtns"><button class="big" data-act="pt">開始分級測驗（約 3 分鐘）</button><button class="big ghost" data-act="skip">我大約 400 多分，直接從航段 1 開始</button><button class="linkbtn" data-act="rs">換裝置了？用進度代碼還原</button></div></div>`}
 function ring(v,t,c,l){const r=26,C=2*Math.PI*r,f=Math.min(1,v/t);return `<div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 32 32)"/>${f>=1?`<path d="M23 32.5l6 6 12-13" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`:''}</svg><b>${Math.min(v,t)}/${t}</b>${l}</div>`}
 function vHome(){const d=dailyS(),h=new Date().getHours(),t=today();
@@ -434,8 +347,8 @@ function vHome(){const d=dailyS(),h=new Date().getHours(),t=today();
   return `<section class="hero"><div class="hrow"><div><p class="hi">${h<11?'早安':h<18?'午安':'晚安'}，${title()}</p><h1>飛往 750 分</h1></div>
   <div class="stats"><span class="pill">${I.flame}${streakNow()}</span><span class="pill">${I.bolt}${S.xp}</span></div></div>
   <div class="route"><svg id="rsvg" viewBox="0 0 600 180" role="img" aria-label="航線進度"></svg></div>
-  <p class="rnote">航段 ${S.unl}「${LV[S.unl-1].n}」· ${LV[S.unl-1].r} 分程度單字 · 此段已熟記 ${mastered(S.unl)}/25</p></section>
-  <section class="pad"><div class="daily ${d.done?'done':''}"><div class="top"><div><h3>${d.done?'今日挑戰完成':'今日挑戰'}</h3><p class="sub">${d.done?'明天再來把連續天數接下去':'完成三項任務，額外 +40 XP 並累積連續天數'}</p></div><span class="pill" style="background:var(--bg);border:1px solid var(--line)">${I.flame}${streakNow()} 天</span></div>
+  <p class="rnote">航段 ${S.unl}「${LV[S.unl-1].n}」· ${LV[S.unl-1].r} 分程度單字 · 此段已熟記 ${mastered(S.unl)}/${NL(S.unl)}，熟悉 ${known(S.unl)}/${NEED(S.unl)} 解鎖下一段</p></section>
+  <section class="pad">${!isStand()&&!S.hideInst?`<div class="card" style="margin-bottom:14px;display:flex;gap:12px;align-items:center"><div style="flex:1"><b>加到主畫面，紀錄不怕不見</b><div class="note" style="margin:2px 0 0">像 App 一樣打開，也能離線練習</div></div><button class="chip on" data-act="inst">怎麼做</button><button class="x" data-act="hideinst" aria-label="關閉提示">${I.x}</button></div>`:''}${needBackup()?`<div class="card" style="margin-bottom:14px;border-color:var(--sun);display:flex;gap:12px;align-items:center"><div style="flex:1"><b>該備份囉</b><div class="note" style="margin:2px 0 0">${S.bk?'距離上次備份超過 7 天':'你還沒備份過進度'}，下載一個備份檔最安心</div></div><button class="chip on" data-act="dl">下載</button></div>`:''}<div class="daily ${d.done?'done':''}"><div class="top"><div><h3>${d.done?'今日挑戰完成':'今日挑戰'}</h3><p class="sub">${d.done?'明天再來把連續天數接下去':'完成三項任務，額外 +40 XP 並累積連續天數'}</p></div><span class="pill" style="background:var(--bg);border:1px solid var(--line)">${I.flame}${streakNow()} 天</span></div>
   <div class="rings">${ring(d.fc,TARGET.fc,'#ff6b4a','字卡')}${ring(d.mc,TARGET.mc,'#7a4dff','選擇題')}${ring(d.dc,TARGET.dc,'#00a3a3','聽寫')}</div>
   <button class="big" data-act="daily">${d.done?I.check+' 再練一輪也可以':all?`繼續挑戰（${all}/${tot}）`:'開始今日挑戰'}</button></div>
   <h2>近 7 天</h2><div class="week">${wk}</div>
@@ -453,14 +366,14 @@ function drawRoute(){const s=$('#rsvg');if(!s)return;const D='M40 140 C140 150 1
   const to=routeFrac(),from=lastFrac==null?Math.max(0,to-.08):lastFrac;lastFrac=to;const pw=s.querySelector('#pw');
   const put=f=>{const a=p.getPointAtLength(L*f),b=p.getPointAtLength(Math.min(L,L*f+2)),c=p.getPointAtLength(Math.max(0,L*f-2)),ang=Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI;pw.setAttribute('transform',`translate(${a.x} ${a.y-4}) rotate(${ang}) scale(1.3)`);p.style.strokeDasharray=`${L*f} ${L}`};
   if(RM||from===to){put(to);return}const t0=performance.now();const step=n=>{const k=Math.min(1,(n-t0)/1400),e=1-(1-k)**3;put(from+(to-from)*e);if(k<1&&document.body.contains(pw))requestAnimationFrame(step)};requestAnimationFrame(step)}
-function vWords(){return `<section class="pad"><h2 style="margin-top:4px">單字本 <span class="note" style="margin:0">熟記 ${mastered()}/100</span></h2>
+function vWords(){return `<section class="pad"><h2 style="margin-top:4px">單字本 <span class="note" style="margin:0">熟記 ${mastered()}/${W.length}</span></h2>
   <input class="srch" id="srch" type="search" placeholder="搜尋英文或中文" autocomplete="off">
   <div class="chips">${['全部',...LV.map((l,i)=>'航段 '+(i+1))].map((t,i)=>`<button class="chip ${wf===i?'on':''}" data-wf="${i}">${t}</button>`).join('')}</div>
   <ul class="wl" id="wl"></ul><p class="note">綠點 = 熟練度（答對一次升一格，答錯歸零）。達 3 格算熟記，會依間隔複習排程再出現。</p></section>`}
-let wf=0;
+let wf=0,wn=150;
 function filterWords(){const q=($('#srch')?.value||'').trim().toLowerCase(),ul=$('#wl');if(!ul)return;
   const ls=W.filter(x=>(!wf||x.lv===wf)&&(!q||x.w.includes(q)||x.z.includes(q)));
-  ul.innerHTML=ls.length?ls.map(x=>`<li><div><b>${esc(x.w)}</b> <small style="display:inline">${esc(x.p)}</small><small>${esc(x.z)}</small></div><span class="dots">${[1,2,3,4,5].map(i=>`<i class="${box(x.w)>=i?'f':''}"></i>`).join('')}</span><button class="ib" data-say="${esc(x.w)}" aria-label="播放發音">${I.spk}</button></li>`).join(''):'<li><small>找不到符合的單字</small></li>'}
+  const more=ls.length>wn;ul.innerHTML=ls.length?ls.slice(0,wn).map(x=>`<li><div><b>${esc(x.w)}</b> <small style="display:inline">${esc(x.p)}</small><small>${esc(x.z)}</small></div><span class="dots">${[1,2,3,4,5].map(i=>`<i class="${box(x.w)>=i?'f':''}"></i>`).join('')}</span><button class="ib" data-say="${esc(x.w)}" aria-label="播放發音">${I.spk}</button></li>`).join('')+(more?`<li style="display:block"><button class="big ghost" data-act="more">再顯示更多（共 ${ls.length} 字）</button></li>`:''):'<li><small>找不到符合的單字</small></li>'}
 function vMe(){const r=rank(),a=rankXp(r),b=rankXp(r+1),t=today();
   const heat=[...Array(28)].map((_,i)=>{const k=addDays(t,i-27),v=S.days[k]||0;return `<i title="${k}：${v} XP" style="${v?`background:color-mix(in srgb,var(--sun) ${Math.min(100,30+v/2)}%,var(--line))`:''}"></i>`}).join('');
   return `<section class="pad"><div class="card lvl"><div class="badge-ring">${r}</div><div style="flex:1"><b style="font-size:20px">${title()}</b><div class="note" style="margin:2px 0 0">${S.xp} XP · 距離下一個職位還差 ${b-S.xp} XP</div><div class="bar"><i style="width:${(S.xp-a)/(b-a)*100}%"></i></div></div></div>
@@ -468,7 +381,7 @@ function vMe(){const r=rank(),a=rankXp(r),b=rankXp(r+1),t=today();
   <h2>近 4 週學習</h2><div class="card"><div class="heat">${heat}</div></div>
   <h2>徽章 <span class="note" style="margin:0">${Object.keys(S.badges).length}/${BADGES.length}</span></h2><div class="bgs">${BADGES.map((g,i)=>`<div class="bg ${S.badges[g[0]]?'':'lock'}">${badgeSvg(i)}<b>${g[1]}</b>${g[2]}</div>`).join('')}</div>
   <h2>分級</h2><div class="card"><p style="margin:0 0 12px">${S.est?`分級測驗粗估：約 <b>${S.est}</b> 分程度（只是 12 題的粗略估計，不能代表正式成績）`:'你選擇從航段 1 開始'}</p><button class="big ghost" data-act="pt">重新分級測驗</button></div>
-  <h2>我的紀錄存在哪裡</h2><div class="card"><p style="margin:0">進度會自動存在<b>這台裝置的這個瀏覽器</b>裡，每個人各自一份。換手機、換瀏覽器或清除瀏覽資料前，先複製進度代碼存起來（例如傳給自己），之後在新裝置貼上就能接著用。</p><textarea class="code" id="myc" readonly aria-label="我的進度代碼">${enc()}</textarea><div class="two"><button class="big blue" data-act="copy">複製進度代碼</button><button class="big ghost" data-act="rs">貼上代碼還原</button></div></div></section>`}
+  <h2>我的紀錄存在哪裡</h2><div class="card"><p style="margin:0">進度存在<b>這台裝置的這個瀏覽器</b>裡（同時存兩份互相備援），每個人各自一份。${isStand()?'你正在用主畫面 App，紀錄比較不會被清掉。':'建議<b>加入主畫面</b>再使用，iPhone 才不會因 7 天沒開而清掉紀錄。'}${S.bk?' 上次備份：'+S.bk:' 還沒備份過。'}</p>${isStand()?'':'<button class="big blue" style="margin-top:12px" data-act="inst">加入主畫面</button>'}<button class="big" style="margin-top:12px" data-act="dl">下載備份檔</button><textarea class="code" id="myc" readonly aria-label="我的進度代碼">${enc()}</textarea><div class="two"><button class="big blue" data-act="copy">複製進度代碼</button><button class="big ghost" data-act="rs">貼上代碼還原</button></div></div></section>`}
 /* ---------- session views ---------- */
 function vSess(){const it=Q.items[Q.i],pct=Q.i/Q.items.length*100;let body='';
   if(it.t==='fc')body=`<p class="lab">字卡 · 想想看意思，點卡片翻面</p><div class="flip" id="fl"><div class="fi"><div class="face front"><div class="word">${esc(it.w.w)}</div><div class="pos">${esc(it.w.p)}</div><button class="spk" data-say="${esc(it.w.w)}" aria-label="播放發音">${I.spk}</button><div class="tap">點一下翻面</div></div>
@@ -523,7 +436,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.dataset.slow){say(b.dataset.slow,.7,$('#bs'));return}
   if(b.dataset.tab){tab=b.dataset.tab;render();view.scrollTop=0;return}
   if(b.dataset.pl){S.pl=+b.dataset.pl;save();render();return}
-  if(b.dataset.wf!==undefined){wf=+b.dataset.wf;document.querySelectorAll('[data-wf]').forEach(c=>c.classList.toggle('on',c===b));filterWords();return}
+  if(b.dataset.wf!==undefined){wf=+b.dataset.wf;wn=150;document.querySelectorAll('[data-wf]').forEach(c=>c.classList.toggle('on',c===b));filterWords();return}
   if(b.dataset.o!==undefined){answer(+b.dataset.o);return}
   if(b.dataset.fc!==undefined){const ok=b.dataset.fc==='1';done(ok,Q.items[Q.i].w,ok?5:2,'',b);if(!ok)gain(2,b);return}
   const a=b.dataset.act;if(!a)return;
@@ -534,10 +447,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(a==='check')checkDC();
   else if(a==='hint'){const it=Q.items[Q.i],inp=$('#inp');Q.hint=(Q.hint||0)+1;inp.value=it.w.w.slice(0,Math.min(Q.hint,it.w.w.length-1));inp.focus();b.textContent='已提示 '+Q.hint+' 個字母'}
   else if(a==='close')$('#modal').innerHTML='';
-  else if(a==='rs')rsModal();
-  else if(a==='copy'){const t=$('#myc');t.value=enc();const ok=()=>toast('已複製，記得存在安全的地方'),bad=()=>{t.focus();t.select();toast('請長按代碼手動複製')};try{navigator.clipboard.writeText(t.value).then(ok,bad)}catch(err){bad()}}
+  else if(a==='rs'){rsModal();const f=$('#rsf');if(f)f.onchange=async()=>{const t=await f.files[0]?.text();if(!t)return;const m=t.match(/[A-Za-z0-9+\/=]{40,}/);$('#rsc').value=m?m[0]:''}}
+  else if(a==='dl')dlBackup();
+  else if(a==='inst')instModal();
+  else if(a==='hideinst'){S.hideInst=1;save();render()}
+  else if(a==='more'){wn+=150;filterWords()}
+  else if(a==='copy'){const t=$('#myc');t.value=enc();const ok=()=>toast('已複製，記得存在安全的地方'),bad=()=>{t.focus();t.select();toast('請長按代碼手動複製')};try{navigator.clipboard.writeText(t.value).then(()=>{stamp();ok()},bad)}catch(err){bad()}}
   else if(a==='doRestore'){const r=dec($('#rsc').value);if(!r){$('#rsm').textContent='代碼看起來不完整，請確認整段都有貼上';return}S=Object.assign(fresh(),r);S.placed=true;save();$('#modal').innerHTML='';Q=null;tab='home';lastFrac=null;render();toast('進度已還原：'+S.xp+' XP');confetti()}});
-document.addEventListener('input',e=>{if(e.target.id==='srch')filterWords()});
+document.addEventListener('input',e=>{if(e.target.id==='srch'){wn=150;filterWords()}});
 document.addEventListener('keydown',e=>{if(!Q||Q.fin||e.target.tagName==='INPUT')return;const it=Q.items[Q.i];
   if(Q.ans&&e.key==='Enter'){e.preventDefault();next();return}
   if((it.t==='mc'||it.t==='gr')&&'1234abcd'.includes(e.key.toLowerCase())&&e.key.length===1){const k='1234abcd'.indexOf(e.key.toLowerCase())%4;answer(k)}
@@ -547,12 +464,23 @@ let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('
 function modal(h,btns){$('#modal').innerHTML=`<div class="modal"><div>${h}${btns||'<button class="big" style="margin-top:14px" data-act="close">好耶</button>'}</div></div>`}
 const enc=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 function dec(t){try{const r=JSON.parse(decodeURIComponent(escape(atob(t.trim().replace(/\s+/g,'')))));return r&&typeof r.xp==='number'&&r.srs?r:null}catch(e){return null}}
-function rsModal(){modal('<h3>還原進度</h3><p>貼上之前複製的進度代碼。</p><textarea class="code" id="rsc" aria-label="進度代碼" spellcheck="false"></textarea><p id="rsm" style="color:var(--bad);margin:0;min-height:1.5em"></p>','<div class="two" style="margin-top:8px"><button class="big ghost" data-act="close">取消</button><button class="big blue" data-act="doRestore">還原</button></div>')}
+function stamp(){S.bk=today();save()}
+function dlBackup(){const t=enc(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['飛往750 進度備份\n'+today()+'\n\n'+t+'\n'],{type:'text/plain'}));a.download='toeic750-backup-'+today()+'.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);stamp();toast('備份檔已下載')}
+function needBackup(){if(S.xp<50)return false;if(!S.bk)return true;const [y,m,d]=S.bk.split('-').map(Number);return (new Date()-new Date(y,m-1,d))/864e5>=7}
+const isStand=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let instEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;if(!Q&&tab==='home')render()});
+function instModal(){if(instEvt){instEvt.prompt();instEvt.userChoice.finally(()=>{instEvt=null;render()});return}
+ modal(isIOS()?'<h3>加入主畫面</h3><p style="text-align:left">1. 用 <b>Safari</b> 打開這個網址<br>2. 點下方的「分享」按鈕（方框加向上箭頭）<br>3. 往下滑，點「<b>加入主畫面</b>」<br>4. 之後都從主畫面的圖示打開</p><p class="note">從主畫面打開的 App，iPhone 不會因為「7 天沒用 Safari」就清掉紀錄。</p>':'<h3>安裝到主畫面</h3><p style="text-align:left">在 Chrome 或 Edge 點右上角選單（⋮），選「<b>安裝應用程式</b>」或「<b>加到主畫面</b>」。之後從主畫面的圖示打開。</p>')}
+function rsModal(){modal('<h3>還原進度</h3><p>貼上之前複製的進度代碼，或選擇下載過的備份檔。</p><input type="file" id="rsf" accept=".txt,text/plain" style="font-size:15px;max-width:100%"><textarea class="code" id="rsc" aria-label="進度代碼" spellcheck="false"></textarea><p id="rsm" style="color:var(--bad);margin:0;min-height:1.5em"></p>','<div class="two" style="margin-top:8px"><button class="big ghost" data-act="close">取消</button><button class="big blue" data-act="doRestore">還原</button></div>')}
 function confetti(){if(RM)return;const c=$('#fx'),x=c.getContext('2d'),r=c.getBoundingClientRect(),dp=devicePixelRatio||1;c.width=r.width*dp;c.height=r.height*dp;x.scale(dp,dp);
   const cols=['#2346ff','#ffb81c','#ff6b4a','#12b36a','#7a4dff','#00a3a3'];const P=[...Array(130)].map(()=>({x:r.width/2,y:r.height*.35,vx:(Math.random()-.5)*12,vy:-Math.random()*12-3,s:Math.random()*7+4,a:Math.random()*6,va:(Math.random()-.5)*.4,c:cols[Math.floor(Math.random()*6)]}));
   const t0=performance.now();const f=n=>{x.clearRect(0,0,r.width,r.height);for(const p of P){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(n-t0<2200)requestAnimationFrame(f);else x.clearRect(0,0,r.width,r.height)};requestAnimationFrame(f)}
 /* ---------- boot + cloud save ---------- */
-const boot=d=>{if(d&&typeof d.xp==='number')S=Object.assign(fresh(),d);render()};
+const boot=d=>{if(d&&typeof d.xp==='number')S=Object.assign(fresh(),d);render();
+  idbGet().then(j=>{if(!j)return idbSet(JSON.stringify(S));try{const r=JSON.parse(j);if((r.xp||0)>S.xp||(!S.placed&&r.placed)){S=Object.assign(fresh(),r);try{localStorage.setItem('toeic750',j)}catch(e){}if(!Q)render();toast('已從備援資料救回進度')}}catch(e){}});
+  try{navigator.storage?.persist?.()}catch(e){}
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 (async()=>{try{if(!window.claude?.use)return;const db=await window.claude.use('db');if(!db)return;const u=await window.claude.use('user');const id=u&&await u.id();if(!id)return;
   const ref=db.collection('data/users/'+id).doc('progress');const snap=await ref.get();
