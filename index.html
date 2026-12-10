@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>飛往 750 多益</title>
-<meta name="claude:search" content="A TOEIC vocabulary trainer for climbing from about 400 to 750 points. Take a placement test, then do a daily challenge of flip flashcards, multiple-choice and listening spelling dictation, earning XP, streaks and badges while a plane flies along a route map. Over a thousand business words in four levels. Progress is kept in the browser, can be installed to the home screen, and can be backed up as a file or a copyable code. Bright cobalt and sunny yellow game-like study app, similar to a gamified language-learning or flashcard app.">
+<meta name="claude:search" content="A TOEIC vocabulary trainer for climbing from about 400 to 750 points. Take a placement test, then do a daily challenge of flip flashcards, multiple-choice and listening spelling dictation, earning XP, streaks and badges while a plane flies along a route map. About 3,000 words from the public TOEIC Service List and New General Service List, in four frequency levels. Progress is kept in the browser, can be installed to the home screen, and can be backed up as a file or a copyable code. Bright cobalt and sunny yellow game-like study app, similar to a gamified language-learning or flashcard app.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -218,7 +218,8 @@ h2{font-size:18px;margin:22px 0 10px;display:flex;align-items:center;justify-con
 {
 /* ---------- data ---------- */
 const RAW=window.WORDS||[];
-const W=[];RAW.forEach((b,i)=>b.split('\n').forEach(l=>{const [w,p,z,e]=l.split('|');W.push({w,p,z,e,lv:i+1})}));
+const W=[];RAW.forEach((b,i)=>b.split('\n').forEach((l,k)=>{const [w,p,z,e,s]=l.split('|');W.push({w,p,z,e,lv:i+1,o:k,s:s||''})}));
+const srcTag=x=>x.s?(x.s[0]==='T'?'TSL #':'NGSL #')+x.s.slice(1):'';
 const G=[
 {lv:1,q:'The manager asked everyone to submit the report ____ Friday.',o:['by','until','at','since'],x:'by 表示「在…之前（完成）」；until 表示動作一直持續到某時。'},
 {lv:1,q:'Ms. Lin has worked for the company ____ ten years.',o:['for','since','during','while'],x:'現在完成式 + for + 一段時間；since 後面接時間起點。'},
@@ -236,11 +237,11 @@ const G=[
 {lv:4,q:'Hardly ____ the meeting started when the alarm rang.',o:['had','has','did','was'],x:'Hardly had + S + p.p. … when …，否定副詞放句首要倒裝。'},
 {lv:4,q:'It is essential that every employee ____ the safety rules.',o:['follow','follows','followed','following'],x:'It is essential that + S + (should) 原形動詞（假設語氣）。'},
 {lv:4,q:'The proposal will be approved ____ the budget is reduced.',o:['provided that','in spite of','so as to','in case of'],x:'provided that = 只要；後接子句。in spite of / in case of 後接名詞。'}];
-const LV=[{r:'400–495',n:'起飛'},{r:'500–595',n:'爬升'},{r:'600–695',n:'巡航'},{r:'700–750+',n:'降落'}];
+const LV=[{r:'頻率最高',n:'起飛'},{r:'頻率次高',n:'爬升'},{r:'頻率中等',n:'巡航'},{r:'頻率較低',n:'降落'}];
 const TITLES=['實習生','助理','專員','資深專員','主任','副理','經理','資深經理','總監','執行長'];
-const BADGES=[['first','首航','完成第一次練習'],['daily','打卡成功','完成每日挑戰'],['s3','三天連飛','連續 3 天'],['s7','一週不斷','連續 7 天'],['c10','十連對','一次連對 10 題'],['sp30','拼字達人','累計拼對 30 字'],['m25','熟記 25','熟記 25 個字'],['m100','百字斬','熟記 100 個字'],['m500','五百達陣','熟記 500 個字'],['m1000','千字王','熟記 1000 個字'],['l4','最後航段','解鎖航段 4']];
+const BADGES=[['first','首航','完成第一次練習'],['daily','打卡成功','完成每日挑戰'],['s3','三天連飛','連續 3 天'],['s7','一週不斷','連續 7 天'],['c10','十連對','一次連對 10 題'],['sp30','拼字達人','累計拼對 30 字'],['m25','熟記 25','熟記 25 個字'],['m100','百字斬','熟記 100 個字'],['m500','五百達陣','熟記 500 個字'],['m1000','千字王','熟記 1000 個字'],['m3000','全制霸','熟記 3000 個字'],['l4','最後航段','解鎖航段 4']];
 const TARGET={fc:8,mc:6,dc:5};
-const NL=l=>W.filter(x=>x.lv===l).length,NEED=l=>Math.ceil(NL(l)*.5);
+const NL=l=>W.filter(x=>x.lv===l).length,NEED=l=>Math.ceil(NL(l)*.4);
 /* ---------- icons ---------- */
 const I={
 flame:'<svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 01-10 0c0-2.5 1.2-4 2.2-5 .3 1.6 1.1 2.5 2 2.8C10.8 8 11 5 12 2z" fill="#ffb81c"/><path d="M12 13c.6 1.8 2.4 2.2 2.4 4.3a2.4 2.4 0 01-4.8 0c0-1.3.8-2.2 1.3-2.6.2.7.6 1 1.1 1 0-1.1-.1-1.8 0-2.7z" fill="#ff6a00"/></svg>',
@@ -274,7 +275,11 @@ window.claude?.hot?.snapshot?.(()=>S);
 /* ---------- tts ---------- */
 let ttsP=null;
 const getT=()=>ttsP||(ttsP=window.claude?.use?Promise.resolve(window.claude.use('tts')).catch(()=>null):Promise.resolve(null));
+let enVoice=null;const pickVoice=()=>{try{const v=speechSynthesis.getVoices();enVoice=v.find(x=>/^en[-_]US/i.test(x.lang)&&/samantha|google|aria|jenny|alex/i.test(x.name))||v.find(x=>/^en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}};
+try{pickVoice();speechSynthesis.addEventListener?.('voiceschanged',pickVoice)}catch(e){}
+function sysSay(text,rate,btn){try{if(!('speechSynthesis' in window))return false;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(enVoice)u.voice=enVoice;u.rate=rate*.9;u.onend=u.onerror=()=>btn&&btn.classList.remove('talk');btn&&btn.classList.add('talk');speechSynthesis.speak(u);return true}catch(e){return false}}
 async function say(text,rate=1,btn){
+  if(!window.claude?.use){if(!sysSay(text,rate,btn))toast('此裝置無法播放語音');return}
   btn&&btn.classList.add('talk');
   try{const t=await Promise.race([getT(),new Promise(r=>setTimeout(()=>r(null),1200))]);
     if(t){await t.speak(text,{language:'en',rate});btn&&btn.classList.remove('talk');return}}catch(e){}
@@ -293,7 +298,7 @@ function routeFrac(){const u=S.unl;return Math.min(1,(u-1+Math.min(1,mastered(u)
 function grade(w,ok){const s=S.srs[w]||{b:0};s.b=ok?Math.min(5,s.b+1):0;s.due=addDays(today(),[0,1,2,4,7,15][s.b]);S.srs[w]=s}
 function award(id){if(S.badges[id])return;S.badges[id]=today();const b=BADGES.find(x=>x[0]===id);setTimeout(()=>toast('獲得徽章：'+b[1]),600)}
 function checks(){
-  const m=mastered();if(m>=25)award('m25');if(m>=100)award('m100');if(m>=500)award('m500');if(m>=1000)award('m1000');
+  const m=mastered();if(m>=25)award('m25');if(m>=100)award('m100');if(m>=500)award('m500');if(m>=1000)award('m1000');if(m>=3000)award('m3000');
   if(S.unl<4&&known(S.unl)>=NEED(S.unl)){S.unl++;S.pl=S.unl;setTimeout(()=>modal(`<svg viewBox="-40 -30 80 60" width="140" height="100">${plane}</svg><h3>航段 ${S.unl} 解鎖！</h3><p>你已經掌握上一段大部分單字，開始挑戰 ${LV[S.unl-1].r} 分程度的字。</p>`),900);confetti()}
   if(S.unl>=4)award('l4');
   const s=streakNow();if(s>=3)award('s3');if(s>=7)award('s7')}
@@ -304,7 +309,7 @@ function lvUp(){{setTimeout(()=>{modal(`<div class="badge-ring" style="margin:0 
 /* ---------- session building ---------- */
 function pick(n,lv){const t=today();
   const due=shuf(W.filter(x=>S.srs[x.w]&&S.srs[x.w].due<=t&&x.lv<=S.unl));
-  const nw=shuf(W.filter(x=>x.lv===lv&&!S.srs[x.w]));
+  const nw=W.filter(x=>x.lv===lv&&!S.srs[x.w]);
   const rest=shuf(W.filter(x=>x.lv===lv));
   const out=[];for(const x of [...due,...nw,...rest]){if(!out.includes(x))out.push(x);if(out.length>=n)break}return out}
 const pp=x=>x.p.split('/')[0];
@@ -338,7 +343,7 @@ function render(){
 function vWelcome(){return `<div class="welcome"><div>
   <svg viewBox="0 0 320 170" style="width:100%;max-height:220px"><path d="M20 140 C90 40 170 150 230 80 S300 40 310 30" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" opacity=".7"/>
   <g transform="translate(230 80) rotate(-35) scale(1.6)">${plane}</g><circle cx="20" cy="140" r="8" fill="#ffd84a"/><circle cx="310" cy="30" r="10" fill="#fff"/><text x="20" y="166" fill="#fff" font-family="Rubik" font-weight="800" font-size="16" text-anchor="middle">400</text><text x="296" y="62" fill="#ffd84a" font-family="Rubik" font-weight="800" font-size="20" text-anchor="middle">750</text></svg>
-  <h1>飛往 750</h1><p>1,020 個多益常見字，每天幾分鐘：字卡翻牌、選擇題、聽寫拼字。先做 12 題分級測驗，幫你找到起飛的航段。</p></div>
+  <h1>飛往 750</h1><p>3,004 個多益常見字（來自公開的 TOEIC Service List 與 NGSL 詞表），每天幾分鐘：字卡翻牌、選擇題、聽寫拼字。先做 12 題分級測驗，幫你找到起飛的航段。</p></div>
   <div class="wbtns"><button class="big" data-act="pt">開始分級測驗（約 3 分鐘）</button><button class="big ghost" data-act="skip">我大約 400 多分，直接從航段 1 開始</button><button class="linkbtn" data-act="rs">換裝置了？用進度代碼還原</button></div></div>`}
 function ring(v,t,c,l){const r=26,C=2*Math.PI*r,f=Math.min(1,v/t);return `<div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 32 32)"/>${f>=1?`<path d="M23 32.5l6 6 12-13" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`:''}</svg><b>${Math.min(v,t)}/${t}</b>${l}</div>`}
 function vHome(){const d=dailyS(),h=new Date().getHours(),t=today();
@@ -347,7 +352,7 @@ function vHome(){const d=dailyS(),h=new Date().getHours(),t=today();
   return `<section class="hero"><div class="hrow"><div><p class="hi">${h<11?'早安':h<18?'午安':'晚安'}，${title()}</p><h1>飛往 750 分</h1></div>
   <div class="stats"><span class="pill">${I.flame}${streakNow()}</span><span class="pill">${I.bolt}${S.xp}</span></div></div>
   <div class="route"><svg id="rsvg" viewBox="0 0 600 180" role="img" aria-label="航線進度"></svg></div>
-  <p class="rnote">航段 ${S.unl}「${LV[S.unl-1].n}」· ${LV[S.unl-1].r} 分程度單字 · 此段已熟記 ${mastered(S.unl)}/${NL(S.unl)}，熟悉 ${known(S.unl)}/${NEED(S.unl)} 解鎖下一段</p></section>
+  <p class="rnote">航段 ${S.unl}「${LV[S.unl-1].n}」· ${LV[S.unl-1].r}的字 · 熟記 ${mastered(S.unl)}/${NL(S.unl)} · 熟悉 ${known(S.unl)}/${NEED(S.unl)} 解鎖下一段</p></section>
   <section class="pad">${!isStand()&&!S.hideInst?`<div class="card" style="margin-bottom:14px;display:flex;gap:12px;align-items:center"><div style="flex:1"><b>加到主畫面，紀錄不怕不見</b><div class="note" style="margin:2px 0 0">像 App 一樣打開，也能離線練習</div></div><button class="chip on" data-act="inst">怎麼做</button><button class="x" data-act="hideinst" aria-label="關閉提示">${I.x}</button></div>`:''}${needBackup()?`<div class="card" style="margin-bottom:14px;border-color:var(--sun);display:flex;gap:12px;align-items:center"><div style="flex:1"><b>該備份囉</b><div class="note" style="margin:2px 0 0">${S.bk?'距離上次備份超過 7 天':'你還沒備份過進度'}，下載一個備份檔最安心</div></div><button class="chip on" data-act="dl">下載</button></div>`:''}<div class="daily ${d.done?'done':''}"><div class="top"><div><h3>${d.done?'今日挑戰完成':'今日挑戰'}</h3><p class="sub">${d.done?'明天再來把連續天數接下去':'完成三項任務，額外 +40 XP 並累積連續天數'}</p></div><span class="pill" style="background:var(--bg);border:1px solid var(--line)">${I.flame}${streakNow()} 天</span></div>
   <div class="rings">${ring(d.fc,TARGET.fc,'#ff6b4a','字卡')}${ring(d.mc,TARGET.mc,'#7a4dff','選擇題')}${ring(d.dc,TARGET.dc,'#00a3a3','聽寫')}</div>
   <button class="big" data-act="daily">${d.done?I.check+' 再練一輪也可以':all?`繼續挑戰（${all}/${tot}）`:'開始今日挑戰'}</button></div>
@@ -357,11 +362,11 @@ function vHome(){const d=dailyS(),h=new Date().getHours(),t=today();
   <button class="mode m1" data-act="fc"><svg viewBox="0 0 90 62"><rect x="22" y="8" width="44" height="50" rx="7" fill="#fff" opacity=".45" transform="rotate(-12 44 33)"/><rect x="26" y="6" width="44" height="50" rx="7" fill="#fff"/><text x="48" y="37" font-family="Rubik" font-weight="800" font-size="16" fill="#ff6b4a" text-anchor="middle">Aa</text></svg><div><b>字卡翻翻</b><span>10 張卡</span></div></button>
   <button class="mode m2" data-act="mc"><svg viewBox="0 0 90 62"><rect x="10" y="6" width="70" height="14" rx="7" fill="#fff" opacity=".5"/><rect x="10" y="24" width="70" height="14" rx="7" fill="#fff"/><rect x="10" y="42" width="70" height="14" rx="7" fill="#fff" opacity=".5"/><circle cx="18" cy="31" r="4" fill="#12b36a"/></svg><div><b>選擇題衝刺</b><span>單字＋文法</span></div></button>
   <button class="mode m3" data-act="dc"><svg viewBox="0 0 90 62"><path d="M22 40V30a23 23 0 0146 0v10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><rect x="14" y="34" width="16" height="22" rx="6" fill="#fff"/><rect x="60" y="34" width="16" height="22" rx="6" fill="#fff"/></svg><div><b>聽寫拼字</b><span>聽音拼出來</span></div></button></div>
-  <p class="note">航線進度依單字熟練度計算，用來看自己的進步，不是多益分數預測。單字與題目為練習用自編內容，非 ETS 官方試題。</p></section>`}
+  <p class="note">單字清單來自公開詞表 <a href="https://www.newgeneralservicelist.com/toeic-service-list">TOEIC Service List 1.2</a> 與 <a href="https://www.newgeneralservicelist.com/new-general-service-list">NGSL 1.2</a>（Browne, Culligan &amp; Phillips，CC BY-SA 4.0），依官方頻率排名分成 4 個航段。中文解釋、例句與文法題為本 App 自編，可能有疏漏；非 ETS 官方試題。航線進度依熟練度計算，不是分數預測。</p></section>`}
 function drawRoute(){const s=$('#rsvg');if(!s)return;const D='M40 140 C140 150 170 60 260 85 S400 150 470 80 S560 30 570 34';
   s.innerHTML=`<g fill="#fff" opacity=".16"><ellipse cx="110" cy="48" rx="46" ry="14"/><ellipse cx="140" cy="40" rx="30" ry="16"/><ellipse cx="420" cy="34" rx="40" ry="12"/><ellipse cx="300" cy="160" rx="60" ry="12"/></g>
   <path d="${D}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/><path id="rt" d="${D}" fill="none" stroke="#ffd84a" stroke-width="6" stroke-linecap="round"/><g id="st"></g><g id="pw">${plane}</g>`;
-  const p=s.querySelector('#rt'),L=p.getTotalLength(),st=s.querySelector('#st'),lab=['400','500','600','700','750'];
+  const p=s.querySelector('#rt'),L=p.getTotalLength(),st=s.querySelector('#st'),lab=['400','Lv2','Lv3','Lv4','750'];
   st.innerHTML=lab.map((t,i)=>{const q=p.getPointAtLength(L*i/4),on=i<S.unl;return `<circle cx="${q.x}" cy="${q.y}" r="${i===4?13:10}" fill="${i===4?'#ffd84a':on?'#fff':'#1630c9'}" stroke="#fff" stroke-width="3"/><text x="${q.x}" y="${q.y+(i%2?-22:34)}" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="${i===4?26:22}" fill="${i===4?'#ffd84a':'#fff'}">${t}</text>`}).join('');
   const to=routeFrac(),from=lastFrac==null?Math.max(0,to-.08):lastFrac;lastFrac=to;const pw=s.querySelector('#pw');
   const put=f=>{const a=p.getPointAtLength(L*f),b=p.getPointAtLength(Math.min(L,L*f+2)),c=p.getPointAtLength(Math.max(0,L*f-2)),ang=Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI;pw.setAttribute('transform',`translate(${a.x} ${a.y-4}) rotate(${ang}) scale(1.3)`);p.style.strokeDasharray=`${L*f} ${L}`};
@@ -369,11 +374,11 @@ function drawRoute(){const s=$('#rsvg');if(!s)return;const D='M40 140 C140 150 1
 function vWords(){return `<section class="pad"><h2 style="margin-top:4px">單字本 <span class="note" style="margin:0">熟記 ${mastered()}/${W.length}</span></h2>
   <input class="srch" id="srch" type="search" placeholder="搜尋英文或中文" autocomplete="off">
   <div class="chips">${['全部',...LV.map((l,i)=>'航段 '+(i+1))].map((t,i)=>`<button class="chip ${wf===i?'on':''}" data-wf="${i}">${t}</button>`).join('')}</div>
-  <ul class="wl" id="wl"></ul><p class="note">綠點 = 熟練度（答對一次升一格，答錯歸零）。達 3 格算熟記，會依間隔複習排程再出現。</p></section>`}
+  <ul class="wl" id="wl"></ul><p class="note">綠點 = 熟練度（答對一次升一格，答錯歸零）。達 3 格算熟記，會依間隔複習排程再出現。「TSL #12」表示這個字在 TOEIC Service List 排第 12 名；「NGSL #1500」是一般英語常用字表的排名。</p></section>`}
 let wf=0,wn=150;
 function filterWords(){const q=($('#srch')?.value||'').trim().toLowerCase(),ul=$('#wl');if(!ul)return;
   const ls=W.filter(x=>(!wf||x.lv===wf)&&(!q||x.w.includes(q)||x.z.includes(q)));
-  const more=ls.length>wn;ul.innerHTML=ls.length?ls.slice(0,wn).map(x=>`<li><div><b>${esc(x.w)}</b> <small style="display:inline">${esc(x.p)}</small><small>${esc(x.z)}</small></div><span class="dots">${[1,2,3,4,5].map(i=>`<i class="${box(x.w)>=i?'f':''}"></i>`).join('')}</span><button class="ib" data-say="${esc(x.w)}" aria-label="播放發音">${I.spk}</button></li>`).join('')+(more?`<li style="display:block"><button class="big ghost" data-act="more">再顯示更多（共 ${ls.length} 字）</button></li>`:''):'<li><small>找不到符合的單字</small></li>'}
+  const more=ls.length>wn;ul.innerHTML=ls.length?ls.slice(0,wn).map(x=>`<li><div><b>${esc(x.w)}</b> <small style="display:inline">${esc(x.p)}</small><small>${esc(x.z)}${x.s?` · <span title="官方詞表排名">${srcTag(x)}</span>`:''}</small></div><span class="dots">${[1,2,3,4,5].map(i=>`<i class="${box(x.w)>=i?'f':''}"></i>`).join('')}</span><button class="ib" data-say="${esc(x.w)}" aria-label="播放發音">${I.spk}</button></li>`).join('')+(more?`<li style="display:block"><button class="big ghost" data-act="more">再顯示更多（共 ${ls.length} 字）</button></li>`:''):'<li><small>找不到符合的單字</small></li>'}
 function vMe(){const r=rank(),a=rankXp(r),b=rankXp(r+1),t=today();
   const heat=[...Array(28)].map((_,i)=>{const k=addDays(t,i-27),v=S.days[k]||0;return `<i title="${k}：${v} XP" style="${v?`background:color-mix(in srgb,var(--sun) ${Math.min(100,30+v/2)}%,var(--line))`:''}"></i>`}).join('');
   return `<section class="pad"><div class="card lvl"><div class="badge-ring">${r}</div><div style="flex:1"><b style="font-size:20px">${title()}</b><div class="note" style="margin:2px 0 0">${S.xp} XP · 距離下一個職位還差 ${b-S.xp} XP</div><div class="bar"><i style="width:${(S.xp-a)/(b-a)*100}%"></i></div></div></div>
@@ -385,17 +390,17 @@ function vMe(){const r=rank(),a=rankXp(r),b=rankXp(r+1),t=today();
 /* ---------- session views ---------- */
 function vSess(){const it=Q.items[Q.i],pct=Q.i/Q.items.length*100;let body='';
   if(it.t==='fc')body=`<p class="lab">字卡 · 想想看意思，點卡片翻面</p><div class="flip" id="fl"><div class="fi"><div class="face front"><div class="word">${esc(it.w.w)}</div><div class="pos">${esc(it.w.p)}</div><button class="spk" data-say="${esc(it.w.w)}" aria-label="播放發音">${I.spk}</button><div class="tap">點一下翻面</div></div>
-  <div class="face back"><p class="zh">${esc(it.w.z)}</p><p class="ex en">${hl(it.w)}</p><button class="spk" data-say="${esc(it.w.e)}" aria-label="播放例句">${I.spk}</button></div></div></div>
+  <div class="face back"><p class="zh">${esc(it.w.z)}</p><p class="ex en">${hl(it.w)}</p><button class="spk" data-say="${esc(it.w.e)}" aria-label="播放例句">${I.spk}</button>${it.w.s?`<div class="tap" style="color:var(--mut)">${srcTag(it.w)}</div>`:''}</div></div></div>
   <div class="two" id="fcb" style="visibility:hidden"><button class="big bad" data-fc="0">還不熟</button><button class="big blue" data-fc="1">記住了</button></div>`;
   else if(it.t==='dc')body=`<p class="lab">聽寫 · 聽發音，拼出這個字</p><div class="listen"><button class="bigspk" id="bs" data-say="${esc(it.w.w)}" aria-label="播放單字">${I.spk}</button><button class="slow" data-slow="${esc(it.w.w)}">慢速</button></div>
-  <p class="hint"><b>${esc(it.w.p)}</b> ${esc(it.w.z)} · ${it.w.w.length} 個字母</p><input class="inp" id="inp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="輸入拼字"><div class="tiles" id="tiles"></div>
+  <p class="hint"><b>${esc(it.w.p)}</b> ${esc(it.w.z)} · ${it.w.w.replace(/-/g,'').length} 個字母${it.w.w.includes('-')?'（含連字號）':''}</p><input class="inp" id="inp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="輸入拼字"><div class="tiles" id="tiles"></div>
   <button class="lhint" data-act="hint">提示一個字母（-2 XP）</button><button class="big blue" data-act="check">檢查</button>`;
   else{const isG=it.t==='gr';const q=isG?`<p class="q en">${esc(it.g.q).replace('____','<mark style="background:#ffe38a;border-radius:6px;padding:0 10px">&nbsp;</mark>')}</p>`:it.m==='zh'?`<p class="q word">${esc(it.w.w)}</p><p class="lab" style="margin-top:6px">${esc(it.w.p)}</p>`:it.m==='en'?`<p class="q">${esc(it.w.z)}</p><p class="lab" style="margin-top:6px">${esc(it.w.p)}</p>`:`<p class="q en">${blank(it.w)}</p>`;
     const lab=Q.kind==='pt'?`分級測驗 ${Q.i+1}/${Q.items.length}`:isG?'文法 · 選出最適合填入空格的答案':it.m==='zh'?'選出正確的中文意思':it.m==='en'?'選出對應的英文單字':'句子填空 · 選出最適合的單字';
     body=`<p class="lab">${lab}</p><div class="qbox">${q}</div><div class="opts" id="opts">${it.o.map((o,i)=>`<button class="opt ${it.m!=='zh'||isG?'en':''}" data-o="${i}"><kbd>${'ABCD'[i]}</kbd><span>${esc(o)}</span></button>`).join('')}</div>`}
   return `<div class="sess"><div class="sbar"><button class="x" data-act="quit" aria-label="離開">${I.x}</button><div class="prog"><i style="width:${pct}%"></i></div><div class="combo" id="cb">${Q.combo>=2?Q.combo+' 連對':''}</div></div><div class="stage">${body}</div><div class="fb" id="fb"></div></div>`}
-function hl(w){return esc(w.e).replace(new RegExp('\\b('+w.w+')\\b','i'),'<mark>$1</mark>')}
-function blank(w){return esc(w.e).replace(new RegExp('\\b'+w.w+'\\b','i'),'<mark style="background:#ffe38a;border-radius:6px;padding:0 10px">&nbsp;&nbsp;&nbsp;&nbsp;</mark>')}
+function hl(w){return esc(w.e).replace(new RegExp('\\b('+w.w+')\\b','gi'),'<mark>$1</mark>')}
+function blank(w){return esc(w.e).replace(new RegExp('\\b'+w.w+'\\b','gi'),'<mark style="background:#ffe38a;border-radius:6px;padding:0 10px">&nbsp;&nbsp;&nbsp;&nbsp;</mark>')}
 function vResult(){const acc=Q.n?Math.round(Q.ok/Q.n*100):100;
   if(Q.kind==='pt')return `<div class="res"><svg class="trophy" viewBox="-40 -30 80 60">${plane}</svg><h1>粗估約 ${S.est} 分程度</h1><p>依測驗結果，建議從 <b>航段 ${S.lv}（${LV[S.lv-1].r}）</b> 開始。這只是 12 題的粗略分級，用來決定單字難度，不等於正式多益分數。</p><button class="big" data-act="home">起飛</button></div>`;
   const dd=Q.kind==='daily'&&S.daily.done;
@@ -405,8 +410,8 @@ function vResult(){const acc=Q.n?Math.round(Q.ok/Q.n*100):100;
   <button class="big" data-act="home">回首頁</button>${!dd?`<button class="big ghost" data-act="${Q.kind}">再來一輪</button>`:''}</div>`}
 /* ---------- session events ---------- */
 function bindSess(){if(Q.fin)return;const it=Q.items[Q.i];
-  if(it.t==='fc'){const fl=$('#fl');fl.onclick=e=>{if(e.target.closest('[data-say]'))return;fl.classList.toggle('on');$('#fcb').style.visibility='visible'};setTimeout(()=>say(it.w.w),250)}
-  if(it.t==='dc'){const inp=$('#inp');setTimeout(()=>{say(it.w.w,1,$('#bs'));inp.focus()},250);inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();checkDC()}}}}
+  if(it.t==='fc'){const fl=$('#fl');fl.onclick=e=>{if(e.target.closest('[data-say]'))return;fl.classList.toggle('on');$('#fcb').style.visibility='visible'};say(it.w.w)}
+  if(it.t==='dc'){const inp=$('#inp');say(it.w.w,1,$('#bs'));setTimeout(()=>inp.focus(),50);inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();checkDC()}}}}
 function done(ok,w,xp,html,el){const it=Q.items[Q.i];Q.ans=true;Q.n++;
   if(Q.kind==='pt'){if(ok)Q.sc[(w?w.lv:it.g.lv)-1]++}
   else{if(ok){Q.ok++;Q.combo++;Q.best=Math.max(Q.best,Q.combo);S.bestCombo=Math.max(S.bestCombo,Q.combo);if(Q.combo>=10)award('c10');const bonus=Q.combo>=3?Math.min(5,Q.combo-2):0;Q.xp+=xp+bonus;gain(xp+bonus,el)}else Q.combo=0;
