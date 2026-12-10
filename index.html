@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>飛往 750 多益</title>
+<meta name="claude:search" content="A TOEIC vocabulary trainer for climbing from about 400 to 750 points. Take a placement test, then do a daily challenge of flip flashcards, multiple-choice and listening spelling dictation, earning XP, streaks and badges while a plane flies along a route map. Progress is kept in the browser and can be backed up with a copyable progress code. Bright cobalt and sunny yellow game-like study app, similar to a gamified language-learning or flashcard app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, playful like a game but clear
+   IDEA a business-class flight ticket: the route from 400 to 750 is the journey, words are miles
+   PICTURE a route map with a plane that flies forward as words are mastered
+   COLOUR cobalt sky band, white ground, sunny yellow for XP and flame, green/red for answers
+   TYPE Rubik 800 for words and numbers + Noto Sans TC
+   LAYOUT one phone-width column; hero route on top, daily challenge card, modes; sessions take the full screen */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1120);--side:light-dark(#e6ebff,#060912);--ink:light-dark(#0f1430,#eef1ff);--mut:light-dark(#5a6286,#a0a9cf);--card:light-dark(#f2f4ff,#171d35);--line:light-dark(#dce1f7,#29304f);--cob:#2346ff;--cob2:#1630c9;--sun:#ffb81c;--ok:#12b36a;--bad:#ff4d5e;--okbg:light-dark(#dcf7e9,#0f3324);--badbg:light-dark(#ffe1e4,#3a1519)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--side);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.en{font-family:Rubik,system-ui,sans-serif}
+#app{max-width:560px;height:100%;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+@media(min-width:600px){#app{box-shadow:0 0 0 1px var(--line)}}
+#view{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+nav{display:flex;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;font-size:13px;color:var(--mut);font-weight:500}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--cob)}
+:root[data-theme=dark] nav button.on{color:#8ea2ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) nav button.on{color:#8ea2ff}}
+.hero{background:linear-gradient(180deg,var(--cob),var(--cob2));color:#fff;padding:20px 18px 14px;position:relative;overflow:hidden}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hero h1{margin:0;font:800 34px/1.05 Rubik,"Noto Sans TC",sans-serif;letter-spacing:-.02em}
+.hero .hi{margin:0 0 4px;font-size:14px;opacity:.85}
+.stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.14);border-radius:99px;padding:5px 11px 5px 8px;font-weight:700;font-size:15px;white-space:nowrap}
+.pill svg{width:20px;height:20px}
+.route{margin:6px -6px 0}
+.route svg{width:100%;height:auto;display:block}
+.rnote{margin:2px 0 0;font-size:13px;opacity:.85}
+.pad{padding:18px 16px 28px}
+h2{font-size:18px;margin:22px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.daily{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;position:relative;overflow:hidden}
+.daily .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.daily h3{margin:0;font-size:20px}
+.daily .sub{margin:2px 0 0;color:var(--mut);font-size:14px}
+.rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.ring{text-align:center;font-size:13px;color:var(--mut)}
+.ring svg{width:64px;height:64px;display:block;margin:0 auto 2px}
+.ring b{display:block;color:var(--ink);font:700 14px Rubik,sans-serif}
+.big{width:100%;min-height:54px;border-radius:16px;background:var(--sun);color:#1b1400;font-weight:900;font-size:18px;box-shadow:0 5px 0 #d08f00;transition:transform .08s,box-shadow .08s}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 #d08f00}
+.big.blue{background:var(--cob);color:#fff;box-shadow:0 5px 0 #0f22a0}
+.big.ghost{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line);border:1px solid var(--line)}
+.big:disabled{opacity:.45;pointer-events:none}
+.done .big{background:var(--ok);color:#fff;box-shadow:0 5px 0 #0a7a47}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wd{text-align:center;font-size:12px;color:var(--mut)}
+.wd i{display:grid;place-items:center;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-bottom:3px}
+.wd i svg{width:22px;height:22px}
+.wd.act i{background:#fff4d6;border-color:#ffd77a}
+:root[data-theme=dark] .wd.act i{background:#3a2c08;border-color:#7a5a10}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .wd.act i{background:#3a2c08;border-color:#7a5a10}}
+.wd.tod{color:var(--ink);font-weight:700}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{min-height:40px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--line);font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;background:var(--bg)}
+.chip.on{background:var(--cob);border-color:var(--cob);color:#fff}
+.chip:disabled{opacity:.5;cursor:not-allowed}
+.chip svg{width:14px;height:14px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mode{border-radius:20px;padding:12px 10px 14px;text-align:left;color:#fff;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s}
+.mode:hover{transform:translateY(-3px)}
+.mode svg{width:100%;height:62px}
+.mode b{font-size:16px;display:block}
+.mode span{font-size:13px;opacity:.9}
+.m1{background:#ff6b4a}.m2{background:#7a4dff}.m3{background:#00a3a3}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+/* session */
+.sess{min-height:100%;display:flex;flex-direction:column}
+.sbar{display:flex;align-items:center;gap:12px;padding:14px 16px 6px}
+.x{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--mut)}
+.x svg{width:24px;height:24px}
+.prog{flex:1;height:14px;border-radius:9px;background:var(--card);overflow:hidden;border:1px solid var(--line)}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--sun),#ff8a1c);border-radius:9px;transition:width .4s cubic-bezier(.3,1.4,.6,1)}
+.combo{font:800 15px Rubik,sans-serif;color:#ff8a1c;white-space:nowrap;min-width:52px;text-align:right}
+.combo.pop{animation:pop .4s}
+@keyframes pop{40%{transform:scale(1.5)}}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 18px 20px;gap:16px}
+.lab{font-size:14px;color:var(--mut);font-weight:700;margin:0}
+.flip{perspective:1200px;height:min(54vh,340px);cursor:pointer}
+.fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.front{background:linear-gradient(160deg,var(--cob),#5b3dff);color:#fff;box-shadow:0 10px 0 #0f22a0}
+.back{background:var(--card);border:2px solid var(--line);transform:rotateY(180deg);box-shadow:0 10px 0 var(--line)}
+.word{font:800 clamp(32px,9vw,44px)/1.05 Rubik,sans-serif;letter-spacing:-.01em;overflow-wrap:anywhere}
+.pos{font:500 15px Rubik,sans-serif;opacity:.8;margin-top:6px}
+.tap{font-size:13px;opacity:.75;margin-top:18px}
+.zh{font-size:28px;font-weight:900;margin:0 0 12px}
+.ex{font-size:17px;line-height:1.5;margin:0}
+.ex mark{background:#ffe38a;color:#1b1400;border-radius:5px;padding:0 3px}
+.spk{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);margin-top:14px}
+.spk svg{width:26px;height:26px}
+.back .spk{background:var(--bg);border:1px solid var(--line)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bad.big{background:var(--bad);color:#fff;box-shadow:0 5px 0 #c22a3a}
+.q{font-size:20px;font-weight:700;line-height:1.45;margin:0}
+.q.word{font-size:clamp(30px,8vw,40px)}
+.qbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 18px;text-align:center}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;border-radius:16px;border:2px solid var(--line);background:var(--bg);text-align:left;font-size:17px;font-weight:500;box-shadow:0 4px 0 var(--line);transition:transform .08s}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.opt kbd{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;border:1.5px solid var(--line);font:700 13px Rubik,sans-serif;color:var(--mut)}
+.opt.ok{border-color:var(--ok);background:var(--okbg);box-shadow:0 4px 0 var(--ok)}
+.opt.no{border-color:var(--bad);background:var(--badbg);box-shadow:0 4px 0 var(--bad);animation:shake .4s}
+.opts.lock .opt{pointer-events:none}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.listen{display:flex;gap:14px;justify-content:center;align-items:center}
+.bigspk{width:112px;height:112px;border-radius:50%;background:var(--cob);color:#fff;display:grid;place-items:center;box-shadow:0 7px 0 #0f22a0;position:relative}
+.bigspk svg{width:52px;height:52px}
+.bigspk.talk::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:4px solid var(--cob);animation:ring 1s infinite}
+@keyframes ring{from{transform:scale(.9);opacity:1}to{transform:scale(1.25);opacity:0}}
+.slow{width:64px;height:64px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font:700 13px "Noto Sans TC";color:var(--mut)}
+.hint{text-align:center;color:var(--mut);margin:0;font-size:15px}
+.hint b{color:var(--ink)}
+.inp{width:100%;font:700 24px Rubik,sans-serif;text-align:center;padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);letter-spacing:.04em}
+.inp:focus{border-color:var(--cob);outline:none}
+.tiles{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.tiles span{width:30px;height:38px;display:grid;place-items:center;border-radius:8px;font:800 18px Rubik,sans-serif;color:#fff;background:var(--ok);animation:drop .35s backwards}
+.tiles span.n{background:var(--bad)}
+@keyframes drop{from{transform:translateY(-14px) scale(.6);opacity:0}}
+.lhint{align-self:center;min-height:40px;padding:6px 14px;border-radius:99px;border:1.5px dashed var(--line);color:var(--mut);font-size:14px}
+.fb{position:sticky;bottom:0;padding:14px 18px calc(16px + env(safe-area-inset-bottom,0px));transform:translateY(110%);transition:transform .28s cubic-bezier(.3,1.2,.5,1);border-top:2px solid transparent}
+.fb.show{transform:none}
+.fb.g{background:var(--okbg);border-color:var(--ok)}
+.fb.r{background:var(--badbg);border-color:var(--bad)}
+.fb h4{margin:0;font-size:20px;display:flex;align-items:center;gap:8px}
+.fb.g h4{color:var(--ok)}.fb.r h4{color:var(--bad)}
+.fb p{margin:4px 0 12px;font-size:15px}
+.fb .g .big,.fb.g .big{background:var(--ok);color:#fff;box-shadow:0 5px 0 #0a7a47}
+.fb.r .big{background:var(--bad);color:#fff;box-shadow:0 5px 0 #c22a3a}
+/* result & misc */
+.res{text-align:center;padding:30px 20px;display:flex;flex-direction:column;gap:16px;min-height:100%;justify-content:center}
+.res h1{font:800 36px/1.05 Rubik,"Noto Sans TC";margin:0}
+.trophy{width:140px;height:140px;margin:0 auto;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-3deg)}}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi{border-radius:16px;border:2px solid var(--line);padding:10px 6px}
+.kpi b{display:block;font:800 26px Rubik,sans-serif}
+.kpi span{font-size:13px;color:var(--mut)}
+.k1{border-color:var(--sun)}.k1 b{color:#e69a00}.k2{border-color:var(--ok)}.k2 b{color:var(--ok)}.k3{border-color:#ff8a1c}.k3 b{color:#ff8a1c}
+.srch{width:100%;font-size:16px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:10px}
+.wl{list-style:none;margin:0;padding:0}
+.wl li{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}
+.wl b{font:700 17px Rubik,sans-serif}
+.wl small{display:block;color:var(--mut);font-size:14px}
+.dots{display:flex;gap:3px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.f{background:var(--ok)}
+.ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--cob)}
+.ib svg{width:22px;height:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.lvl{display:flex;align-items:center;gap:14px}
+.badge-ring{flex:none;width:72px;height:72px;border-radius:50%;background:var(--cob);color:#fff;display:grid;place-items:center;font:800 26px Rubik,sans-serif;box-shadow:0 5px 0 #0f22a0}
+.bar{height:12px;border-radius:9px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--sun)}
+.bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.bg{text-align:center;padding:12px 6px;border-radius:16px;border:1px solid var(--line);font-size:13px;color:var(--mut)}
+.bg svg{width:46px;height:46px;display:block;margin:0 auto 6px}
+.bg b{display:block;color:var(--ink);font-size:14px}
+.bg.lock{opacity:.4;filter:grayscale(1)}
+.heat{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px}
+.heat i{aspect-ratio:1;border-radius:4px;background:var(--line)}
+.toast{position:absolute;left:50%;top:16px;transform:translate(-50%,-140%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;font-size:15px;z-index:20;transition:transform .35s cubic-bezier(.3,1.4,.5,1);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.toast.show{transform:translate(-50%,0)}
+.fly{position:absolute;z-index:30;font:800 22px Rubik,sans-serif;color:#ff9d00;pointer-events:none;animation:fly 1s forwards;text-shadow:0 2px 0 #fff}
+@keyframes fly{to{transform:translateY(-70px) scale(1.3);opacity:0}}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:25;width:100%;height:100%}
+.modal{position:absolute;inset:0;background:rgba(5,8,25,.55);display:grid;place-items:center;z-index:40;padding:20px;animation:fade .2s}
+.modal>div{background:var(--bg);border-radius:26px;padding:26px 20px 20px;text-align:center;max-width:360px;width:100%;animation:up .4s cubic-bezier(.3,1.4,.5,1)}
+.modal h3{font-size:26px;margin:8px 0 4px}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:scale(.7);opacity:0}}
+.welcome{min-height:100%;background:linear-gradient(180deg,var(--cob),var(--cob2));color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:28px 20px calc(24px + env(safe-area-inset-bottom,0px));gap:18px}
+.welcome h1{font:800 42px/1.05 Rubik,"Noto Sans TC";margin:0;letter-spacing:-.02em}
+.welcome p{opacity:.9;margin:10px 0 0}
+.welcome .big.ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3);box-shadow:none}
+.wbtns{display:grid;gap:12px}
+.code{width:100%;min-height:96px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);resize:vertical;overflow-wrap:anywhere;margin:10px 0}
+.modal .code{text-align:left}
+.linkbtn{color:#fff;text-decoration:underline;font-size:15px;min-height:44px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<main id="view"><p style="padding:20px">載入中…</p></main>
+<nav id="nav">
+<button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>首頁</button>
+<button data-tab="words"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4zM20 4h-5a2 2 0 00-2 2v14a2 2 0 012-2h5z"/></svg>單字本</button>
+<button data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4v2a3 3 0 003 3M16 6h4v2a3 3 0 01-3 3M12 14v4M8 20h8"/></svg>成就</button>
+</nav>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast"></div>
+<div id="modal"></div>
+</div>
+<script>
+{
+/* ---------- data ---------- */
+const RAW=[`appointment|n.|預約；約會|I have a dental appointment at 3 p.m. tomorrow.
+available|adj.|有空的；可取得的|The new model will be available in stores next month.
+schedule|n./v.|行程表；安排|The meeting has been added to the weekly schedule.
+deliver|v.|遞送；交付|We can deliver the package by Friday.
+receipt|n.|收據|Please keep your receipt in case you need a refund.
+customer|n.|顧客|Every customer receives a free bag today.
+discount|n.|折扣|Members get a ten percent discount on all items.
+employee|n.|員工|Each employee must wear an ID badge.
+department|n.|部門|She works in the marketing department.
+purchase|v./n.|購買|You can purchase tickets online.
+refund|n.|退款|The store gave me a full refund.
+invoice|n.|請款單；發票|The invoice must be paid within 30 days.
+deadline|n.|截止期限|The deadline for the report is Monday.
+colleague|n.|同事|I had lunch with a colleague from accounting.
+interview|n.|面試|Her job interview went very well.
+salary|n.|薪水|The position offers a competitive salary.
+contract|n.|合約|Both sides signed the contract yesterday.
+passenger|n.|乘客|Each passenger may bring one carry-on bag.
+delay|n./v.|延誤|The flight delay was caused by bad weather.
+luggage|n.|行李|Please do not leave your luggage unattended.
+repair|v.|修理|A technician will repair the printer this afternoon.
+confirm|v.|確認|Please confirm your reservation by e-mail.
+reserve|v.|預訂；保留|I would like to reserve a table for four.
+manager|n.|經理|The manager approved my vacation request.
+order|n./v.|訂單；訂購|Your order will be shipped tomorrow.`,
+`attend|v.|出席；參加|All staff are expected to attend the training session.
+conference|n.|研討會；會議|The annual conference will be held in Tokyo.
+applicant|n.|應徵者；申請人|Every applicant must submit two references.
+qualified|adj.|合格的；有資格的|We are looking for a qualified accountant.
+budget|n.|預算|The project went over budget.
+expense|n.|費用；開支|Hotel costs are a major business expense.
+estimate|n./v.|估價；估計|The contractor gave us an estimate for the work.
+shipment|n.|運送的貨物|The shipment arrived two days early.
+inventory|n.|存貨；庫存清單|We check the inventory every Friday.
+warranty|n.|保固|The laptop comes with a two-year warranty.
+brochure|n.|宣傳小冊|Please take a brochure at the front desk.
+facility|n.|設施；場所|The new facility will open in March.
+branch|n.|分店；分公司|The bank opened a new branch downtown.
+headquarters|n.|總部|The company's headquarters are in Taipei.
+promote|v.|升職；促銷|The company will promote Ms. Wu to sales director.
+recruit|v.|招募|We plan to recruit ten new engineers this year.
+negotiate|v.|協商；談判|They are trying to negotiate a better price.
+revenue|n.|營收|Online sales now account for half of our revenue.
+agenda|n.|議程|The first item on the agenda is the budget.
+venue|n.|場地；會場|The hotel is a popular venue for weddings.
+itinerary|n.|旅程表|Your travel itinerary has been sent by e-mail.
+renovation|n.|整修；翻新|The lobby is closed for renovation.
+maintenance|n.|維修保養|The elevator is under maintenance today.
+subscription|n.|訂閱|You can cancel your subscription at any time.
+complimentary|adj.|免費贈送的|Guests receive a complimentary breakfast.`,
+`reimburse|v.|核銷；償還費用|The company will reimburse you for the taxi fare.
+comply|v.|遵守|All suppliers must comply with safety regulations.
+mandatory|adj.|強制的；義務的|Attendance at the meeting is mandatory.
+tentative|adj.|暫定的|We have a tentative date for the launch.
+postpone|v.|延期|We had to postpone the event until next week.
+expedite|v.|加速處理|Can you expedite the delivery of our order?
+feasible|adj.|可行的|The plan is not financially feasible.
+allocate|v.|分配；撥出|We need to allocate more funds to research.
+acquisition|n.|收購|The acquisition of the startup was completed in May.
+merger|n.|合併|The merger created the largest bank in the region.
+revise|v.|修訂|Please revise the proposal and send it back.
+implement|v.|實施；執行|The new policy will be difficult to implement.
+evaluate|v.|評估|Managers evaluate staff performance twice a year.
+anticipate|v.|預期；預料|We anticipate strong demand this summer.
+prospective|adj.|潛在的；預期的|We gave prospective clients a tour of the factory.
+outstanding|adj.|未付清的；傑出的|Please pay the outstanding balance by Friday.
+accommodate|v.|容納；通融|The hall can accommodate up to 300 guests.
+adjacent|adj.|鄰近的|The parking lot is adjacent to the main building.
+commute|n./v.|通勤|My daily commute takes about an hour.
+endorse|v.|支持；背書|Several experts endorse the new product.
+incentive|n.|激勵；獎勵|The bonus is an incentive to work harder.
+liability|n.|責任；負債|The company accepts no liability for lost items.
+proficient|adj.|精通的；熟練的|Applicants must be proficient in English.
+quota|n.|配額；業績指標|She met her sales quota for the month.
+surplus|n.|盈餘；過剩|The city reported a budget surplus this year.`,
+`discrepancy|n.|差異；不符|There is a discrepancy between the two reports.
+contingency|n.|意外事件；應變|Every project needs a contingency plan.
+stipulate|v.|規定；明定|The contract will stipulate the terms of payment.
+consolidate|v.|整併；鞏固|We plan to consolidate our two offices into one.
+deteriorate|v.|惡化|Sales began to deteriorate after the price increase.
+lucrative|adj.|有利可圖的|The firm won a lucrative government contract.
+meticulous|adj.|一絲不苟的|She is meticulous about checking every detail.
+preliminary|adj.|初步的|The preliminary results look promising.
+reconcile|v.|核對；調和|Accountants reconcile the accounts at the end of each month.
+solicit|v.|徵求；請求|We would like to solicit feedback from our customers.
+streamline|v.|精簡；使更有效率|The new software will streamline the ordering process.
+tenure|n.|任期|During his tenure as CEO, profits doubled.
+unanimous|adj.|一致同意的|The board reached a unanimous decision.
+waive|v.|免除；放棄|The bank agreed to waive the annual fee.
+collateral|n.|擔保品|The loan requires collateral such as property.
+dividend|n.|股利|Shareholders will receive a dividend in June.
+fiscal|adj.|財政的；會計年度的|The fiscal year ends on December 31.
+forfeit|v.|喪失；被沒收|You will forfeit your deposit if you cancel late.
+inaugurate|v.|為…舉行開幕；使就任|The mayor will inaugurate the new library on Monday.
+itemize|v.|逐項列出|Please itemize all expenses on the form.
+procurement|n.|採購|The procurement team handles all supplier contracts.
+ratify|v.|批准|Members voted to ratify the new agreement.
+scrutinize|v.|仔細審查|Auditors will scrutinize the financial statements.
+succinct|adj.|簡潔的|Keep your summary succinct and clear.
+viable|adj.|可行的|We need a viable alternative to air shipping.`];
+const W=[];RAW.forEach((b,i)=>b.split('\n').forEach(l=>{const [w,p,z,e]=l.split('|');W.push({w,p,z,e,lv:i+1})}));
+const G=[
+{lv:1,q:'The manager asked everyone to submit the report ____ Friday.',o:['by','until','at','since'],x:'by 表示「在…之前（完成）」；until 表示動作一直持續到某時。'},
+{lv:1,q:'Ms. Lin has worked for the company ____ ten years.',o:['for','since','during','while'],x:'現在完成式 + for + 一段時間；since 後面接時間起點。'},
+{lv:1,q:'Please contact us if you have ____ questions.',o:['any','every','each','much'],x:'if 條件句中常用 any；questions 是複數，不能用 every / each / much。'},
+{lv:1,q:'The package will arrive ____ three business days.',o:['within','among','between','across'],x:'within + 期間 =「在…之內」。'},
+{lv:2,q:'The report must be ____ before the meeting begins.',o:['completed','complete','completing','completion'],x:'must be + 過去分詞 = 被動語態，報告是「被完成」。'},
+{lv:2,q:'Mr. Chen is responsible ____ training new staff.',o:['for','of','to','with'],x:'固定搭配 be responsible for + N/Ving。'},
+{lv:2,q:'Profits increased ____ last quarter.',o:['significantly','significant','significance','signify'],x:'修飾動詞 increased 要用副詞。'},
+{lv:2,q:'We look forward to ____ with you.',o:['working','work','worked','works'],x:'look forward to 的 to 是介系詞，後接動名詞 Ving。'},
+{lv:3,q:'____ the heavy rain, the outdoor event was held as planned.',o:['Despite','Although','Because','Even'],x:'Despite + 名詞片語；Although 後面要接完整子句。'},
+{lv:3,q:'Applicants ____ résumés are selected will be contacted next week.',o:['whose','who','which','whom'],x:'whose + 名詞，表示所有格關係（應徵者的履歷）。'},
+{lv:3,q:'All visitors are required ____ at the front desk.',o:['to register','registering','register','registered'],x:'be required to + 原形動詞。'},
+{lv:3,q:'Neither the director nor the assistants ____ available today.',o:['are','is','be','being'],x:'neither A nor B，動詞跟最靠近的 B（assistants，複數）一致。'},
+{lv:4,q:'If we had left earlier, we ____ the train.',o:['would have caught','will catch','would catch','had caught'],x:'與過去事實相反的假設：If + had p.p., would have p.p.'},
+{lv:4,q:'Hardly ____ the meeting started when the alarm rang.',o:['had','has','did','was'],x:'Hardly had + S + p.p. … when …，否定副詞放句首要倒裝。'},
+{lv:4,q:'It is essential that every employee ____ the safety rules.',o:['follow','follows','followed','following'],x:'It is essential that + S + (should) 原形動詞（假設語氣）。'},
+{lv:4,q:'The proposal will be approved ____ the budget is reduced.',o:['provided that','in spite of','so as to','in case of'],x:'provided that = 只要；後接子句。in spite of / in case of 後接名詞。'}];
+const LV=[{r:'400–495',n:'起飛'},{r:'500–595',n:'爬升'},{r:'600–695',n:'巡航'},{r:'700–750+',n:'降落'}];
+const TITLES=['實習生','助理','專員','資深專員','主任','副理','經理','資深經理','總監','執行長'];
+const BADGES=[['first','首航','完成第一次練習'],['daily','打卡成功','完成每日挑戰'],['s3','三天連飛','連續 3 天'],['s7','一週不斷','連續 7 天'],['c10','十連對','一次連對 10 題'],['sp30','拼字達人','累計拼對 30 字'],['m25','熟記 25','熟記 25 個字'],['m100','百字王','熟記全部 100 字'],['l4','最後航段','解鎖航段 4']];
+const TARGET={fc:8,mc:6,dc:5};
+/* ---------- icons ---------- */
+const I={
+flame:'<svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 01-10 0c0-2.5 1.2-4 2.2-5 .3 1.6 1.1 2.5 2 2.8C10.8 8 11 5 12 2z" fill="#ffb81c"/><path d="M12 13c.6 1.8 2.4 2.2 2.4 4.3a2.4 2.4 0 01-4.8 0c0-1.3.8-2.2 1.3-2.6.2.7.6 1 1.1 1 0-1.1-.1-1.8 0-2.7z" fill="#ff6a00"/></svg>',
+bolt:'<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#ffd84a" stroke="#e69a00" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>',
+x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+lock:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V8a5 5 0 0110 0v2h1a1 1 0 011 1v9a1 1 0 01-1 1H6a1 1 0 01-1-1v-9a1 1 0 011-1zm2 0h6V8a3 3 0 00-6 0z"/></svg>',
+check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
+const plane='<g id="pl"><ellipse cx="0" cy="14" rx="15" ry="3.5" fill="#000" opacity=".18"/><path d="M-20 0 Q-20 -5 -12 -5 L14 -5 Q24 -5 26 0 Q24 5 14 5 L-12 5 Q-20 5 -20 0z" fill="#fff"/><path d="M-2 -4 L-12 -20 L-6 -20 L8 -4z" fill="#ffd84a"/><path d="M-2 4 L-12 20 L-6 20 L8 4z" fill="#e6b800"/><path d="M-18 -2 L-24 -11 L-20 -11 L-13 -3z" fill="#ffd84a"/><circle cx="17" cy="-1" r="1.7" fill="#2346ff"/><circle cx="11" cy="-1" r="1.7" fill="#2346ff"/><circle cx="5" cy="-1" r="1.7" fill="#2346ff"/></g>';
+const badgeSvg=(i)=>{const c=['#ff6b4a','#2346ff','#ffb81c','#ff8a1c','#7a4dff','#00a3a3','#12b36a','#e0398c','#1630c9'][i];return `<svg viewBox="0 0 48 48"><path d="M16 30l-5 14 7-3 4 6 3-14z" fill="${c}" opacity=".7"/><path d="M32 30l5 14-7-3-4 6-3-14z" fill="${c}" opacity=".7"/><circle cx="24" cy="20" r="16" fill="${c}"/><circle cx="24" cy="20" r="11" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><path d="M24 12l2.4 5 5.4.6-4 3.7 1.1 5.3L24 24l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z" fill="#fff"/></svg>`};
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const view=$('#view'),nav=$('#nav');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>key(new Date());
+const addDays=(k,n)=>{const [y,m,d]=k.split('-').map(Number);return key(new Date(y,m-1,d+n))};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- state ---------- */
+const fresh=()=>({v:1,placed:false,est:0,lv:1,unl:1,pl:1,xp:0,streak:0,last:'',days:{},dd:[],srs:{},daily:{d:'',fc:0,mc:0,dc:0,done:false},badges:{},sp:0,bestCombo:0});
+let S=fresh();
+try{const r=localStorage.getItem('toeic750');if(r)S=Object.assign(fresh(),JSON.parse(r))}catch(e){}
+let dbRef=null,writing=false,again=false,tmr=0;
+function save(){try{localStorage.setItem('toeic750',JSON.stringify(S))}catch(e){}clearTimeout(tmr);tmr=setTimeout(push,900)}
+async function push(){if(!dbRef)return;if(writing){again=true;return}writing=true;try{await dbRef.set({s:JSON.stringify(S),at:Date.now()})}catch(e){}writing=false;if(again){again=false;push()}}
+window.claude?.hot?.snapshot?.(()=>S);
+/* ---------- tts ---------- */
+let ttsP=null;
+const getT=()=>ttsP||(ttsP=window.claude?.use?Promise.resolve(window.claude.use('tts')).catch(()=>null):Promise.resolve(null));
+async function say(text,rate=1,btn){
+  btn&&btn.classList.add('talk');
+  try{const t=await Promise.race([getT(),new Promise(r=>setTimeout(()=>r(null),1200))]);
+    if(t){await t.speak(text,{language:'en',rate});btn&&btn.classList.remove('talk');return}}catch(e){}
+  try{if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate*.9;u.onend=u.onerror=()=>btn&&btn.classList.remove('talk');speechSynthesis.speak(u);return}}catch(e){}
+  btn&&btn.classList.remove('talk');toast('此裝置無法播放語音')}
+/* ---------- progress logic ---------- */
+const box=w=>(S.srs[w]&&S.srs[w].b)||0;
+const mastered=(lv)=>W.filter(x=>(!lv||x.lv===lv)&&box(x.w)>=3).length;
+const known=(lv)=>W.filter(x=>x.lv===lv&&box(x.w)>=2).length;
+const rank=()=>Math.floor(Math.sqrt(S.xp/60))+1;
+const title=()=>TITLES[Math.min(rank()-1,TITLES.length-1)];
+const rankXp=r=>60*(r-1)**2;
+function streakNow(){const t=today();return (S.last===t||S.last===addDays(t,-1))?S.streak:0}
+function dailyS(){if(S.daily.d!==today())S.daily={d:today(),fc:0,mc:0,dc:0,done:false};return S.daily}
+function routeFrac(){const u=S.unl;if(u>=4&&mastered(4)>=25)return 1;return Math.min(1,(u-1+mastered(u)/25)/4)}
+function grade(w,ok){const s=S.srs[w]||{b:0};s.b=ok?Math.min(5,s.b+1):0;s.due=addDays(today(),[0,1,2,4,7,15][s.b]);S.srs[w]=s}
+function award(id){if(S.badges[id])return;S.badges[id]=today();const b=BADGES.find(x=>x[0]===id);setTimeout(()=>toast('獲得徽章：'+b[1]),600)}
+function checks(){
+  const m=mastered();if(m>=25)award('m25');if(m>=100)award('m100');
+  if(S.unl<4&&known(S.unl)>=15){S.unl++;S.pl=S.unl;setTimeout(()=>modal(`<svg viewBox="-40 -30 80 60" width="140" height="100">${plane}</svg><h3>航段 ${S.unl} 解鎖！</h3><p>你已經掌握上一段大部分單字，開始挑戰 ${LV[S.unl-1].r} 分程度的字。</p>`),900);confetti()}
+  if(S.unl>=4)award('l4');
+  const s=streakNow();if(s>=3)award('s3');if(s>=7)award('s7')}
+function gain(n,el){const r0=rank();S.xp+=n;const t=today();S.days[t]=(S.days[t]||0)+n;
+  if(el){const b=el.getBoundingClientRect(),a=$('#app').getBoundingClientRect(),f=document.createElement('div');f.className='fly';f.textContent='+'+n+' XP';f.style.left=(b.left-a.left+b.width/2-30)+'px';f.style.top=(b.top-a.top)+'px';$('#app').appendChild(f);setTimeout(()=>f.remove(),1000)}
+  if(rank()>r0){if(Q&&!Q.fin){Q.lvup=1;return}lvUp()}}
+function lvUp(){{setTimeout(()=>{modal(`<div class="badge-ring" style="margin:0 auto;width:90px;height:90px;font-size:32px">${rank()}</div><h3>升職了！</h3><p>你現在是 <b>${title()}</b>。繼續累積 XP 往下一個職位前進。</p>`);confetti()},500)}}
+/* ---------- session building ---------- */
+function pick(n,lv){const t=today();
+  const due=shuf(W.filter(x=>S.srs[x.w]&&S.srs[x.w].due<=t&&x.lv<=S.unl));
+  const nw=shuf(W.filter(x=>x.lv===lv&&!S.srs[x.w]));
+  const rest=shuf(W.filter(x=>x.lv===lv));
+  const out=[];for(const x of [...due,...nw,...rest]){if(!out.includes(x))out.push(x);if(out.length>=n)break}return out}
+const pp=x=>x.p.split('/')[0];
+function mkMC(w,m){const same=W.filter(x=>x!==w&&x.lv===w.lv);let pool=m==='bl'?same.filter(x=>pp(x)===pp(w)):same;
+  if(pool.length<3)pool=pool.concat(shuf(same.filter(x=>!pool.includes(x))));
+  const ds=shuf(pool).slice(0,3),k=m==='zh'?'z':'w',o=shuf([w,...ds]).map(x=>x[k]);return {t:'mc',m,w,o,a:o.indexOf(w[k])}}
+function mkGR(g){const o=shuf(g.o);return {t:'gr',g,o,a:o.indexOf(g.o[0])}}
+function mcItems(n,lv){const ws=pick(n,lv),gs=shuf(G.filter(g=>g.lv<=lv));const ng=Math.min(gs.length,Math.max(1,Math.round(n/3)));
+  const it=ws.slice(0,n-ng).map(w=>mkMC(w,['zh','en','bl'][Math.floor(Math.random()*3)]));return shuf(it.concat(gs.slice(0,ng).map(mkGR)))}
+let Q=null;
+function start(kind){const lv=S.pl;let items=[];
+  if(kind==='daily'){const d=dailyS();
+    items=items.concat(pick(Math.max(0,TARGET.fc-d.fc),S.unl).map(w=>({t:'fc',w})));
+    items=items.concat(mcItems(Math.max(0,TARGET.mc-d.mc),S.unl));
+    items=items.concat(pick(Math.max(0,TARGET.dc-d.dc),S.unl).map(w=>({t:'dc',w})))}
+  else if(kind==='fc')items=pick(10,lv).map(w=>({t:'fc',w}));
+  else if(kind==='mc')items=mcItems(10,lv);
+  else if(kind==='dc')items=pick(8,lv).map(w=>({t:'dc',w}));
+  else if(kind==='pt'){for(let l=1;l<=4;l++){shuf(W.filter(x=>x.lv===l)).slice(0,2).forEach((w,i)=>items.push(mkMC(w,i?'en':'zh')));items.push(mkGR(shuf(G.filter(g=>g.lv===l))[0]))}}
+  if(!items.length)return;
+  Q={kind,items,i:0,xp:0,ok:0,n:0,combo:0,best:0,ans:false,sc:[0,0,0,0],fin:false};
+  getT();render()}
+/* ---------- rendering ---------- */
+let tab='home',lastFrac=null;
+function render(){
+  if(Q){nav.style.display='none';view.innerHTML=Q.fin?vResult():vSess();bindSess();view.scrollTop=0;return}
+  if(!S.placed){nav.style.display='none';view.innerHTML=vWelcome();return}
+  nav.style.display='';nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  view.innerHTML=tab==='home'?vHome():tab==='words'?vWords():vMe();
+  if(tab==='home')drawRoute();if(tab==='words')filterWords()}
+function vWelcome(){return `<div class="welcome"><div>
+  <svg viewBox="0 0 320 170" style="width:100%;max-height:220px"><path d="M20 140 C90 40 170 150 230 80 S300 40 310 30" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" opacity=".7"/>
+  <g transform="translate(230 80) rotate(-35) scale(1.6)">${plane}</g><circle cx="20" cy="140" r="8" fill="#ffd84a"/><circle cx="310" cy="30" r="10" fill="#fff"/><text x="20" y="166" fill="#fff" font-family="Rubik" font-weight="800" font-size="16" text-anchor="middle">400</text><text x="296" y="62" fill="#ffd84a" font-family="Rubik" font-weight="800" font-size="20" text-anchor="middle">750</text></svg>
+  <h1>飛往 750</h1><p>每天幾分鐘：字卡翻牌、選擇題、聽寫拼字。先做 12 題分級測驗，幫你找到起飛的航段。</p></div>
+  <div class="wbtns"><button class="big" data-act="pt">開始分級測驗（約 3 分鐘）</button><button class="big ghost" data-act="skip">我大約 400 多分，直接從航段 1 開始</button><button class="linkbtn" data-act="rs">換裝置了？用進度代碼還原</button></div></div>`}
+function ring(v,t,c,l){const r=26,C=2*Math.PI*r,f=Math.min(1,v/t);return `<div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 32 32)"/>${f>=1?`<path d="M23 32.5l6 6 12-13" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`:''}</svg><b>${Math.min(v,t)}/${t}</b>${l}</div>`}
+function vHome(){const d=dailyS(),h=new Date().getHours(),t=today();
+  const wk=[...Array(7)].map((_,i)=>{const k=addDays(t,i-6),dt=new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8));return `<div class="wd ${S.dd.includes(k)?'act':''} ${i===6?'tod':''}"><i>${S.dd.includes(k)?I.flame:(S.days[k]?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="var(--sun)"/></svg>':'')}</i>${i===6?'今天':'日一二三四五六'[dt.getDay()]}</div>`}).join('');
+  const all=d.fc+d.mc+d.dc,tot=TARGET.fc+TARGET.mc+TARGET.dc;
+  return `<section class="hero"><div class="hrow"><div><p class="hi">${h<11?'早安':h<18?'午安':'晚安'}，${title()}</p><h1>飛往 750 分</h1></div>
+  <div class="stats"><span class="pill">${I.flame}${streakNow()}</span><span class="pill">${I.bolt}${S.xp}</span></div></div>
+  <div class="route"><svg id="rsvg" viewBox="0 0 600 180" role="img" aria-label="航線進度"></svg></div>
+  <p class="rnote">航段 ${S.unl}「${LV[S.unl-1].n}」· ${LV[S.unl-1].r} 分程度單字 · 此段已熟記 ${mastered(S.unl)}/25</p></section>
+  <section class="pad"><div class="daily ${d.done?'done':''}"><div class="top"><div><h3>${d.done?'今日挑戰完成':'今日挑戰'}</h3><p class="sub">${d.done?'明天再來把連續天數接下去':'完成三項任務，額外 +40 XP 並累積連續天數'}</p></div><span class="pill" style="background:var(--bg);border:1px solid var(--line)">${I.flame}${streakNow()} 天</span></div>
+  <div class="rings">${ring(d.fc,TARGET.fc,'#ff6b4a','字卡')}${ring(d.mc,TARGET.mc,'#7a4dff','選擇題')}${ring(d.dc,TARGET.dc,'#00a3a3','聽寫')}</div>
+  <button class="big" data-act="daily">${d.done?I.check+' 再練一輪也可以':all?`繼續挑戰（${all}/${tot}）`:'開始今日挑戰'}</button></div>
+  <h2>近 7 天</h2><div class="week">${wk}</div>
+  <h2>自由練習</h2><div class="chips">${LV.map((l,i)=>`<button class="chip ${S.pl===i+1?'on':''}" data-pl="${i+1}" ${i+1>S.unl?'disabled':''}>${i+1>S.unl?I.lock:''}航段 ${i+1} · ${l.r}</button>`).join('')}</div>
+  <div class="modes">
+  <button class="mode m1" data-act="fc"><svg viewBox="0 0 90 62"><rect x="22" y="8" width="44" height="50" rx="7" fill="#fff" opacity=".45" transform="rotate(-12 44 33)"/><rect x="26" y="6" width="44" height="50" rx="7" fill="#fff"/><text x="48" y="37" font-family="Rubik" font-weight="800" font-size="16" fill="#ff6b4a" text-anchor="middle">Aa</text></svg><div><b>字卡翻翻</b><span>10 張卡</span></div></button>
+  <button class="mode m2" data-act="mc"><svg viewBox="0 0 90 62"><rect x="10" y="6" width="70" height="14" rx="7" fill="#fff" opacity=".5"/><rect x="10" y="24" width="70" height="14" rx="7" fill="#fff"/><rect x="10" y="42" width="70" height="14" rx="7" fill="#fff" opacity=".5"/><circle cx="18" cy="31" r="4" fill="#12b36a"/></svg><div><b>選擇題衝刺</b><span>單字＋文法</span></div></button>
+  <button class="mode m3" data-act="dc"><svg viewBox="0 0 90 62"><path d="M22 40V30a23 23 0 0146 0v10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><rect x="14" y="34" width="16" height="22" rx="6" fill="#fff"/><rect x="60" y="34" width="16" height="22" rx="6" fill="#fff"/></svg><div><b>聽寫拼字</b><span>聽音拼出來</span></div></button></div>
+  <p class="note">航線進度依單字熟練度計算，用來看自己的進步，不是多益分數預測。單字與題目為練習用自編內容，非 ETS 官方試題。</p></section>`}
+function drawRoute(){const s=$('#rsvg');if(!s)return;const D='M40 140 C140 150 170 60 260 85 S400 150 470 80 S560 30 570 34';
+  s.innerHTML=`<g fill="#fff" opacity=".16"><ellipse cx="110" cy="48" rx="46" ry="14"/><ellipse cx="140" cy="40" rx="30" ry="16"/><ellipse cx="420" cy="34" rx="40" ry="12"/><ellipse cx="300" cy="160" rx="60" ry="12"/></g>
+  <path d="${D}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/><path id="rt" d="${D}" fill="none" stroke="#ffd84a" stroke-width="6" stroke-linecap="round"/><g id="st"></g><g id="pw">${plane}</g>`;
+  const p=s.querySelector('#rt'),L=p.getTotalLength(),st=s.querySelector('#st'),lab=['400','500','600','700','750'];
+  st.innerHTML=lab.map((t,i)=>{const q=p.getPointAtLength(L*i/4),on=i<S.unl;return `<circle cx="${q.x}" cy="${q.y}" r="${i===4?13:10}" fill="${i===4?'#ffd84a':on?'#fff':'#1630c9'}" stroke="#fff" stroke-width="3"/><text x="${q.x}" y="${q.y+(i%2?-22:34)}" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="${i===4?26:22}" fill="${i===4?'#ffd84a':'#fff'}">${t}</text>`}).join('');
+  const to=routeFrac(),from=lastFrac==null?Math.max(0,to-.08):lastFrac;lastFrac=to;const pw=s.querySelector('#pw');
+  const put=f=>{const a=p.getPointAtLength(L*f),b=p.getPointAtLength(Math.min(L,L*f+2)),c=p.getPointAtLength(Math.max(0,L*f-2)),ang=Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI;pw.setAttribute('transform',`translate(${a.x} ${a.y-4}) rotate(${ang}) scale(1.3)`);p.style.strokeDasharray=`${L*f} ${L}`};
+  if(RM||from===to){put(to);return}const t0=performance.now();const step=n=>{const k=Math.min(1,(n-t0)/1400),e=1-(1-k)**3;put(from+(to-from)*e);if(k<1&&document.body.contains(pw))requestAnimationFrame(step)};requestAnimationFrame(step)}
+function vWords(){return `<section class="pad"><h2 style="margin-top:4px">單字本 <span class="note" style="margin:0">熟記 ${mastered()}/100</span></h2>
+  <input class="srch" id="srch" type="search" placeholder="搜尋英文或中文" autocomplete="off">
+  <div class="chips">${['全部',...LV.map((l,i)=>'航段 '+(i+1))].map((t,i)=>`<button class="chip ${wf===i?'on':''}" data-wf="${i}">${t}</button>`).join('')}</div>
+  <ul class="wl" id="wl"></ul><p class="note">綠點 = 熟練度（答對一次升一格，答錯歸零）。達 3 格算熟記，會依間隔複習排程再出現。</p></section>`}
+let wf=0;
+function filterWords(){const q=($('#srch')?.value||'').trim().toLowerCase(),ul=$('#wl');if(!ul)return;
+  const ls=W.filter(x=>(!wf||x.lv===wf)&&(!q||x.w.includes(q)||x.z.includes(q)));
+  ul.innerHTML=ls.length?ls.map(x=>`<li><div><b>${esc(x.w)}</b> <small style="display:inline">${esc(x.p)}</small><small>${esc(x.z)}</small></div><span class="dots">${[1,2,3,4,5].map(i=>`<i class="${box(x.w)>=i?'f':''}"></i>`).join('')}</span><button class="ib" data-say="${esc(x.w)}" aria-label="播放發音">${I.spk}</button></li>`).join(''):'<li><small>找不到符合的單字</small></li>'}
+function vMe(){const r=rank(),a=rankXp(r),b=rankXp(r+1),t=today();
+  const heat=[...Array(28)].map((_,i)=>{const k=addDays(t,i-27),v=S.days[k]||0;return `<i title="${k}：${v} XP" style="${v?`background:color-mix(in srgb,var(--sun) ${Math.min(100,30+v/2)}%,var(--line))`:''}"></i>`}).join('');
+  return `<section class="pad"><div class="card lvl"><div class="badge-ring">${r}</div><div style="flex:1"><b style="font-size:20px">${title()}</b><div class="note" style="margin:2px 0 0">${S.xp} XP · 距離下一個職位還差 ${b-S.xp} XP</div><div class="bar"><i style="width:${(S.xp-a)/(b-a)*100}%"></i></div></div></div>
+  <div class="kpis" style="margin-top:12px"><div class="kpi k3"><b>${streakNow()}</b><span>連續天數</span></div><div class="kpi k2"><b>${mastered()}</b><span>熟記單字</span></div><div class="kpi k1"><b>${S.bestCombo}</b><span>最高連對</span></div></div>
+  <h2>近 4 週學習</h2><div class="card"><div class="heat">${heat}</div></div>
+  <h2>徽章 <span class="note" style="margin:0">${Object.keys(S.badges).length}/${BADGES.length}</span></h2><div class="bgs">${BADGES.map((g,i)=>`<div class="bg ${S.badges[g[0]]?'':'lock'}">${badgeSvg(i)}<b>${g[1]}</b>${g[2]}</div>`).join('')}</div>
+  <h2>分級</h2><div class="card"><p style="margin:0 0 12px">${S.est?`分級測驗粗估：約 <b>${S.est}</b> 分程度（只是 12 題的粗略估計，不能代表正式成績）`:'你選擇從航段 1 開始'}</p><button class="big ghost" data-act="pt">重新分級測驗</button></div>
+  <h2>我的紀錄存在哪裡</h2><div class="card"><p style="margin:0">進度會自動存在<b>這台裝置的這個瀏覽器</b>裡，每個人各自一份。換手機、換瀏覽器或清除瀏覽資料前，先複製進度代碼存起來（例如傳給自己），之後在新裝置貼上就能接著用。</p><textarea class="code" id="myc" readonly aria-label="我的進度代碼">${enc()}</textarea><div class="two"><button class="big blue" data-act="copy">複製進度代碼</button><button class="big ghost" data-act="rs">貼上代碼還原</button></div></div></section>`}
+/* ---------- session views ---------- */
+function vSess(){const it=Q.items[Q.i],pct=Q.i/Q.items.length*100;let body='';
+  if(it.t==='fc')body=`<p class="lab">字卡 · 想想看意思，點卡片翻面</p><div class="flip" id="fl"><div class="fi"><div class="face front"><div class="word">${esc(it.w.w)}</div><div class="pos">${esc(it.w.p)}</div><button class="spk" data-say="${esc(it.w.w)}" aria-label="播放發音">${I.spk}</button><div class="tap">點一下翻面</div></div>
+  <div class="face back"><p class="zh">${esc(it.w.z)}</p><p class="ex en">${hl(it.w)}</p><button class="spk" data-say="${esc(it.w.e)}" aria-label="播放例句">${I.spk}</button></div></div></div>
+  <div class="two" id="fcb" style="visibility:hidden"><button class="big bad" data-fc="0">還不熟</button><button class="big blue" data-fc="1">記住了</button></div>`;
+  else if(it.t==='dc')body=`<p class="lab">聽寫 · 聽發音，拼出這個字</p><div class="listen"><button class="bigspk" id="bs" data-say="${esc(it.w.w)}" aria-label="播放單字">${I.spk}</button><button class="slow" data-slow="${esc(it.w.w)}">慢速</button></div>
+  <p class="hint"><b>${esc(it.w.p)}</b> ${esc(it.w.z)} · ${it.w.w.length} 個字母</p><input class="inp" id="inp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="輸入拼字"><div class="tiles" id="tiles"></div>
+  <button class="lhint" data-act="hint">提示一個字母（-2 XP）</button><button class="big blue" data-act="check">檢查</button>`;
+  else{const isG=it.t==='gr';const q=isG?`<p class="q en">${esc(it.g.q).replace('____','<mark style="background:#ffe38a;border-radius:6px;padding:0 10px">&nbsp;</mark>')}</p>`:it.m==='zh'?`<p class="q word">${esc(it.w.w)}</p><p class="lab" style="margin-top:6px">${esc(it.w.p)}</p>`:it.m==='en'?`<p class="q">${esc(it.w.z)}</p><p class="lab" style="margin-top:6px">${esc(it.w.p)}</p>`:`<p class="q en">${blank(it.w)}</p>`;
+    const lab=Q.kind==='pt'?`分級測驗 ${Q.i+1}/${Q.items.length}`:isG?'文法 · 選出最適合填入空格的答案':it.m==='zh'?'選出正確的中文意思':it.m==='en'?'選出對應的英文單字':'句子填空 · 選出最適合的單字';
+    body=`<p class="lab">${lab}</p><div class="qbox">${q}</div><div class="opts" id="opts">${it.o.map((o,i)=>`<button class="opt ${it.m!=='zh'||isG?'en':''}" data-o="${i}"><kbd>${'ABCD'[i]}</kbd><span>${esc(o)}</span></button>`).join('')}</div>`}
+  return `<div class="sess"><div class="sbar"><button class="x" data-act="quit" aria-label="離開">${I.x}</button><div class="prog"><i style="width:${pct}%"></i></div><div class="combo" id="cb">${Q.combo>=2?Q.combo+' 連對':''}</div></div><div class="stage">${body}</div><div class="fb" id="fb"></div></div>`}
+function hl(w){return esc(w.e).replace(new RegExp('\\b('+w.w+')\\b','i'),'<mark>$1</mark>')}
+function blank(w){return esc(w.e).replace(new RegExp('\\b'+w.w+'\\b','i'),'<mark style="background:#ffe38a;border-radius:6px;padding:0 10px">&nbsp;&nbsp;&nbsp;&nbsp;</mark>')}
+function vResult(){const acc=Q.n?Math.round(Q.ok/Q.n*100):100;
+  if(Q.kind==='pt')return `<div class="res"><svg class="trophy" viewBox="-40 -30 80 60">${plane}</svg><h1>粗估約 ${S.est} 分程度</h1><p>依測驗結果，建議從 <b>航段 ${S.lv}（${LV[S.lv-1].r}）</b> 開始。這只是 12 題的粗略分級，用來決定單字難度，不等於正式多益分數。</p><button class="big" data-act="home">起飛</button></div>`;
+  const dd=Q.kind==='daily'&&S.daily.done;
+  return `<div class="res"><svg class="trophy" viewBox="0 0 100 100"><path d="M30 14h40v24a20 20 0 01-40 0z" fill="#ffb81c"/><path d="M30 20H16v6a14 14 0 0014 14M70 20h14v6a14 14 0 01-14 14" fill="none" stroke="#ffb81c" stroke-width="6"/><path d="M42 14h8v40h-8z" fill="#fff" opacity=".35"/><rect x="44" y="56" width="12" height="16" fill="#e69a00"/><rect x="30" y="72" width="40" height="12" rx="4" fill="#2346ff"/></svg>
+  <h1>${dd?'今日挑戰完成！':acc>=80?'太強了！':'完成一輪！'}</h1><p style="margin:0;color:var(--mut)">${dd?'連續 '+streakNow()+' 天，記得明天回來':'每練一輪，單字就更熟一點'}</p>
+  <div class="kpis"><div class="kpi k1"><b>+${Q.xp}</b><span>XP</span></div><div class="kpi k2"><b>${acc}%</b><span>正確率</span></div><div class="kpi k3"><b>${Q.best}</b><span>最高連對</span></div></div>
+  <button class="big" data-act="home">回首頁</button>${!dd?`<button class="big ghost" data-act="${Q.kind}">再來一輪</button>`:''}</div>`}
+/* ---------- session events ---------- */
+function bindSess(){if(Q.fin)return;const it=Q.items[Q.i];
+  if(it.t==='fc'){const fl=$('#fl');fl.onclick=e=>{if(e.target.closest('[data-say]'))return;fl.classList.toggle('on');$('#fcb').style.visibility='visible'};setTimeout(()=>say(it.w.w),250)}
+  if(it.t==='dc'){const inp=$('#inp');setTimeout(()=>{say(it.w.w,1,$('#bs'));inp.focus()},250);inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();checkDC()}}}}
+function done(ok,w,xp,html,el){const it=Q.items[Q.i];Q.ans=true;Q.n++;
+  if(Q.kind==='pt'){if(ok)Q.sc[(w?w.lv:it.g.lv)-1]++}
+  else{if(ok){Q.ok++;Q.combo++;Q.best=Math.max(Q.best,Q.combo);S.bestCombo=Math.max(S.bestCombo,Q.combo);if(Q.combo>=10)award('c10');const bonus=Q.combo>=3?Math.min(5,Q.combo-2):0;Q.xp+=xp+bonus;gain(xp+bonus,el)}else Q.combo=0;
+    if(w)grade(w.w,ok);if(it.t==='dc'&&ok){S.sp++;if(S.sp>=30)award('sp30')}
+    if(Q.kind==='daily'){const d=dailyS(),k=it.t==='fc'?'fc':it.t==='dc'?'dc':'mc';d[k]++}
+    award('first');save()}
+  const cb=$('#cb');if(cb){cb.textContent=Q.combo>=2?Q.combo+' 連對':'';cb.classList.remove('pop');void cb.offsetWidth;if(Q.combo>=2)cb.classList.add('pop')}
+  if(it.t==='fc'){next();return}
+  const fb=$('#fb');fb.className='fb '+(ok?'g':'r');fb.innerHTML=`<h4>${ok?I.check+(['答對了！','漂亮！','完美！','就是這樣！'][Math.floor(Math.random()*4)]):'差一點！'}</h4><p>${html}</p><button class="big" data-act="next">繼續</button>`;
+  requestAnimationFrame(()=>fb.classList.add('show'));setTimeout(()=>fb.querySelector('button')?.focus({preventScroll:true}),300)}
+function answer(i){if(Q.ans)return;const it=Q.items[Q.i],ok=i===it.a,bs=[...document.querySelectorAll('.opt')];$('#opts').classList.add('lock');
+  bs[it.a].classList.add('ok');if(!ok)bs[i].classList.add('no');
+  let h;if(it.t==='gr')h=`<b class="en">${esc(it.o[it.a])}</b>：${esc(it.g.x)}`;else h=`<b class="en">${esc(it.w.w)}</b> ${esc(it.w.p)} ${esc(it.w.z)}<br><span class="en">${hl(it.w)}</span>`;
+  done(ok,it.t==='gr'?null:it.w,10,h,bs[i])}
+function checkDC(){if(Q.ans)return;const it=Q.items[Q.i],inp=$('#inp'),v=inp.value.trim().toLowerCase();if(!v){inp.focus();return}
+  const w=it.w.w,ok=v===w;inp.disabled=true;
+  $('#tiles').innerHTML=[...w].map((c,i)=>`<span class="${v[i]===c?'':'n'}" style="animation-delay:${i*40}ms">${esc(c)}</span>`).join('');
+  done(ok,it.w,Q.hint?Math.max(5,15-Q.hint*2):15,ok?`<b class="en">${esc(w)}</b> ${esc(it.w.z)}`:`正確拼法：<b class="en">${esc(w)}</b>（你寫的是 <span class="en">${esc(v)}</span>）`,inp);Q.hint=0}
+function next(){Q.i++;Q.ans=false;Q.hint=0;if(Q.i>=Q.items.length)return finish();render()}
+function finish(){
+  if(Q.kind==='pt'){const r=Q.sc.map(s=>s/3);const est=Math.round((300+r[0]*90+r[1]*110+r[2]*130+r[3]*170)/5)*5;S.est=est;S.lv=est<500?1:est<600?2:est<700?3:4;S.unl=Math.max(S.unl,S.lv);S.pl=S.lv;S.placed=true}
+  else if(Q.kind==='daily'){const d=dailyS();if(!d.done&&d.fc>=TARGET.fc&&d.mc>=TARGET.mc&&d.dc>=TARGET.dc){d.done=true;Q.xp+=40;gain(40);const t=today();S.streak=S.last===addDays(t,-1)?S.streak+1:S.last===t?S.streak:1;S.last=t;if(!S.dd.includes(t))S.dd.push(t);S.dd=S.dd.slice(-60);award('daily')}}
+  checks();save();Q.fin=true;render();confetti();if(Q.lvup)lvUp()}
+/* ---------- global events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.say!==undefined){say(b.dataset.say,1,b.classList.contains('bigspk')?b:null);return}
+  if(b.dataset.slow){say(b.dataset.slow,.7,$('#bs'));return}
+  if(b.dataset.tab){tab=b.dataset.tab;render();view.scrollTop=0;return}
+  if(b.dataset.pl){S.pl=+b.dataset.pl;save();render();return}
+  if(b.dataset.wf!==undefined){wf=+b.dataset.wf;document.querySelectorAll('[data-wf]').forEach(c=>c.classList.toggle('on',c===b));filterWords();return}
+  if(b.dataset.o!==undefined){answer(+b.dataset.o);return}
+  if(b.dataset.fc!==undefined){const ok=b.dataset.fc==='1';done(ok,Q.items[Q.i].w,ok?5:2,'',b);if(!ok)gain(2,b);return}
+  const a=b.dataset.act;if(!a)return;
+  if(a==='skip'){S.placed=true;S.lv=1;S.unl=1;S.pl=1;S.est=0;save();render()}
+  else if(a==='pt'||a==='daily'||a==='fc'||a==='mc'||a==='dc')start(a);
+  else if(a==='next')next();
+  else if(a==='quit'||a==='home'){if(Q&&Q.kind==='pt'&&!Q.fin&&!S.placed){Q=null;render();return}Q=null;tab='home';render()}
+  else if(a==='check')checkDC();
+  else if(a==='hint'){const it=Q.items[Q.i],inp=$('#inp');Q.hint=(Q.hint||0)+1;inp.value=it.w.w.slice(0,Math.min(Q.hint,it.w.w.length-1));inp.focus();b.textContent='已提示 '+Q.hint+' 個字母'}
+  else if(a==='close')$('#modal').innerHTML='';
+  else if(a==='rs')rsModal();
+  else if(a==='copy'){const t=$('#myc');t.value=enc();const ok=()=>toast('已複製，記得存在安全的地方'),bad=()=>{t.focus();t.select();toast('請長按代碼手動複製')};try{navigator.clipboard.writeText(t.value).then(ok,bad)}catch(err){bad()}}
+  else if(a==='doRestore'){const r=dec($('#rsc').value);if(!r){$('#rsm').textContent='代碼看起來不完整，請確認整段都有貼上';return}S=Object.assign(fresh(),r);S.placed=true;save();$('#modal').innerHTML='';Q=null;tab='home';lastFrac=null;render();toast('進度已還原：'+S.xp+' XP');confetti()}});
+document.addEventListener('input',e=>{if(e.target.id==='srch')filterWords()});
+document.addEventListener('keydown',e=>{if(!Q||Q.fin||e.target.tagName==='INPUT')return;const it=Q.items[Q.i];
+  if(Q.ans&&e.key==='Enter'){e.preventDefault();next();return}
+  if((it.t==='mc'||it.t==='gr')&&'1234abcd'.includes(e.key.toLowerCase())&&e.key.length===1){const k='1234abcd'.indexOf(e.key.toLowerCase())%4;answer(k)}
+  if(it.t==='fc'&&e.key===' '){e.preventDefault();$('#fl')?.click()}});
+/* ---------- fx ---------- */
+let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
+function modal(h,btns){$('#modal').innerHTML=`<div class="modal"><div>${h}${btns||'<button class="big" style="margin-top:14px" data-act="close">好耶</button>'}</div></div>`}
+const enc=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+function dec(t){try{const r=JSON.parse(decodeURIComponent(escape(atob(t.trim().replace(/\s+/g,'')))));return r&&typeof r.xp==='number'&&r.srs?r:null}catch(e){return null}}
+function rsModal(){modal('<h3>還原進度</h3><p>貼上之前複製的進度代碼。</p><textarea class="code" id="rsc" aria-label="進度代碼" spellcheck="false"></textarea><p id="rsm" style="color:var(--bad);margin:0;min-height:1.5em"></p>','<div class="two" style="margin-top:8px"><button class="big ghost" data-act="close">取消</button><button class="big blue" data-act="doRestore">還原</button></div>')}
+function confetti(){if(RM)return;const c=$('#fx'),x=c.getContext('2d'),r=c.getBoundingClientRect(),dp=devicePixelRatio||1;c.width=r.width*dp;c.height=r.height*dp;x.scale(dp,dp);
+  const cols=['#2346ff','#ffb81c','#ff6b4a','#12b36a','#7a4dff','#00a3a3'];const P=[...Array(130)].map(()=>({x:r.width/2,y:r.height*.35,vx:(Math.random()-.5)*12,vy:-Math.random()*12-3,s:Math.random()*7+4,a:Math.random()*6,va:(Math.random()-.5)*.4,c:cols[Math.floor(Math.random()*6)]}));
+  const t0=performance.now();const f=n=>{x.clearRect(0,0,r.width,r.height);for(const p of P){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(n-t0<2200)requestAnimationFrame(f);else x.clearRect(0,0,r.width,r.height)};requestAnimationFrame(f)}
+/* ---------- boot + cloud save ---------- */
+const boot=d=>{if(d&&typeof d.xp==='number')S=Object.assign(fresh(),d);render()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+(async()=>{try{if(!window.claude?.use)return;const db=await window.claude.use('db');if(!db)return;const u=await window.claude.use('user');const id=u&&await u.id();if(!id)return;
+  const ref=db.collection('data/users/'+id).doc('progress');const snap=await ref.get();
+  if(snap.exists){const r=JSON.parse(snap.data().s||'{}');if((r.xp||0)>S.xp||(!S.placed&&r.placed)){S=Object.assign(fresh(),r);try{localStorage.setItem('toeic750',JSON.stringify(S))}catch(e){}if(!Q)render()}dbRef=ref;if(S.xp>(r.xp||0))push()}
+  else if(!snap.metadata?.fromCache){dbRef=ref;if(S.placed)push()}}catch(e){}})();
+}
+</script>
+</body>
+</html>
