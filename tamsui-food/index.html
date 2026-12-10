@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>淡水今天吃什麼</title>
-<meta name="claude:search" content="淡水美食轉盤：按分類（小吃、中式、日式、西式早午餐、火鍋燒烤、甜點冰品、宵夜）和地區篩選後轉動轉盤，抽出今天要吃的店，附 Google 地圖連結。可記錄每餐吃了什麼、花了多少錢，自動統計本週與本月花費，登入後雲端備份。風格像夜市攤位招牌，紅黃配色，轉盤有音效。">
+<meta name="description" content="淡水美食轉盤：依分類與地區即時搜尋 Google 地圖上營業中的店家，轉盤決定今天吃什麼，看最新評分與評論，記錄每餐花費和照片，群組一起統計。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -83,46 +83,59 @@ dialog form{padding:18px;display:grid;gap:10px}
 .scroll{overflow-x:auto}
 .empty{text-align:center;color:var(--mute);padding:20px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:5.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:5em minmax(0,1fr) 4.8em}}
+.hdr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.who .btn{min-height:36px;padding:6px 12px;font-size:14px}
+.gmap{width:100%;height:min(70vh,520px);border-radius:18px;border:3px solid var(--line);background:var(--card)}
+.rv{border-top:1px solid var(--line);padding:10px 0;text-align:start}.rv:first-child{border-top:0}
+.rv .note a{color:var(--sea)}
+.thumb{width:64px;height:64px;object-fit:cover;border-radius:10px;display:block;cursor:zoom-in}
+.photo{width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:#000}
+.pv{max-width:160px;border-radius:10px;display:block;margin-top:6px}
+.attr{font-size:12px;color:var(--mute);text-align:center;margin-top:8px}
+.banner{background:light-dark(#fff1d6,#3a2c22);border:2px dashed var(--yel);border-radius:14px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+.grp{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+code{background:var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
 </style>
+
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header>
-  <span class="sync" id="sync">連線中…</span>
+  <div class="hdr"><span class="sync" id="sync">載入中…</span><div class="who" id="who"></div></div>
   <h1>淡水<span>今天</span>吃什麼</h1>
-  <p class="sub">選好口味，轉一下，交給命運決定</p>
-  <nav id="nav"><a href="#spin">轉盤</a><a href="#map">美食地圖</a><a href="#log">吃了什麼</a><a href="#stats">本週統計</a></nav>
+  <p class="sub" id="sub">選好口味，轉一下，交給命運決定</p>
+  <nav id="nav"><a href="#spin">轉盤</a><a href="#map">地圖</a><a href="#log">吃了什麼</a><a href="#stats">統計</a><a href="#group">群組</a></nav>
 </header>
 <main>
 <section id="spin">
+  <div class="banner" id="srcinfo" hidden></div>
   <div class="wheelbox" id="wbox"><div class="ptr"></div><div class="bulbs" id="bulbs"></div><canvas id="wheel"></canvas><button class="hub" id="go">轉!</button></div>
   <div class="cheer" id="cheer" aria-live="polite"></div>
   <div class="result" id="result"></div>
   <div class="panel">
     <div class="lab">想吃哪一類</div><div class="chips" id="fcat"></div>
     <div class="lab">在哪一區</div><div class="chips" id="farea"></div>
-    <div class="lab">預算</div><div class="chips" id="fprice"></div>
-    <div class="row" style="justify-content:flex-start"><button class="btn ghost sm" id="reshuffle">換一批店上轉盤</button><label class="note"><input type="checkbox" id="norepeat" style="width:auto;min-height:auto"> 排除這週已經吃過的</label><label class="note"><input type="checkbox" id="mute" style="width:auto;min-height:auto"> 靜音</label></div>
-    <p class="note" id="poolinfo"></p>
+    <div class="lab" id="lrate">Google 評分</div><div class="chips" id="frate"></div>
+    <div class="row" style="justify-content:flex-start"><button class="btn ghost sm" id="reshuffle">換一批店上轉盤</button><label class="note"><input type="checkbox" id="norepeat" style="width:auto;min-height:auto"> 排除這週已吃過的</label><label class="note"><input type="checkbox" id="mute" style="width:auto;min-height:auto"> 靜音</label></div>
+    <p class="note" id="poolinfo" aria-live="polite"></p>
   </div>
 </section>
 
 <section id="map">
   <h2>淡水美食地圖</h2>
-  <p class="note">點地圖上的區塊篩選（示意圖，不是實際比例）。每家店都能直接開 Google 地圖看最新評分、評論與營業時間。</p>
-  <svg class="map" id="mapsvg" viewBox="0 0 720 360" role="img" aria-label="淡水各區示意圖"></svg>
+  <p class="note" id="mapnote"></p>
+  <div id="gmap" class="gmap" hidden></div>
   <div class="row" style="justify-content:flex-start;margin-top:14px">
-    <input id="q" placeholder="搜尋店名或關鍵字" style="max-width:320px">
-    <select id="sort" style="max-width:200px"><option value="rec">推薦優先</option><option value="mine">我們評分高的優先</option><option value="name">店名</option></select>
-    <button class="btn sm" id="addshop">＋新增店家</button>
+    <input id="q" placeholder="在結果裡找店名" style="max-width:320px">
+    <select id="sort" style="max-width:220px"><option value="rate">Google 評分高→低</option><option value="cnt">評論數多→少</option><option value="mine">我們評分高→低</option></select>
   </div>
   <div class="list" id="shops"></div>
-  <p class="note" style="margin-top:16px">「媒體推薦」＝在 2026 年的淡水美食文章出現過；「待確認」＝我依常見印象列入、沒有找到近期報導，去之前請先看 Google 地圖。看到哪家關了，按「已歇業」就不會再出現在轉盤上。</p>
+  <p class="attr" id="gattr" hidden>店家資料、評分與評論來自 Google 地圖</p>
 </section>
 
 <section id="log">
   <h2>我們吃了什麼</h2>
-  <div class="row" style="justify-content:flex-start"><button class="btn red" id="addmeal">＋記一餐</button><button class="btn ghost sm" id="copyweek">複製本週紀錄（貼到 LINE）</button><span id="migr"></span></div>
+  <div class="row" style="justify-content:flex-start"><button class="btn red" id="addmeal">＋記一餐</button><button class="btn ghost sm" id="copyweek">複製本週紀錄（貼到 LINE）</button></div>
   <div class="scroll panel" id="meals"></div>
 </section>
 
@@ -131,13 +144,16 @@ dialog form{padding:18px;display:grid;gap:10px}
   <div class="row" style="justify-content:flex-start;margin:0 0 14px"><button class="btn ghost sm" id="prevw">‹ 上一週</button><button class="btn ghost sm" id="thisw">本週</button><button class="btn ghost sm" id="nextw">下一週 ›</button></div>
   <div class="kpis" id="kpis"></div>
   <div class="panel"><h3 style="margin:0 0 8px">每天花多少</h3><div id="daybars"></div></div>
+  <div class="panel"><h3 style="margin:0 0 8px">誰花多少</h3><div id="whobars"></div></div>
   <div class="panel"><h3 style="margin:0 0 8px">吃了哪些類型</h3><div id="catbars"></div></div>
   <div class="panel"><h3 style="margin:0 0 8px">這週的菜單</h3><div id="weeklist"></div></div>
 </section>
+
+<section id="group"><h2>群組</h2><div id="grouppanel"></div></section>
 </main>
 
 <dialog id="dlg"><form id="mealform" method="dialog">
-  <h2 style="margin:0">記一餐</h2>
+  <h2 style="margin:0" id="dlgtitle">記一餐</h2>
   <label class="lab">吃哪家<input id="mshop" list="shoplist" required placeholder="店名"></label><datalist id="shoplist"></datalist>
   <div class="form">
     <label class="lab">日期<input id="mdate" type="date" required></label>
@@ -146,202 +162,15 @@ dialog form{padding:18px;display:grid;gap:10px}
     <label class="lab">誰一起吃<input id="mwho" placeholder="例如：小明、阿華"></label>
   </div>
   <label class="lab">吃了什麼 / 心得<input id="mnote" placeholder="例如：阿給加魚丸湯，好飽"></label>
+  <label class="lab">照片（選填）<input id="mphoto" type="file" accept="image/*"></label>
+  <div id="mpv"></div>
   <div class="lab">好不好吃</div><div class="starpick" id="mstar"></div>
+  <p class="note" id="mwarn" style="margin:0"></p>
   <div class="row" style="justify-content:flex-end"><button class="btn ghost" value="cancel" formnovalidate>取消</button><button class="btn red" id="msave" value="ok">儲存</button></div>
 </form></dialog>
-
-<dialog id="dlg2"><form id="shopform" method="dialog">
-  <h2 style="margin:0">新增店家</h2>
-  <p class="note" style="margin:0">在 Google 地圖找到的淡水店家都可以加進來。</p>
-  <label class="lab">店名<input id="sname" required></label>
-  <div class="form">
-    <label class="lab">分類<select id="scat"></select></label>
-    <label class="lab">地區<select id="sarea"></select></label>
-    <label class="lab">價位<select id="sprice"><option value="1">$ 100 元內</option><option value="2" selected>$$ 100–300</option><option value="3">$$$ 300 以上</option></select></label>
-  </div>
-  <label class="lab">一句話介紹<input id="stag" placeholder="招牌菜或特色"></label>
-  <div class="row" style="justify-content:flex-end"><button class="btn ghost" value="cancel" formnovalidate>取消</button><button class="btn red" value="ok">加入</button></div>
-</form></dialog>
+<dialog id="dlgv"><form method="dialog" style="padding:14px"><div id="vbody"></div><div class="row"><button class="btn">關閉</button></div></form></dialog>
 <div class="toast" id="toast"></div>
-
-<script>
-{
-const CATS=[["小吃","#ffc83d"],["中式台菜","#e8553e"],["日式","#f5f0e6"],["西式早午餐","#7cc6a4"],["火鍋燒烤","#b8322a"],["甜點冰品","#f7a8c4"],["宵夜","#5b6fb6"]];
-const AREAS=["老街/捷運站","淡江/英專路","新市鎮","紅樹林/竹圍","其他"];
-const PR=["","$","$$","$$$"];
-// v:1 = 在 2026 年淡水美食文章或媒體看過；v:0 = 依一般印象列入、未找到近期報導
-const BASE=[
-["老店淡水魚丸","小吃",0,1,"近半世紀老店，魚丸湯",1],["福又又","小吃",0,1,"魚丸湯、海蝦捲",1],["淡水老牌阿給","小吃",0,1,"真理街，在地人從小吃到大",1],
-["好好食廣東腸粉","小吃",0,1,"薄透米皮淋醬油油蔥",1],["萃年華滷味","小吃",0,1,"中藥香冷滷味",1],["半坪屋手工糯米腸","小吃",0,1,"渡船頭旁 60 年糯米腸",1],
-["阿香魩仔魚烤鳥蛋","小吃",0,1,"排隊烤鳥蛋",1],["福哥石頭餅","小吃",0,1,"老街排隊小吃",1],["淡暮拉麵","日式",0,2,"老街尾端拉麵",1],
-["藏室 Hidden Burger","西式早午餐",0,2,"老宅巷弄手作漢堡",1],["胖達關東煮","宵夜",0,1,"宵夜關東煮",1],["圓圓古早味蛋糕","甜點冰品",0,1,"現烤古早味蛋糕",1],
-["朝日夫婦","甜點冰品",0,2,"河景日式刨冰",1],["浪花丸","甜點冰品",0,1,"老街人氣點心",1],["麻吉奶奶鮮奶麻糬","甜點冰品",0,1,"冰涼花生麻糬",1],
-["淡水文森食堂","西式早午餐",0,3,"真理街，藍帶主廚義大利麵",1],["貳樓 淡水店","西式早午餐",0,3,"大都會廣場 6 樓河景早午餐",1],
-["大吉祥香豆富","小吃",1,1,"麻辣鴨血臭豆腐",1],["無名手工蒸餃","中式台菜",1,1,"學府路巷弄，用餐時間排隊",1],["嗜甜","甜點冰品",1,1,"平價甜點",1],
-["高記東山鴨頭","宵夜",1,1,"英專路傍晚開賣滷味",1],["瞇瞇眼自家烘焙咖啡館","西式早午餐",1,2,"自家烘焙吐司、番茄烤蛋",1],
-["淡水滬尾豆花店","甜點冰品",1,1,"英專路巷內手工豆花",1],["杜鵑窩冰店","甜點冰品",1,1,"桂花愛玉冰",1],["古今中外咖啡","西式早午餐",1,2,"淡大圖書館 B1 簡餐",1],
-["海宴新台菜會館","中式台菜",2,3,"聚餐台菜，有停車場",1],["義山路黑店排骨飯","中式台菜",2,1,"古早味排骨飯",1],["蔦燒日式居酒屋 淡水新市店","日式",2,3,"居酒屋串燒，晚餐宵夜",1],
-["Dave & Jess 大衛潔希","西式早午餐",3,2,"竿蓁林站，早午餐與義大利麵",1],["閑恬 Mydeli 手作美味坊","甜點冰品",3,2,"老屋甜點、下午茶",1],
-["芎經園","中式台菜",3,3,"河景中菜、香酥烤雞",1],["穗波和食","日式",3,2,"日式料理",1],["磚腳麻辣鍋","火鍋燒烤",3,3,"麻辣鍋",1],
-["餓店蒸氣吐司","西式早午餐",3,1,"蒸氣吐司早餐",1],["五國真湯","日式",0,2,"新春街陶板燒、壽喜飯",0],
-["阿婆鐵蛋","小吃",0,1,"老街鐵蛋伴手禮",0],["許義魚酥","小吃",0,1,"魚酥老店",0],["新建成餅舖","甜點冰品",0,1,"傳統餅舖",1],
-["麥當勞 淡水","西式早午餐",4,1,"連鎖，淡水多家分店",0],["摩斯漢堡 淡水","西式早午餐",4,1,"連鎖，淡水有分店",0],["八方雲集 淡水","中式台菜",4,1,"連鎖鍋貼水餃",0]
-].map((r,i)=>({id:"b"+i,n:r[0],c:r[1],a:r[2],p:r[3],t:r[4],v:r[5]}));
-const CHEERS=["加油！好運來！","轉起來～","今天一定好吃！","肚子餓了嗎？","命運之輪啟動！","衝啊！"];
-const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const pad=n=>String(n).padStart(2,"0"),ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
-const pd=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
-const gmap=n=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(n+" 淡水");
-const money=n=>"$"+Math.round(n).toLocaleString("zh-TW");
-const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)};
-
-// ---- 狀態：雲端（db）優先，否則存本機 ----
-const LK="tsfood.v1";let S={meals:[],shops:[],hidden:[]};
-try{const x=JSON.parse(localStorage.getItem(LK)||"null");if(x)S={meals:x.meals||[],shops:x.shops||[],hidden:x.hidden||[]}}catch(e){}
-let col=null,cloudReady=false,localOnly=JSON.parse(JSON.stringify(S));
-const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}};
-async function put(id,obj){if(col){try{await col.doc(id).set(obj)}catch(e){toast("雲端儲存失敗，先存在本機");saveLocal()}}else saveLocal()}
-async function del(id){if(col){try{await col.doc(id).delete()}catch(e){toast("雲端刪除失敗")}}else saveLocal()}
-const setSync=(t)=>$("#sync").textContent=t;
-setSync("本機模式：紀錄只存在這台裝置");
-(async()=>{try{
-  if(!window.claude||!window.claude.use)return;
-  const db=await claude.use("db"),u=await claude.use("user");if(!db||!u){setSync("本機模式：登入 claude.ai 後可雲端備份");return}
-  const id=await u.id();if(!id)return;
-  const c=db.collection("data/users/"+id);
-  const tm=setTimeout(()=>setSync("雲端連線較慢，暫用本機"),10000);
-  c.onSnapshot(snap=>{clearTimeout(tm);col=c;const m=[],s=[];let h=[];
-    for(const d of snap.docs){const x=d.data();if(!x)continue;if(x.k==="meal")m.push({...x,id:d.id});else if(x.k==="shop")s.push({...x,id:d.id});else if(d.id==="hidden")h=[...(x.ids||[])]}
-    if(snap.metadata&&snap.metadata.fromCache&&!cloudReady&&!snap.docs.length)return;
-    cloudReady=true;S={meals:m,shops:s,hidden:h};setSync("已雲端備份 · 任何裝置登入都看得到");migrBtn();renderAll()},
-  e=>{clearTimeout(tm);setSync("雲端暫時無法使用，存在本機")});
-}catch(e){}})();
-function migrBtn(){const ids=new Set(S.meals.map(m=>m.id));const n=localOnly.meals.filter(m=>!ids.has(m.id)).length;
-  $("#migr").innerHTML=n&&col?`<button class="btn sm" id="domigr">把這台裝置的 ${n} 筆紀錄上傳雲端</button>`:"";
-  const b=$("#domigr");if(b)b.onclick=async()=>{b.disabled=true;for(const m of localOnly.meals)if(!ids.has(m.id))await put(m.id,clean({...m,k:"meal"}));
-    for(const s of localOnly.shops)if(!S.shops.some(x=>x.id===s.id))await put(s.id,clean({...s,k:"shop"}));localOnly={meals:[],shops:[],hidden:[]};toast("上傳完成");migrBtn()}}
-const clean=o=>{const r={};for(const k in o)if(o[k]!==undefined&&k!=="id")r[k]=o[k];return r};
-
-// ---- 店家 ----
-const allShops=()=>[...BASE,...S.shops.map(s=>({...s,u:1}))].filter(s=>!S.hidden.includes(s.id));
-function myRating(name){const r=S.meals.filter(m=>m.shop===name&&m.star>0);return r.length?r.reduce((a,m)=>a+m.star,0)/r.length:0}
-const F={c:new Set(),a:new Set(),p:new Set()};
-function weekStart(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
-function pool(){const ws=ymd(weekStart(new Date()));const eaten=new Set(S.meals.filter(m=>m.date>=ws).map(m=>m.shop));
-  return allShops().filter(s=>(!F.c.size||F.c.has(s.c))&&(!F.a.size||F.a.has(s.a))&&(!F.p.size||F.p.has(s.p))&&!($("#norepeat").checked&&eaten.has(s.n)))}
-function chips(el,items,set,lab){el.innerHTML=`<button class="chip ${set.size?"":"on"}" data-v="*">全部</button>`+items.map(([v,l])=>`<button class="chip ${set.has(v)?"on":""}" data-v="${esc(v)}">${esc(l)}</button>`).join("");
-  el.onclick=e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;if(v==="*")set.clear();else{const k=isNaN(v)?v:Number(v);set.has(k)?set.delete(k):set.add(k)}chips(el,items,set);pickSlices();drawWheel()}}
-function renderFilters(){chips($("#fcat"),CATS.map(c=>[c[0],c[0]]),F.c);chips($("#farea"),AREAS.map((a,i)=>[i,a]),F.a);chips($("#fprice"),[[1,"$ 百元內"],[2,"$$ 100–300"],[3,"$$$ 300+"]],F.p)}
-
-// ---- 轉盤 ----
-const cv=$("#wheel"),ctx=cv.getContext("2d");let slices=[],rot=0,spinning=false;
-function pickSlices(){const p=pool().slice();for(let i=p.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[p[i],p[j]]=[p[j],p[i]]}slices=p.slice(0,12);
-  $("#poolinfo").textContent=p.length?`符合條件的有 ${p.length} 家，轉盤上放 ${slices.length} 家${p.length>12?"（按「換一批」換別家）":""}。`:"沒有符合的店，放寬一下條件吧。";$("#go").disabled=!slices.length}
-const catCol=c=>(CATS.find(x=>x[0]===c)||CATS[0])[1];
-function drawWheel(){const W=cv.clientWidth;if(!W)return;const dpr=devicePixelRatio||1;cv.width=cv.height=W*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);const r=W/2,n=slices.length;
-  ctx.clearRect(0,0,W,W);if(!n){ctx.fillStyle="#ccc";ctx.beginPath();ctx.arc(r,r,r,0,7);ctx.fill();return}
-  const seg=2*Math.PI/n;const alt=["#ffc83d","#d8342a","#fff3d6","#136f7a","#ff8a3d","#f7a8c4"];
-  for(let i=0;i<n;i++){const a0=rot+i*seg-Math.PI/2;ctx.beginPath();ctx.moveTo(r,r);ctx.arc(r,r,r,a0,a0+seg);ctx.closePath();
-    const col=n<=6?alt[i%6]:alt[i%(n%6===1?5:6)];ctx.fillStyle=col;ctx.fill();ctx.strokeStyle="#8f1d16";ctx.lineWidth=2;ctx.stroke();
-    ctx.save();ctx.translate(r,r);ctx.rotate(a0+seg/2);ctx.textAlign="right";ctx.textBaseline="middle";
-    const dark=["#d8342a","#136f7a"].includes(col);ctx.fillStyle=dark?"#fff":"#2b1a12";
-    let name=slices[i].n;const max=Math.floor((r*0.62)/Math.max(12,Math.min(18,W/26)));if(name.length>max)name=name.slice(0,max-1)+"…";
-    ctx.font=`900 ${Math.max(12,Math.min(18,W/26))}px "Noto Sans TC",sans-serif`;ctx.fillText(name,r-14,0);ctx.restore()}}
-new ResizeObserver(()=>drawWheel()).observe(cv);
-// 燈泡
-{const b=$("#bulbs");b.innerHTML=Array.from({length:24},(_,i)=>{const a=i/24*2*Math.PI;return`<i style="transform:translate(-50%,-50%) rotate(${a}rad) translateY(calc(-1 * (min(92vw,460px)/2 + 5px)))"></i>`}).join("")}
-// 音效
-let AC=null;const ac=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){AC=null}return AC};
-function tone(f,d,type="square",v=.08,t0=0){const a=AC;if(!a||$("#mute").checked)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;const t=a.currentTime+t0;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
-const tick=()=>tone(1400,.03,"square",.05);
-const fanfare=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.18,"triangle",.12,i*.11));tone(1319,.5,"triangle",.1,.45)};
-function speak(t){if($("#mute").checked)return;try{const u=new SpeechSynthesisUtterance(t);u.lang="zh-TW";u.rate=1.1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-$("#go").onclick=()=>{if(spinning||!slices.length)return;ac();spinning=true;$("#go").disabled=true;$("#wbox").classList.add("spinning");$("#result").classList.remove("on");
-  const ch=CHEERS[Math.random()*CHEERS.length|0];$("#cheer").textContent=ch;speak(ch);
-  const n=slices.length,seg=2*Math.PI/n,win=Math.random()*n|0;
-  // 讓 win 這格的中心停在正上方：rot + win*seg + seg/2 ≡ 0
-  const base=((-(win*seg+seg/2))%(2*Math.PI)+2*Math.PI)%(2*Math.PI);const cur=((rot%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
-  const target=rot+(base-cur+2*Math.PI)%(2*Math.PI)+2*Math.PI*(5+Math.random()*2|0)+(Math.random()-.5)*seg*.6;
-  const start=rot,dur=matchMedia("(prefers-reduced-motion: reduce)").matches?800:4600,t0=performance.now();let last=Math.floor(start/seg);
-  const step=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,4);rot=start+(target-start)*e;const cs=Math.floor(rot/seg);if(cs!==last){last=cs;tick()}drawWheel();
-    if(k<1)requestAnimationFrame(step);else{spinning=false;$("#go").disabled=false;$("#wbox").classList.remove("spinning");done(slices[win])}};
-  requestAnimationFrame(step)};
-function done(s){fanfare();speak("今天吃"+s.n);$("#cheer").textContent="就決定是你了！";const mr=myRating(s.n);
-  const r=$("#result");r.innerHTML=`<div class="note">今天就吃</div><b>${esc(s.n)}</b><div class="tags" style="justify-content:center;margin:8px 0"><span class="tag">${esc(s.c)}</span><span class="tag">${esc(AREAS[s.a]||"")}</span><span class="tag">${PR[s.p]||""}</span>${s.v?"":'<span class="tag warn">待確認營業</span>'}${mr?`<span class="tag stars">我們給 ${mr.toFixed(1)} ★</span>`:""}</div><div>${esc(s.t||"")}</div>
-  <div class="row"><a class="btn" href="${gmap(s.n)}" target="_blank" rel="noopener">看 Google 地圖評分與營業時間</a><button class="btn red" id="eatit">就吃這家，記一筆</button><button class="btn ghost" id="again">再轉一次</button></div>`;
-  r.classList.add("on");$("#eatit").onclick=()=>openMeal(s.n);$("#again").onclick=()=>$("#go").click()}
-$("#reshuffle").onclick=()=>{pickSlices();drawWheel()};$("#norepeat").onchange=()=>{pickSlices();drawWheel()};
-
-// ---- 地圖 ----
-const ZONES=[[0,"老街/捷運站",380,190,170,70],[1,"淡江/英專路",420,70,190,70],[2,"新市鎮",170,40,170,70],[3,"紅樹林/竹圍",560,250,150,70],[4,"其他/連鎖",40,250,150,60]];
-let zoneSel=null;
-function renderMap(){const cnt=i=>allShops().filter(s=>s.a===i).length;
-  $("#mapsvg").innerHTML=`<path d="M0 330 C140 300 250 290 360 280 C470 270 560 300 720 330 L720 360 L0 360Z" fill="#5cc3cc" opacity=".55"/><path d="M0 345 C200 320 500 320 720 345" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>
-  <text x="600" y="350" font-size="14" fill="#136f7a" font-weight="700">淡水河</text><text x="20" y="350" font-size="14" fill="#136f7a" font-weight="700">往出海口・漁人碼頭</text>`+
-  ZONES.map(([i,l,x,y,w,h])=>`<g class="zone ${zoneSel===i?"on":""}" data-i="${i}" tabindex="0" role="button" aria-label="${l}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${["#ffc83d","#ff8a3d","#f7a8c4","#7cc6a4","#e9dccb"][i]}" stroke="#8f1d16" stroke-width="2"/><text x="${x+w/2}" y="${y+h/2-4}" text-anchor="middle" font-size="22" font-weight="900" fill="#2b1a12">${l}</text><text x="${x+w/2}" y="${y+h/2+18}" text-anchor="middle" font-size="17" fill="#2b1a12">${cnt(i)} 家</text></g>`).join("");
-  $("#mapsvg").querySelectorAll(".zone").forEach(g=>{const f=()=>{const i=+g.dataset.i;zoneSel=zoneSel===i?null:i;renderMap();renderShops()};g.onclick=f;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}}})}
-function renderShops(){const q=$("#q").value.trim().toLowerCase(),so=$("#sort").value;
-  let L=allShops().filter(s=>(zoneSel===null||s.a===zoneSel)&&(!q||(s.n+s.t+s.c).toLowerCase().includes(q)));
-  L.sort(so==="name"?(a,b)=>a.n.localeCompare(b.n,"zh-Hant"):so==="mine"?(a,b)=>myRating(b.n)-myRating(a.n):(a,b)=>(b.v-a.v)||(myRating(b.n)-myRating(a.n)));
-  $("#shops").innerHTML=L.length?L.map(s=>{const mr=myRating(s.n),cnt=S.meals.filter(m=>m.shop===s.n).length;return`<div class="shop"><h3>${esc(s.n)}</h3>
-  <div class="tags"><span class="tag" style="border-left:5px solid ${catCol(s.c)}">${esc(s.c)}</span><span class="tag">${esc(AREAS[s.a]||"")}</span><span class="tag">${PR[s.p]||""}</span>${s.u?'<span class="tag">我們加的</span>':s.v?'<span class="tag">媒體推薦</span>':'<span class="tag warn">待確認</span>'}</div>
-  <div>${esc(s.t||"")}</div><div class="note">${mr?`<span class="stars">${"★".repeat(Math.round(mr))}</span> 我們評 ${mr.toFixed(1)}・`:""}${cnt?`吃過 ${cnt} 次`:"還沒吃過"}</div>
-  <div class="row" style="justify-content:flex-start;margin-top:4px"><a class="btn sm" href="${gmap(s.n)}" target="_blank" rel="noopener">Google 評分</a><button class="btn ghost sm" data-eat="${esc(s.n)}">記一餐</button><button class="btn ghost sm" data-hide="${esc(s.id)}">已歇業</button></div></div>`}).join(""):'<p class="empty">沒有找到，換個關鍵字或新增店家吧。</p>'}
-$("#shops").onclick=async e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.eat)openMeal(b.dataset.eat);
-  if(b.dataset.hide){const id=b.dataset.hide;S.hidden=[...S.hidden,id];renderAll();toast("已隱藏，不會再出現在轉盤");await put("hidden",{k:"hidden",ids:S.hidden});
-    if(id[0]==="u"){S.shops=S.shops.filter(s=>s.id!==id);await del(id)}}};
-$("#q").oninput=renderShops;$("#sort").onchange=renderShops;
-$("#scat").innerHTML=CATS.map(c=>`<option>${c[0]}</option>`).join("");$("#sarea").innerHTML=AREAS.map((a,i)=>`<option value="${i}">${a}</option>`).join("");
-$("#addshop").onclick=()=>{$("#shopform").reset();$("#dlg2").returnValue="";$("#dlg2").showModal()};
-$("#dlg2").onclose=async()=>{if($("#dlg2").returnValue!=="ok")return;const n=$("#sname").value.trim();if(!n)return;
-  if(allShops().some(s=>s.n===n)){toast("已經有這家了");return}
-  const s={id:"u"+Date.now(),k:"shop",n,c:$("#scat").value,a:+$("#sarea").value,p:+$("#sprice").value,t:$("#stag").value.trim(),v:1};
-  S.shops=[...S.shops,s];renderAll();toast("已加入");await put(s.id,clean(s))};
-
-// ---- 記帳 ----
-let star=0,editId=null;
-function starUI(){$("#mstar").innerHTML=[1,2,3,4,5].map(i=>`<button type="button" class="${i<=star?"on":""}" data-s="${i}" aria-label="${i} 顆星">★</button>`).join("")}
-$("#mstar").onclick=e=>{const b=e.target.closest("button");if(b){star=+b.dataset.s===star?0:+b.dataset.s;starUI()}};
-function openMeal(shop,m){editId=m?m.id:null;$("#mealform").reset();$("#mshop").value=shop||"";$("#mdate").value=m?m.date:ymd(new Date());
-  const h=new Date().getHours();$("#mtype").value=m?m.type:h<10?"早餐":h<15?"午餐":h<21?"晚餐":"宵夜";$("#mcost").value=m?m.cost:"";$("#mwho").value=m?m.who||"":"";$("#mnote").value=m?m.note||"":"";star=m?m.star||0:0;starUI();
-  $("#shoplist").innerHTML=allShops().map(s=>`<option value="${esc(s.n)}">`).join("");$("#dlg").returnValue="";$("#dlg").showModal()}
-$("#dlg").onclose=async()=>{if($("#dlg").returnValue!=="ok")return;const shop=$("#mshop").value.trim();if(!shop||!$("#mdate").value)return;
-  const known=allShops().find(s=>s.n===shop);const old=editId&&S.meals.find(x=>x.id===editId);
-  const m={id:editId||"m"+Date.now()+(Math.random()*1e3|0),k:"meal",shop,cat:known?known.c:(old&&old.cat)||"其他",date:$("#mdate").value,type:$("#mtype").value,cost:Math.max(0,Number($("#mcost").value)||0),who:$("#mwho").value.trim(),note:$("#mnote").value.trim(),star,at:old?old.at:Date.now()};
-  S.meals=editId?S.meals.map(x=>x.id===editId?m:x):[...S.meals,m];renderAll();toast(editId?"已更新":"記好了！");await put(m.id,clean(m))};
-$("#addmeal").onclick=()=>openMeal("");
-function renderMeals(){const L=[...S.meals].sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
-  $("#meals").innerHTML=L.length?`<table class="stack"><thead><tr><th>日期</th><th>店家</th><th>吃了什麼</th><th>誰</th><th>評分</th><th class="num">金額</th><th></th></tr></thead><tbody>${L.map(m=>`<tr><td style="white-space:nowrap">${esc(m.date.slice(5))} ${esc(m.type)}</td><td><b>${esc(m.shop)}</b></td><td>${esc(m.note)}</td><td>${esc(m.who)}</td><td class="stars">${m.star?"★".repeat(m.star):""}</td><td class="num">${money(m.cost)}</td><td style="white-space:nowrap"><button class="btn ghost sm" data-ed="${esc(m.id)}">改</button> <button class="btn ghost sm" data-del="${esc(m.id)}">刪</button></td></tr>`).join("")}</tbody></table>`:'<p class="empty">還沒有紀錄。去轉盤抽一家，吃完回來記一筆！</p>'}
-let pendingDel=null;
-$("#meals").onclick=async e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.ed){const m=S.meals.find(x=>x.id===b.dataset.ed);if(m)openMeal(m.shop,m)}
-  if(b.dataset.del){if(pendingDel!==b.dataset.del){pendingDel=b.dataset.del;b.textContent="確定刪？";return}const id=pendingDel;pendingDel=null;S.meals=S.meals.filter(x=>x.id!==id);renderAll();toast("已刪除");await del(id)}};
-
-// ---- 統計 ----
-let wOff=0;
-function weekRange(){const s=weekStart(new Date());s.setDate(s.getDate()+7*wOff);const e=new Date(s);e.setDate(e.getDate()+6);return[s,e]}
-function bars(rows,max){return rows.map(([l,v,t])=>`<div class="bar"><span>${esc(l)}</span><div><i style="width:${max?v/max*100:0}%"></i></div><span>${t}</span></div>`).join("")}
-function renderStats(){const[s,e]=weekRange(),S0=ymd(s),E0=ymd(e);const W=S.meals.filter(m=>m.date>=S0&&m.date<=E0);
-  $("#weektitle").textContent=(wOff===0?"本週":wOff===-1?"上週":"那一週")+"統計（"+S0.slice(5).replace("-","/")+"–"+E0.slice(5).replace("-","/")+"）";
-  const tot=W.reduce((a,m)=>a+m.cost,0);const now=new Date(),mon=ymd(new Date(now.getFullYear(),now.getMonth(),1));const mt=S.meals.filter(m=>m.date>=mon).reduce((a,m)=>a+m.cost,0);
-  const shops=new Set(W.map(m=>m.shop));const fav=[...shops].map(n=>[n,W.filter(m=>m.shop===n).length]).sort((a,b)=>b[1]-a[1])[0];
-  $("#kpis").innerHTML=`<div class="kpi"><span class="note">這週花了</span><b>${money(tot)}</b></div><div class="kpi"><span class="note">吃了幾餐</span><b>${W.length} 餐</b></div><div class="kpi"><span class="note">平均一餐</span><b>${W.length?money(tot/W.length):"–"}</b></div><div class="kpi"><span class="note">本月累計</span><b>${money(mt)}</b></div><div class="kpi"><span class="note">最常去</span><b style="font-size:20px;white-space:normal">${fav?esc(fav[0])+"（"+fav[1]+"次）":"–"}</b></div>`;
-  const days=[...Array(7)].map((_,i)=>{const d=new Date(s);d.setDate(d.getDate()+i);const k=ymd(d);const v=W.filter(m=>m.date===k).reduce((a,m)=>a+m.cost,0);return["週"+"一二三四五六日"[i]+" "+(d.getMonth()+1)+"/"+d.getDate(),v,money(v)]});
-  $("#daybars").innerHTML=bars(days,Math.max(...days.map(d=>d[1])));
-  const cats=[...new Set(W.map(m=>m.cat))].map(c=>{const n=W.filter(m=>m.cat===c).length;return[c,n,n+" 餐"]}).sort((a,b)=>b[1]-a[1]);
-  $("#catbars").innerHTML=cats.length?bars(cats,cats[0][1]):'<p class="empty">這週還沒有紀錄</p>';
-  $("#weeklist").innerHTML=W.length?W.sort((a,b)=>a.date.localeCompare(b.date)).map(m=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(m.date.slice(5))} ${esc(m.type)}・<b>${esc(m.shop)}</b> ${esc(m.note)}</span><span style="white-space:nowrap">${money(m.cost)}</span></div>`).join(""):'<p class="empty">這週還沒有紀錄</p>'}
-$("#prevw").onclick=()=>{wOff--;renderStats()};$("#nextw").onclick=()=>{wOff++;renderStats()};$("#thisw").onclick=()=>{wOff=0;renderStats()};
-$("#copyweek").onclick=async()=>{const[s,e]=weekRange(),S0=ymd(s),E0=ymd(e);const W=S.meals.filter(m=>m.date>=S0&&m.date<=E0).sort((a,b)=>a.date.localeCompare(b.date));
-  const txt=`【淡水吃什麼】${S0}～${E0}\n`+W.map(m=>`${m.date.slice(5)} ${m.type} ${m.shop}${m.note?"："+m.note:""} ${money(m.cost)}`).join("\n")+`\n合計 ${money(W.reduce((a,m)=>a+m.cost,0))}（${W.length} 餐）`;
-  try{await navigator.clipboard.writeText(txt);toast("已複製，貼到 LINE 吧")}catch(err){toast("瀏覽器不允許複製")}};
-
-// ---- 分頁 ----
-const TABS=["spin","map","log","stats"];
-function route(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:"spin";TABS.forEach(x=>$("#"+x).classList.toggle("on",x===t));document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+t));if(t==="spin")drawWheel()}
-addEventListener("hashchange",route);
-function renderAll(){renderFilters();if(!spinning){pickSlices();drawWheel()}renderMap();renderShops();renderMeals();renderStats()}
-renderAll();route();
-}
-</script>
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
