@@ -81,43 +81,60 @@ const api = {
   }
 };
 
+// 不需要登入：每台裝置有一組隨機 id，群組靠「群組網址」分享（拿到網址的人才進得去）
+function localId() {
+  let id = ""; try { id = localStorage.getItem("tsfood.uid") || ""; } catch (e) { }
+  if (!id) { id = "d" + Array.from(crypto.getRandomValues(new Uint8Array(9)), x => x.toString(36).padStart(2, "0")).join(""); try { localStorage.setItem("tsfood.uid", id); } catch (e) { } }
+  return id;
+}
+const knownGids = () => { try { return JSON.parse(localStorage.getItem("tsfood.gids") || "[]"); } catch (e) { return []; } };
+const saveGids = a => { try { localStorage.setItem("tsfood.gids", JSON.stringify([...new Set(a)])); } catch (e) { } };
 async function initFirebase() {
   if (!CFG.firebase || !CFG.firebase.apiKey) { setSync("本機模式：紀錄只存在這台裝置"); renderGroup(); return; }
   setSync("連線雲端中…");
   try {
     const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
-    const [app, auth, fs] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")]);
+    const [app, fs] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-firestore.js")]);
     const a = app.initializeApp(CFG.firebase);
-    S.fb = { auth: auth.getAuth(a), db: fs.getFirestore(a), A: auth, fs };
-    auth.onAuthStateChanged(S.fb.auth, u => { if (u) onUser(u); else auth.signInAnonymously(S.fb.auth).catch(e => { console.error(e); setSync("雲端登入失敗：請確認已開啟「匿名」登入"); }); });
+    S.fb = { db: fs.getFirestore(a), fs };
+    S.user = { uid: localId() };
+    await startGroups();
   } catch (e) { console.error(e); setSync("雲端載入失敗，暫存本機"); }
 }
-let gUnsub = null, mUnsub = null, sUnsub = null;
-async function onUser(u) {
-  S.user = u; const { fs, db } = S.fb;
+const gSubs = new Map();
+async function startGroups() {
+  const { fs, db } = S.fb, uid = S.user.uid;
   const join = new URLSearchParams(location.search).get("g");
-  if (join) {
-    try { await fs.updateDoc(fs.doc(db, "groups", join), { members: fs.arrayUnion(u.uid), ["memberNames." + u.uid]: nick || "新朋友" }); toast("已加入群組！"); }
-    catch (e) { if (!String(e.code).includes("permission")) toast("加入群組失敗，連結可能錯了"); }
-    try { localStorage.setItem("tsfood.gid", join); } catch (e) { }
+  let gids = knownGids();
+  if (join && /^[A-Za-z0-9]{10,40}$/.test(join)) {
+    const d = await fs.getDoc(fs.doc(db, "groups", join)).catch(() => null);
+    if (d && d.exists()) {
+      if (!gids.includes(join)) { gids.unshift(join); toast("已加入群組！"); }
+      try { await fs.updateDoc(fs.doc(db, "groups", join), { ["memberNames." + uid]: nick || (d.data().memberNames || {})[uid] || "新朋友" }); } catch (e) { }
+      try { localStorage.setItem("tsfood.gid", join); } catch (e) { }
+    } else toast("找不到這個群組，連結可能錯了");
   }
-  if (gUnsub) gUnsub();
-  let creating = false;
-  gUnsub = fs.onSnapshot(fs.query(fs.collection(db, "groups"), fs.where("members", "array-contains", u.uid)), async snap => {
-    S.groups = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    if (!S.groups.length) {
-      if (snap.metadata.fromCache || creating) return;
-      creating = true;
-      const r = await fs.addDoc(fs.collection(db, "groups"), { name: "我們的吃飯團", owner: u.uid, members: [u.uid], memberNames: { [u.uid]: nick || "我" }, hidden: [], created: Date.now() });
-      try { localStorage.setItem("tsfood.gid", r.id); } catch (e) { }
-      return;
-    }
-    let want = null; try { want = localStorage.getItem("tsfood.gid"); } catch (e) { }
-    const gid = S.groups.some(g => g.id === want) ? want : S.groups[0].id;
-    const g = S.groups.find(x => x.id === gid); S.hidden = [...(g.hidden || [])];
-    if (gid !== S.gid) selectGroup(gid); else { renderGroup(); renderAll(); setSyncName(); }
-  }, e => { console.error(e); setSync("讀取群組失敗：請檢查 Firestore 規則"); });
+  if (!gids.length) {
+    const r = await fs.addDoc(fs.collection(db, "groups"), { name: "我們的吃飯團", owner: uid, memberNames: { [uid]: nick || "我" }, hidden: [], created: Date.now() });
+    gids = [r.id]; try { localStorage.setItem("tsfood.gid", r.id); } catch (e) { }
+  }
+  saveGids(gids);
+  gids.forEach(watchGroup);
+  let want = null; try { want = localStorage.getItem("tsfood.gid"); } catch (e) { }
+  selectGroup(gids.includes(want) ? want : gids[0]);
 }
+function watchGroup(gid) {
+  if (gSubs.has(gid)) return;
+  const { fs, db } = S.fb;
+  gSubs.set(gid, fs.onSnapshot(fs.doc(db, "groups", gid), d => {
+    S.groups = S.groups.filter(g => g.id !== gid);
+    if (d.exists()) S.groups.push({ id: gid, ...d.data() });
+    S.groups.sort((a, b) => knownGids().indexOf(a.id) - knownGids().indexOf(b.id));
+    if (gid === S.gid) { S.hidden = [...((d.exists() && d.data().hidden) || [])]; setSyncName(); renderAll(); }
+    renderGroup();
+  }, e => console.error(e)));
+}
+let mUnsub = null, sUnsub = null;
 function setSyncName() { const g = S.groups.find(x => x.id === S.gid); setSync("已雲端備份・" + (g ? g.name : "")); }
 function selectGroup(gid) {
   const { fs, db } = S.fb;
@@ -125,8 +142,7 @@ function selectGroup(gid) {
   S.gid = gid; S.mode = "cloud"; S.meals = []; S.shops = [];
   const g = S.groups.find(x => x.id === gid); S.hidden = [...((g && g.hidden) || [])];
   try { localStorage.setItem("tsfood.gid", gid); } catch (e) { }
-  if (location.search) history.replaceState(null, "", location.pathname + "?g=" + gid + location.hash);
-  else history.replaceState(null, "", location.pathname + "?g=" + gid + location.hash);
+  history.replaceState(null, "", location.pathname + "?g=" + gid + location.hash);
   mUnsub = fs.onSnapshot(fs.collection(db, "groups", gid, "meals"), snap => { S.meals = snap.docs.map(d => ({ ...d.data(), id: d.id })); setSyncName(); renderAll(); }, e => { console.error(e); setSync("讀取紀錄失敗"); });
   sUnsub = fs.onSnapshot(fs.collection(db, "groups", gid, "shops"), snap => { S.shops = snap.docs.map(d => ({ ...d.data(), id: d.id })); renderAll(); }, e => console.error(e));
   renderGroup(); renderAll(); offerUpload();
@@ -151,10 +167,10 @@ function renderGroup() {
   p.innerHTML = `<label class="lab">你的暱稱<input id="nick" value="${esc(nick)}" maxlength="20" placeholder="例如：小明" style="max-width:280px"></label>
   <p class="note">不用註冊帳號。把群組連結傳到 LINE，大家點開就記在同一本帳；換手機也是點同一個連結就回來了。<b>請把連結存好</b>，清除瀏覽器資料後要靠它找回群組。</p>
   <div id="uploadlocal"></div>` +
-    S.groups.map(g => `<div class="grp"><div><b>${esc(g.name)}</b>${g.id === S.gid ? ' <span class="tag">目前</span>' : ""}<div class="note">${(g.members || []).length} 人：${Object.values(g.memberNames || {}).map(esc).join("、")}</div><div class="note" style="overflow-wrap:anywhere">${esc(link(g))}</div></div>
+    S.groups.map(g => `<div class="grp"><div><b>${esc(g.name)}</b>${g.id === S.gid ? ' <span class="tag">目前</span>' : ""}<div class="note">${Object.keys(g.memberNames || {}).length} 人：${Object.values(g.memberNames || {}).map(esc).join("、")}</div><div class="note" style="overflow-wrap:anywhere">${esc(link(g))}</div></div>
     <div class="row" style="margin:0"><button class="btn sm" data-inv="${esc(g.id)}">複製群組連結</button>${g.id !== S.gid ? `<button class="btn ghost sm" data-sel="${esc(g.id)}">切換</button>` : ""}<button class="btn ghost sm" data-ren="${esc(g.id)}">改名</button></div></div>`).join("") +
     `<div class="row" style="justify-content:flex-start;margin-top:14px"><input id="gname" placeholder="群組名稱，例如：公司午餐團" style="max-width:280px"><button class="btn red" id="gnew">建立新群組</button></div>
-    <p class="note">只有拿到連結的人看得到群組紀錄和照片。每個人只能修改、刪除自己記的那幾筆。</p>`;
+    <p class="note">只有拿到連結的人看得到群組紀錄和照片，所以連結只傳給自己人。畫面上只會顯示你自己那幾筆的「改／刪」按鈕。</p>`;
   bindNick(); offerUpload();
 }
 function bindNick() {
@@ -171,8 +187,8 @@ $("#grouppanel").addEventListener("click", async e => {
   try {
     if (b.id === "gnew") {
       const n = $("#gname").value.trim(); if (!n) { toast("先取個群組名稱"); return; }
-      const r = await fs.addDoc(fs.collection(db, "groups"), { name: n, owner: u.uid, members: [u.uid], memberNames: { [u.uid]: nick || "我" }, hidden: [], created: Date.now() });
-      try { localStorage.setItem("tsfood.gid", r.id); } catch (err) { } selectGroup(r.id); toast("建立好了，複製連結給大家吧");
+      const r = await fs.addDoc(fs.collection(db, "groups"), { name: n, owner: u.uid, memberNames: { [u.uid]: nick || "我" }, hidden: [], created: Date.now() });
+      saveGids([r.id, ...knownGids()]); watchGroup(r.id); selectGroup(r.id); $("#gname").value = ""; toast("建立好了，複製連結給大家吧");
     }
     if (b.dataset.inv) {
       const url = location.origin + location.pathname + "?g=" + b.dataset.inv;
