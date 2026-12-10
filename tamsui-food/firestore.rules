@@ -17,9 +17,9 @@ service cloud.firestore {
         && request.resource.data.members == [request.auth.uid];
 
       allow update: if signedIn() && (
-        // 成員改群組名稱或顯示名稱
+        // 成員改群組名稱、暱稱、已歇業清單
         (request.auth.uid in resource.data.members
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'memberNames']))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'memberNames', 'hidden']))
         ||
         // 拿到邀請連結的人把「自己」加進去（一次只能加一個人）
         (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberNames'])
@@ -45,6 +45,20 @@ service cloud.firestore {
         allow update: if isMember(g) && resource.data.by == request.auth.uid
           && request.resource.data.by == request.auth.uid;
         allow delete: if isMember(g) && resource.data.by == request.auth.uid;
+      }
+
+      // 照片原圖（紀錄裡只放小縮圖）
+      match /photos/{m} {
+        allow read: if isMember(g);
+        allow create, update: if isMember(g) && request.resource.data.by == request.auth.uid;
+        allow delete: if isMember(g) && resource.data.by == request.auth.uid;
+      }
+
+      // 大家新增的店家
+      match /shops/{s} {
+        allow read: if isMember(g);
+        allow create: if isMember(g) && request.resource.data.by == request.auth.uid;
+        allow update, delete: if isMember(g) && resource.data.by == request.auth.uid;
       }
     }
   }

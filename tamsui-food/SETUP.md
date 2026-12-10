@@ -1,49 +1,33 @@
-# 淡水今天吃什麼：上線設定步驟
+# 淡水今天吃什麼：開啟雲端紀錄（免費、不用綁卡）
 
-不設定也能用：會改用內建的 32 家店，紀錄只存在各自的瀏覽器。
-照下面三步做完，就有 Google 地圖即時評分與評論、雲端紀錄、群組共用、照片。
+網址：https://flying0618.github.io/toeic750/tamsui-food/
 
-## 1. Google 地圖金鑰（即時評分、評論、營業狀態）
+沒設定也能用，只是紀錄只存在各自的手機。
+照下面做完（約 5 分鐘），就有雲端紀錄、群組共用、照片。全部在 Firebase 免費的 **Spark 方案**，不用信用卡。
 
-1. 到 Google Cloud Console 建一個專案，綁定帳單帳戶（Places API 一定要綁卡，每個 SKU 每月有免費額度）。
-2. 「API 和服務 → 程式庫」啟用 **Maps JavaScript API** 和 **Places API (New)**。
-3. 「憑證 → 建立憑證 → API 金鑰」。
-4. 一定要限制金鑰：
-   - 應用程式限制：**網站**，加入 `https://flying0618.github.io/*`（之後改用別的網址就換掉）
-   - API 限制：只勾 Maps JavaScript API、Places API (New)
-5. 建議在「配額」把 Places API 每日請求數設上限（例如每天 100 次），避免被刷爆帳單。
-6. 把金鑰填進 `config.js` 的 `mapsKey`。
+## 步驟
 
-這個金鑰會出現在網頁原始碼裡（Google 的瀏覽器金鑰都是這樣），所以第 4 步的網址限制一定要做。
+1. 打開 https://console.firebase.google.com ，用你的 Google 帳號登入 →「建立專案」→ 名稱隨便取（例如 tamsui-food）→ Google Analytics 可以關掉 → 建立。
+2. 左側「建構 → Authentication」→「開始使用」→ 登入方式選 **匿名（Anonymous）** → 啟用 → 儲存。
+3. 左側「建構 → Firestore Database」→「建立資料庫」→ 位置選 `asia-east1`（台灣）→ 選「正式版模式」→ 建立。
+4. 在 Firestore 的「規則」分頁，把本資料夾 `firestore.rules` 的內容整份貼上取代 → 發布。
+5. 專案首頁點 `</>`（新增網頁應用程式）→ 取個暱稱 → 註冊。畫面上會出現一段 `const firebaseConfig = { ... }`，**整段複製貼給 Claude**，就會幫你填進 `config.js` 並上線。
 
-**大約會用掉多少次**（價格請以官方價目表為準）：
-- 每換一次「分類 × 地區」組合 = 1 次 Text Search（有要評分，所以算 Enterprise 級）。同一次開啟頁面重複選同一組不會再查。
-- 按「看最新評論」= 1 次 Place Details（含評論）。
-- 轉到店家時查「現在營業中」= 1 次 Place Details。
-- 打開「地圖」分頁 = 1 次地圖載入。
+`firebaseConfig` 本來就會出現在網頁裡，不是密碼；資料的保護靠第 4 步的規則。
 
-## 2. Firebase（雲端紀錄、群組、照片）
+## 免費額度夠不夠
 
-1. 到 Firebase 主控台用同一個 Google Cloud 專案（或新建）。
-2. **Authentication → 登入方式**：開啟 **Google**。
-   **Authentication → 設定 → 授權網域**：加入 `flying0618.github.io`。
-3. **Firestore Database → 建立資料庫**（選台灣 asia-east1 或附近的區域，正式版模式）。
-4. **Firestore → 規則**：把本資料夾的 `firestore.rules` 整份貼上，按發布。
-5. **專案設定 → 一般 → 你的應用程式 → 新增網頁應用程式**，複製 `firebaseConfig` 那一段，貼到 `config.js` 的 `firebase:`。
-
-照片不用 Cloud Storage：上傳時先在手機縮成約 300 KB 以內的 JPG，存在那筆紀錄裡（Firestore 一筆上限 1 MiB）。
-這樣免費的 Spark 方案就能用（Cloud Storage 現在要升級 Blaze 方案才能用）。
-
-## 3. 上架
-
-這個資料夾放在 GitHub 的 `toeic750` 專案裡。合併到 `main` 後，若 GitHub Pages 是從 `main` 根目錄發布，網址會是：
-
-`https://flying0618.github.io/toeic750/tamsui-food/`
-
-（請到 GitHub → Settings → Pages 確認發布來源。）
+Spark 方案的 Firestore 每天有免費的讀取、寫入次數和 1 GiB 儲存空間（以 Firebase 官方價目表為準）。
+用完當天就暫停寫入，**不會扣錢**（沒有綁卡也扣不到）。
+照片會先在手機縮小：清單只載入約 20 KB 的小縮圖，點開才載入約 300 KB 以內的大圖，以節省額度。
 
 ## 群組怎麼用
 
-登入後到「群組」分頁 → 建立群組 → 複製邀請連結貼到 LINE。
-朋友點連結、用 Google 登入，就會加入同一本帳。
-每個人只能修改、刪除自己記的那幾筆；只有群組成員看得到紀錄和照片。
+不用註冊。打開網頁會自動建立一個群組，網址後面會多一段 `?g=...`。
+到「群組」分頁按「複製群組連結」貼到 LINE，大家點開就記在同一本帳。
+換手機或清掉瀏覽器資料後，點同一個連結就能回來，所以**連結要存好**。
+
+## 評分怎麼看
+
+轉到店家後，下方會嵌入那家店的 Google 地圖小卡（通常會顯示 Google 評分）。
+要看評論，按「開 Google 地圖看評論」。這個方法免費、不用金鑰，但它是 Google 地圖的一般嵌入，不是正式 API，Google 改版時可能會變。

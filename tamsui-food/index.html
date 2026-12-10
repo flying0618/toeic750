@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>淡水今天吃什麼</title>
-<meta name="description" content="淡水美食轉盤：依分類與地區即時搜尋 Google 地圖上營業中的店家，轉盤決定今天吃什麼，看最新評分與評論，記錄每餐花費和照片，群組一起統計。">
+<meta name="description" content="淡水美食轉盤：依分類、地區、預算轉盤決定今天吃什麼，直接看 Google 地圖評分，記錄每餐花費和照片，群組一起統計。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -85,7 +85,8 @@ dialog form{padding:18px;display:grid;gap:10px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:5.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:5em minmax(0,1fr) 4.8em}}
 .hdr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.who .btn{min-height:36px;padding:6px 12px;font-size:14px}
-.gmap{width:100%;height:min(70vh,520px);border-radius:18px;border:3px solid var(--line);background:var(--card)}
+.gmap{width:100%;height:min(60vh,460px);border-radius:18px;border:3px solid var(--line);background:var(--card);display:block}
+.embed{width:100%;height:260px;border:0;border-radius:12px;margin-top:10px;display:block}
 .rv{border-top:1px solid var(--line);padding:10px 0;text-align:start}.rv:first-child{border-top:0}
 .rv .note a{color:var(--sea)}
 .thumb{width:64px;height:64px;object-fit:cover;border-radius:10px;display:block;cursor:zoom-in}
@@ -115,7 +116,7 @@ code{background:var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anyw
   <div class="panel">
     <div class="lab">想吃哪一類</div><div class="chips" id="fcat"></div>
     <div class="lab">在哪一區</div><div class="chips" id="farea"></div>
-    <div class="lab" id="lrate">Google 評分</div><div class="chips" id="frate"></div>
+    <div class="lab">預算</div><div class="chips" id="fprice"></div>
     <div class="row" style="justify-content:flex-start"><button class="btn ghost sm" id="reshuffle">換一批店上轉盤</button><label class="note"><input type="checkbox" id="norepeat" style="width:auto;min-height:auto"> 排除這週已吃過的</label><label class="note"><input type="checkbox" id="mute" style="width:auto;min-height:auto"> 靜音</label></div>
     <p class="note" id="poolinfo" aria-live="polite"></p>
   </div>
@@ -123,14 +124,16 @@ code{background:var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anyw
 
 <section id="map">
   <h2>淡水美食地圖</h2>
-  <p class="note" id="mapnote"></p>
-  <div id="gmap" class="gmap" hidden></div>
-  <div class="row" style="justify-content:flex-start;margin-top:14px">
-    <input id="q" placeholder="在結果裡找店名" style="max-width:320px">
-    <select id="sort" style="max-width:220px"><option value="rate">Google 評分高→低</option><option value="cnt">評論數多→少</option><option value="mine">我們評分高→低</option></select>
+  <div class="chips" id="marea"></div>
+  <div class="mapwrap"><iframe id="gframe" class="gmap" title="Google 地圖" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+  <p class="note" id="mapnote">點下面店家的「看評分」，地圖會顯示那家店的 Google 評分；看評論請按「開 Google 地圖」。</p>
+  <div class="row" style="justify-content:flex-start;margin-top:10px">
+    <input id="q" placeholder="搜尋店名或關鍵字" style="max-width:320px">
+    <select id="sort" style="max-width:200px"><option value="rec">推薦優先</option><option value="mine">我們評分高的優先</option><option value="name">店名</option></select>
+    <button class="btn sm" id="addshop">＋新增店家</button>
   </div>
   <div class="list" id="shops"></div>
-  <p class="attr" id="gattr" hidden>店家資料、評分與評論來自 Google 地圖</p>
+  <p class="note" style="margin-top:16px">「媒體推薦」＝ 2026 年的淡水美食文章出現過；「待確認」＝沒找到近期報導，去之前先看 Google 地圖。看到哪家關了，按「已歇業」，整個群組的轉盤都不會再出現它。</p>
 </section>
 
 <section id="log">
@@ -155,6 +158,7 @@ code{background:var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anyw
 <dialog id="dlg"><form id="mealform" method="dialog">
   <h2 style="margin:0" id="dlgtitle">記一餐</h2>
   <label class="lab">吃哪家<input id="mshop" list="shoplist" required placeholder="店名"></label><datalist id="shoplist"></datalist>
+  <label class="lab">你的暱稱（會顯示在紀錄上）<input id="mby" maxlength="20" placeholder="例如：小明"></label>
   <div class="form">
     <label class="lab">日期<input id="mdate" type="date" required></label>
     <label class="lab">餐別<select id="mtype"><option>早餐</option><option selected>午餐</option><option>晚餐</option><option>宵夜</option><option>點心</option></select></label>
@@ -167,6 +171,18 @@ code{background:var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anyw
   <div class="lab">好不好吃</div><div class="starpick" id="mstar"></div>
   <p class="note" id="mwarn" style="margin:0"></p>
   <div class="row" style="justify-content:flex-end"><button class="btn ghost" value="cancel" formnovalidate>取消</button><button class="btn red" id="msave" value="ok">儲存</button></div>
+</form></dialog>
+<dialog id="dlg2"><form id="shopform" method="dialog">
+  <h2 style="margin:0">新增店家</h2>
+  <p class="note" style="margin:0">Google 地圖上找到的淡水店家都可以加，群組的人都看得到。</p>
+  <label class="lab">店名<input id="sname" required></label>
+  <div class="form">
+    <label class="lab">分類<select id="scat"></select></label>
+    <label class="lab">地區<select id="sarea"></select></label>
+    <label class="lab">價位<select id="sprice"><option value="1">$ 100 元內</option><option value="2" selected>$$ 100–300</option><option value="3">$$$ 300 以上</option></select></label>
+  </div>
+  <label class="lab">一句話介紹<input id="stag" placeholder="招牌菜或特色"></label>
+  <div class="row" style="justify-content:flex-end"><button class="btn ghost" value="cancel" formnovalidate>取消</button><button class="btn red" value="ok">加入</button></div>
 </form></dialog>
 <dialog id="dlgv"><form method="dialog" style="padding:14px"><div id="vbody"></div><div class="row"><button class="btn">關閉</button></div></form></dialog>
 <div class="toast" id="toast"></div>
