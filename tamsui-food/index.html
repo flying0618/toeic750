@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>淡水今天吃什麼</title>
-<meta name="description" content="淡水美食轉盤：依分類、地區、預算轉盤決定今天吃什麼，直接看 Google 地圖評分，記錄每餐花費和照片，群組一起統計。">
+<meta name="description" content="淡水美食轉盤與地圖：整個淡水區的餐廳小吃，依定位找附近美食，看大家的評分、價錢、評論和照片，轉盤決定今天吃什麼，記錄花費。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
 /* VOICE: 熱鬧、像夜市攤販吆喝，但操作清楚不囉嗦
    IDEA: 夜市攤位的招牌燈箱與抽獎轉盤
@@ -96,44 +97,58 @@ dialog form{padding:18px;display:grid;gap:10px}
 .banner{background:light-dark(#fff1d6,#3a2c22);border:2px dashed var(--yel);border-radius:14px;padding:10px 14px;margin-bottom:16px;font-size:14px}
 .grp{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 code{background:var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+#lmap{width:100%;height:min(62vh,520px);border-radius:18px;border:3px solid var(--line);background:#cfe6ea;z-index:0}
+.locbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.shop{cursor:pointer;padding:0;overflow:hidden}.shop .bd{padding:10px 14px 12px;display:flex;flex-direction:column;gap:6px}
+.cover{height:120px;display:grid;place-items:center;position:relative;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover .ill{font:900 44px "Noto Sans TC";color:rgba(255,255,255,.95);text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.cover .dist{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.big .cover{height:200px;border-radius:14px}
+.score{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline}
+.score b{font-size:26px;font-weight:900}
+.gal{display:flex;gap:8px;overflow-x:auto;padding:4px 0}.gal img{width:96px;height:96px;object-fit:cover;border-radius:10px;flex:none;cursor:zoom-in}
+.more{display:block;margin:16px auto 0}
+.me-dot{width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25)}
+.leaflet-popup-content{font:14px/1.45 "Noto Sans TC",sans-serif}
+#dlgp{width:min(96vw,640px)}#dlgp form{padding:0}#pbody{padding:16px}
 </style>
-
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header>
-  <div class="hdr"><span class="sync" id="sync">載入中…</span><div class="who" id="who"></div></div>
+  <div class="hdr"><span class="sync" id="sync">載入中…</span><span class="sync" id="dataSrc"></span></div>
   <h1>淡水<span>今天</span>吃什麼</h1>
-  <p class="sub" id="sub">選好口味，轉一下，交給命運決定</p>
-  <nav id="nav"><a href="#spin">轉盤</a><a href="#map">地圖</a><a href="#log">吃了什麼</a><a href="#stats">統計</a><a href="#group">群組</a></nav>
+  <p class="sub">整個淡水的餐廳小吃都在這，轉一下，交給命運決定</p>
+  <nav id="nav"><a href="#spin">轉盤</a><a href="#map">附近美食</a><a href="#log">吃了什麼</a><a href="#stats">統計</a><a href="#group">群組</a></nav>
 </header>
 <main>
 <section id="spin">
-  <div class="banner" id="srcinfo" hidden></div>
+  <div class="locbar"><button class="btn" id="locate1">找我附近的店</button><span class="note" id="locinfo1"></span></div>
   <div class="wheelbox" id="wbox"><div class="ptr"></div><div class="bulbs" id="bulbs"></div><canvas id="wheel"></canvas><button class="hub" id="go">轉!</button></div>
   <div class="cheer" id="cheer" aria-live="polite"></div>
   <div class="result" id="result"></div>
   <div class="panel">
     <div class="lab">想吃哪一類</div><div class="chips" id="fcat"></div>
-    <div class="lab">在哪一區</div><div class="chips" id="farea"></div>
-    <div class="lab">預算</div><div class="chips" id="fprice"></div>
+    <div class="lab">在哪裡</div><div class="chips" id="farea"></div>
+    <div class="lab">大家評分</div><div class="chips" id="frate"></div>
     <div class="row" style="justify-content:flex-start"><button class="btn ghost sm" id="reshuffle">換一批店上轉盤</button><label class="note"><input type="checkbox" id="norepeat" style="width:auto;min-height:auto"> 排除這週已吃過的</label><label class="note"><input type="checkbox" id="mute" style="width:auto;min-height:auto"> 靜音</label></div>
     <p class="note" id="poolinfo" aria-live="polite"></p>
   </div>
 </section>
 
 <section id="map">
-  <h2>淡水美食地圖</h2>
-  <div class="chips" id="marea"></div>
-  <div class="mapwrap"><iframe id="gframe" class="gmap" title="Google 地圖" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
-  <p class="note" id="mapnote">點下面店家的「看評分」，地圖會顯示那家店的 Google 評分；看評論請按「開 Google 地圖」。</p>
-  <div class="row" style="justify-content:flex-start;margin-top:10px">
-    <input id="q" placeholder="搜尋店名或關鍵字" style="max-width:320px">
-    <select id="sort" style="max-width:200px"><option value="rec">推薦優先</option><option value="mine">我們評分高的優先</option><option value="name">店名</option></select>
+  <div class="locbar"><button class="btn" id="locate2">找我附近的店</button><span class="note" id="locinfo2"></span></div>
+  <div id="lmap" role="application" aria-label="淡水美食地圖"></div>
+  <div class="row" style="justify-content:flex-start;margin-top:12px">
+    <input id="q" placeholder="搜尋店名，例如：阿給、拉麵" style="max-width:320px">
+    <select id="sort" style="max-width:200px"><option value="near">離我最近</option><option value="rate">大家評分高</option><option value="cnt">評論最多</option><option value="name">店名</option></select>
     <button class="btn sm" id="addshop">＋新增店家</button>
   </div>
+  <p class="note" id="listinfo"></p>
   <div class="list" id="shops"></div>
-  <p class="note" style="margin-top:16px">「媒體推薦」＝ 2026 年的淡水美食文章出現過；「待確認」＝沒找到近期報導，去之前先看 Google 地圖。看到哪家關了，按「已歇業」，整個群組的轉盤都不會再出現它。</p>
+  <button class="btn ghost more" id="moreshops" hidden>顯示更多</button>
+  <p class="attr">店家位置來自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 貢獻者；評分、價錢、評論、照片來自本站使用者；Google 評分在店家頁的 Google 地圖小卡。</p>
 </section>
 
 <section id="log">
@@ -155,37 +170,38 @@ code{background:var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anyw
 <section id="group"><h2>群組</h2><div id="grouppanel"></div></section>
 </main>
 
+<dialog id="dlgp"><form method="dialog"><div id="pbody"></div><div class="row" style="padding:0 16px 16px"><button class="btn ghost">關閉</button></div></form></dialog>
+
 <dialog id="dlg"><form id="mealform" method="dialog">
   <h2 style="margin:0" id="dlgtitle">記一餐</h2>
   <label class="lab">吃哪家<input id="mshop" list="shoplist" required placeholder="店名"></label><datalist id="shoplist"></datalist>
-  <label class="lab">你的暱稱（會顯示在紀錄上）<input id="mby" maxlength="20" placeholder="例如：小明"></label>
+  <label class="lab">你的暱稱<input id="mby" maxlength="20" placeholder="例如：小明"></label>
   <div class="form">
     <label class="lab">日期<input id="mdate" type="date" required></label>
     <label class="lab">餐別<select id="mtype"><option>早餐</option><option selected>午餐</option><option>晚餐</option><option>宵夜</option><option>點心</option></select></label>
-    <label class="lab">花了多少（元）<input id="mcost" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label>
+    <label class="lab">一個人花多少（元）<input id="mcost" type="number" min="0" max="20000" step="1" inputmode="numeric" placeholder="0"></label>
     <label class="lab">誰一起吃<input id="mwho" placeholder="例如：小明、阿華"></label>
   </div>
-  <label class="lab">吃了什麼 / 心得<input id="mnote" placeholder="例如：阿給加魚丸湯，好飽"></label>
+  <label class="lab">吃了什麼 / 心得<input id="mnote" maxlength="300" placeholder="例如：阿給加魚丸湯，好飽"></label>
   <label class="lab">照片（選填）<input id="mphoto" type="file" accept="image/*"></label>
   <div id="mpv"></div>
   <div class="lab">好不好吃</div><div class="starpick" id="mstar"></div>
+  <label class="note" id="mpubwrap"><input type="checkbox" id="mpub" checked style="width:auto;min-height:auto"> 同時公開成這家店的評論（評分、價錢、心得、照片，所有人看得到；不會顯示「誰一起吃」）</label>
   <p class="note" id="mwarn" style="margin:0"></p>
   <div class="row" style="justify-content:flex-end"><button class="btn ghost" value="cancel" formnovalidate>取消</button><button class="btn red" id="msave" value="ok">儲存</button></div>
 </form></dialog>
+
 <dialog id="dlg2"><form id="shopform" method="dialog">
   <h2 style="margin:0">新增店家</h2>
-  <p class="note" style="margin:0">Google 地圖上找到的淡水店家都可以加，群組的人都看得到。</p>
-  <label class="lab">店名<input id="sname" required></label>
-  <div class="form">
-    <label class="lab">分類<select id="scat"></select></label>
-    <label class="lab">地區<select id="sarea"></select></label>
-    <label class="lab">價位<select id="sprice"><option value="1">$ 100 元內</option><option value="2" selected>$$ 100–300</option><option value="3">$$$ 300 以上</option></select></label>
-  </div>
-  <label class="lab">一句話介紹<input id="stag" placeholder="招牌菜或特色"></label>
+  <p class="note" style="margin:0">地圖上找不到的店可以自己加，會用你現在的位置（或地圖中心）當店家位置。只有你的群組看得到。</p>
+  <label class="lab">店名<input id="sname" required maxlength="60"></label>
+  <div class="form"><label class="lab">分類<select id="scat"></select></label></div>
+  <label class="lab">一句話介紹<input id="stag" maxlength="100" placeholder="招牌菜或特色"></label>
   <div class="row" style="justify-content:flex-end"><button class="btn ghost" value="cancel" formnovalidate>取消</button><button class="btn red" value="ok">加入</button></div>
 </form></dialog>
 <dialog id="dlgv"><form method="dialog" style="padding:14px"><div id="vbody"></div><div class="row"><button class="btn">關閉</button></div></form></dialog>
 <div class="toast" id="toast"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="config.js"></script>
 <script type="module" src="app.js"></script>
 </body>

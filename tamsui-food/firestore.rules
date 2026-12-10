@@ -42,5 +42,44 @@ service cloud.firestore {
         allow delete: if groupExists(g);
       }
     }
+      // 公開的店家評分摘要：只能「加一則評分」或「加一次歇業回報」，不能改成任意數字
+    match /places/{pid} {
+      function d() { return request.resource.data; }
+      function o(k) { return resource == null ? 0 : resource.data.get(k, 0); }
+      function addReview() {
+        return d().get('n', 0) == o('n') + 1
+          && d().get('sum', 0) - o('sum') >= 1 && d().get('sum', 0) - o('sum') <= 5
+          && ((d().get('pn', 0) == o('pn') && d().get('psum', 0) == o('psum'))
+              || (d().get('pn', 0) == o('pn') + 1 && d().get('psum', 0) - o('psum') >= 1 && d().get('psum', 0) - o('psum') <= 20000))
+          && d().get('closed', 0) == o('closed')
+          && (!('cover' in d()) || shortStr(d().cover, 20000));
+      }
+      function addClosed() {
+        return d().get('closed', 0) == o('closed') + 1
+          && d().get('n', 0) == o('n') && d().get('sum', 0) == o('sum')
+          && d().get('pn', 0) == o('pn') && d().get('psum', 0) == o('psum')
+          && d().get('cover', '') == (resource == null ? '' : resource.data.get('cover', ''));
+      }
+      allow read: if true;
+      allow create, update: if d().keys().hasOnly(['name', 'n', 'sum', 'pn', 'psum', 'cover', 'closed'])
+        && shortStr(d().name, 80) && pid.size() <= 40 && (addReview() || addClosed());
+      allow delete: if false;
+
+      match /reviews/{r} {
+        allow read: if true;
+        allow create: if request.resource.data.keys().hasOnly(['star', 'cost', 'text', 'thumb', 'name', 'type', 'at'])
+          && request.resource.data.star is int && request.resource.data.star >= 1 && request.resource.data.star <= 5
+          && request.resource.data.cost is number && request.resource.data.cost >= 0 && request.resource.data.cost <= 20000
+          && shortStr(request.resource.data.text, 300) && shortStr(request.resource.data.thumb, 40000)
+          && shortStr(request.resource.data.name, 20) && shortStr(request.resource.data.type, 10)
+          && request.resource.data.at is int;
+        allow update, delete: if false;
+      }
+      match /photos/{r} {
+        allow read: if true;
+        allow create: if request.resource.data.keys().hasOnly(['data']) && shortStr(request.resource.data.data, 310000);
+        allow update, delete: if false;
+      }
+    }
   }
 }
