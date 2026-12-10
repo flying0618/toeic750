@@ -27,44 +27,67 @@ const gDir = s => s.lat ? `https://www.google.com/maps/dir/?api=1&destination=${
 const starStr = n => "★".repeat(Math.max(0, Math.min(5, Math.round(n || 0)))) + "☆".repeat(5 - Math.max(0, Math.min(5, Math.round(n || 0))));
 
 // ---------- 分類（依 OSM 標籤與店名推估，可能分錯） ----------
-// 名稱, 圖示, 顏色, 一般人均價格範圍（我依台灣常見行情估的，不是店家資料）, 是否屬於點心飲料
+const GROUPS = [["tw", "🇹🇼", "台式", "#f4a024", "#d9480f"], ["night", "🌙", "宵夜", "#5b6fb6", "#2b2d6e"], ["cn", "🥢", "中式", "#e63946", "#8d0801"], ["jp", "🇯🇵", "日式", "#457b9d", "#1d3557"], ["asia", "🌶️", "韓泰越南洋", "#06a77d", "#05668d"], ["west", "🍝", "西式", "#2a9d8f", "#145c54"], ["pot", "🍲", "鍋物燒烤", "#c1121f", "#5c0a0a"], ["sea", "🦐", "海鮮", "#219ebc", "#0b4f6c"], ["veg", "🥬", "素食", "#52b788", "#2d6a4f"], ["snack", "🧋", "點心飲料", "#f15bb5", "#9b5de5"], ["other", "🍽️", "其他", "#8d99ae", "#4a4e69"]].map(([k, e, n, c1, c2]) => ({ k, e, n, c1, c2 }));
+const GROUP = Object.fromEntries(GROUPS.map(g => [g.k, g]));
+// 名稱, 圖示, 大類, 一般人均價格（我依台灣常見行情估的，不是店家資料）, 例子
 const CATS = [
-  ["小吃", "🍢", "#ffb703", "#fb8500", 40, 120], ["麵食", "🍜", "#e9a23b", "#b0651c", 80, 180], ["便當飯類", "🍱", "#f4a261", "#c4622d", 80, 150],
-  ["台菜熱炒", "🥘", "#e63946", "#a4161a", 200, 500], ["海鮮", "🦐", "#219ebc", "#126782", 300, 800], ["中式料理", "🥟", "#d62828", "#7a1010", 120, 300],
-  ["日式", "🍣", "#457b9d", "#1d3557", 150, 450], ["韓式", "🌶️", "#ef476f", "#a4133c", 180, 400], ["南洋料理", "🍛", "#06a77d", "#05668d", 150, 300],
-  ["美式速食", "🍔", "#f77f00", "#c1121f", 100, 250], ["西式義式", "🍝", "#2a9d8f", "#196c62", 250, 600], ["早餐早午餐", "🥪", "#e0a526", "#b5731a", 60, 250],
-  ["火鍋", "🍲", "#c1121f", "#5c0a0a", 250, 600], ["燒烤", "🔥", "#9d0208", "#370617", 300, 700], ["素食", "🥬", "#52b788", "#2d6a4f", 80, 200],
-  ["宵夜炸物", "🌙", "#5b6fb6", "#2b2d6e", 60, 150], ["咖啡廳", "☕", "#9c6644", "#583101", 120, 300, 1], ["甜點麵包", "🍰", "#f15bb5", "#9b5de5", 60, 200, 1],
-  ["冰品豆花", "🍧", "#4cc9f0", "#4361ee", 40, 100, 1], ["飲料手搖", "🧋", "#bc8a5f", "#6f4518", 40, 80, 1], ["其他", "🍽️", "#8d99ae", "#4a4e69", 100, 300]
-].map(([n, e, c1, c2, lo, hi, sn]) => ({ n, e, c1, c2, lo, hi, sn: !!sn }));
+  ["台式小吃", "🍢", "tw", 40, 120, "阿給、魚丸、肉圓、蚵仔煎、臭豆腐"], ["麵店", "🍜", "tw", 70, 180, "牛肉麵、乾麵、麵線、米粉、餛飩"], ["飯類便當", "🍱", "tw", 70, 150, "滷肉飯、雞肉飯、便當、自助餐"],
+  ["台菜熱炒", "🥘", "tw", 250, 600, "熱炒、台菜、合菜、客家菜"], ["水餃鍋貼", "🥟", "tw", 60, 150, "水餃、鍋貼、包子、小籠包"], ["早餐店", "🍳", "tw", 40, 120, "蛋餅、吐司、蘿蔔糕、飯糰、豆漿"],
+  ["鹹酥雞炸物", "🍗", "night", 60, 200, "雞排、鹹酥雞、炸物"], ["滷味關東煮", "🥡", "night", 80, 200, "滷味、鴨頭、關東煮、麻辣燙"], ["酒吧小酒館", "🍺", "night", 300, 800, "酒吧、精釀啤酒、小酒館"],
+  ["港式燒臘", "🥮", "cn", 100, 400, "港式飲茶、燒臘、茶餐廳"], ["川湘麻辣", "🌶️", "cn", 150, 400, "川菜、麻辣、酸菜魚"], ["中式餐廳", "🏮", "cn", 150, 500, "中餐、江浙菜、北方麵食"],
+  ["拉麵", "🍥", "jp", 200, 350, "豚骨、醬油、沾麵"], ["壽司", "🍣", "jp", 100, 600, "迴轉壽司、握壽司、生魚片"], ["丼飯定食", "🍚", "jp", 150, 350, "丼飯、定食、豬排、咖哩、烏龍麵"], ["居酒屋串燒", "🍶", "jp", 300, 800, "居酒屋、串燒、燒鳥"],
+  ["韓式", "🇰🇷", "asia", 180, 400, "韓式炸雞、拌飯、部隊鍋"], ["泰式", "🇹🇭", "asia", 150, 350, "打拋豬、綠咖哩、月亮蝦餅"], ["越南", "🇻🇳", "asia", 100, 250, "河粉、法國麵包、春捲"], ["印度南洋", "🍛", "asia", 150, 350, "印度咖哩、海南雞飯、馬來料理"],
+  ["義式披薩", "🍕", "west", 250, 500, "義大利麵、披薩、燉飯"], ["牛排西餐", "🥩", "west", 250, 800, "牛排、排餐、法式料理"], ["早午餐", "🥞", "west", 200, 400, "早午餐、班尼迪克蛋、鬆餅"], ["漢堡速食", "🍔", "west", 100, 250, "漢堡、炸雞、速食連鎖"], ["其他異國", "🌮", "west", 200, 500, "墨西哥、美式、德式等"],
+  ["火鍋", "🍲", "pot", 250, 600, "個人鍋、麻辣鍋、薑母鴨、羊肉爐"], ["燒肉燒烤", "🔥", "pot", 350, 900, "日式燒肉、韓式烤肉、燒烤"],
+  ["海鮮", "🦐", "sea", 300, 900, "活海鮮、海產、生魚片"], ["素食", "🥬", "veg", 80, 250, "素食、蔬食、素自助餐"],
+  ["咖啡廳", "☕", "snack", 120, 300, "咖啡、輕食、下午茶"], ["甜點蛋糕", "🍰", "snack", 80, 250, "蛋糕、鬆餅、可麗餅、甜甜圈"], ["麵包烘焙", "🥐", "snack", 40, 150, "麵包、貝果、吐司"], ["冰品豆花", "🍧", "snack", 40, 100, "剉冰、豆花、冰淇淋"], ["手搖飲料", "🧋", "snack", 40, 90, "珍奶、果汁、茶飲"],
+  ["其他餐廳", "🍽️", "other", 100, 300, "店名看不出類型的餐廳"]
+].map(([n, e, g, lo, hi, ex]) => ({ n, e, g, lo, hi, ex, c1: GROUP[g].c1, c2: GROUP[g].c2, sn: g === "snack" }));
 const CAT = Object.fromEntries(CATS.map(c => [c.n, c]));
-const LEGACY = { "中式台菜": "中式料理", "西式早午餐": "西式義式", "火鍋燒烤": "火鍋", "甜點冰品": "甜點麵包", "宵夜": "宵夜炸物" };
-const catOf = c => CAT[c] || CAT[LEGACY[c]] || CAT["其他"];
+// 舊版分類名稱（舊紀錄、群組自己加的店）對到新分類
+const LEGACY = { "小吃": "台式小吃", "麵食": "麵店", "便當飯類": "飯類便當", "中式料理": "中式餐廳", "日式": "丼飯定食", "南洋料理": "印度南洋", "美式速食": "漢堡速食", "西式義式": "義式披薩", "早餐早午餐": "早餐店", "燒烤": "燒肉燒烤", "宵夜炸物": "鹹酥雞炸物", "甜點麵包": "甜點蛋糕", "飲料手搖": "手搖飲料", "其他": "其他餐廳", "中式台菜": "中式餐廳", "西式早午餐": "早午餐", "火鍋燒烤": "火鍋", "甜點冰品": "甜點蛋糕", "宵夜": "鹹酥雞炸物" };
+const catOf = c => CAT[c] || CAT[LEGACY[c]] || CAT["其他餐廳"];
 function guessCat(t) {
-  const n = [t.name, t["name:zh"], t["name:en"]].filter(Boolean).join(" "), cu = (t.cuisine || "").toLowerCase(), am = t.amenity || "", sh = t.shop || "";
+  const n = [t.name, t["name:zh"], t["name:zh-Hant"], t["name:en"], t.brand].filter(Boolean).join(" "), cu = (t.cuisine || "").toLowerCase(), am = t.amenity || "", sh = t.shop || "";
   const has = re => re.test(n), cuh = re => re.test(cu);
-  if (t["diet:vegan"] === "only" || t["diet:vegetarian"] === "only" || cuh(/vegetarian|vegan/) || has(/素食|蔬食|素齋|素菜|蔬菜料理/)) return "素食";
-  if (sh === "beverages" || cuh(/bubble_tea|juice|smoothie/) || has(/手搖|珍珠|奶茶|茶飲|紅茶|50嵐|清心|可不可|迷客夏|CoCo|大苑子|萬波|五桐號|得正|麻古|鮮茶道|一沐日|果汁|飲料|茶坊|茶飲|COMEBUY|老虎堂|貢茶/i)) return "飲料手搖";
-  if (am === "ice_cream" || cuh(/ice_cream|frozen_yogurt|shaved_ice/) || has(/冰店|冰品|豆花|雪花冰|剉冰|仙草|愛玉|冰淇淋|霜淇淋|杜鵑窩/)) return "冰品豆花";
-  if (sh === "bakery" || sh === "pastry" || sh === "confectionery" || cuh(/dessert|cake|donut|crepe|waffle|pastry|bakery|chocolate/) || has(/蛋糕|麵包|烘焙|甜點|鬆餅|布丁|麻糬|餅舖|餅店|可麗|泡芙|手工餅|甜甜圈|Bakery|Cake/i)) return "甜點麵包";
-  if (am === "cafe" || sh === "coffee" || cuh(/coffee|cafe/) || has(/咖啡|cafe|café|coffee|珈琲|starbucks|路易莎|85度C/i)) return "咖啡廳";
-  if (cuh(/hot_pot|shabu|steamboat/) || has(/火鍋|麻辣鍋|涮涮|小火鍋|鍋物|羊肉爐|薑母鴨|石頭火鍋|臭臭鍋|酸菜白肉|shabu|鴛鴦鍋/i)) return "火鍋";
-  if (am === "bbq" || cuh(/barbecue|bbq|grill|yakiniku|yakitori/) || has(/燒肉|燒烤|烤肉|串燒|燒鳥|碳烤|炭烤|居酒屋/)) return "燒烤";
-  if (cuh(/korean/) || has(/韓式|韓國|韓食|部隊鍋|拌飯|首爾|辣炒年糕|韓\b/)) return "韓式";
-  if (cuh(/thai|vietnamese|indian|malaysian|indonesian|singaporean|burmese|nepalese|asian/) || has(/泰式|泰國|泰味|越南|越式|河粉|印度|南洋|馬來|星馬|印尼|緬甸|打拋|海南雞|咖哩屋/)) return "南洋料理";
-  if (cuh(/japanese|sushi|ramen|udon|izakaya|donburi|tonkatsu|soba|takoyaki/) || has(/拉麵|壽司|丼|日式|和食|定食|豬排|日本|章魚燒|鯛魚燒|烏龍麵|蕎麥|咖哩|爭鮮|藏壽司|すし|ラーメン/)) return "日式";
-  if (cuh(/burger|fried_chicken|american|hot_dog|pizza/) || has(/漢堡|堡|炸雞|美式|麥當勞|肯德基|摩斯|漢堡王|頂呱呱|丹丹|Subway|拿坡里|達美樂|必勝客|McDonald|KFC|MOS/i)) return "美式速食";
-  if (cuh(/breakfast|brunch|sandwich/) || has(/早餐|早午餐|蛋餅|三明治|吐司|美而美|弘爺|麥味登|拉亞|早安|晨間|Brunch/i)) return "早餐早午餐";
-  if (cuh(/italian|pasta|steak|french|western|spanish|mexican|european|mediterranean|german|international/) || has(/義大利|義式|披薩|pizza|牛排|排餐|西餐|法式|bistro|餐酒|pasta|燉飯|墨西哥|西班牙|Trattoria/i)) return "西式義式";
-  if (has(/雞排|鹹酥雞|鹽酥雞|滷味|炸物|關東煮|宵夜|鴨頭|串串|炸串|地瓜球/)) return "宵夜炸物";
-  if (has(/阿給|魚丸|小吃|臭豆腐|腸|粽|肉圓|蚵仔|米糕|碗粿|鐵蛋|魚酥|肉羹|魷魚羹|蝦捲|胡椒餅|蔥油餅|割包|刈包|潤餅|豬血糕|甜不辣|生煎包|水煎包|鹹粥|肉粽|大餅包小餅/)) return "小吃";
-  if (cuh(/seafood|fish/) || has(/海鮮|海產|活海|漁港|蟹|蝦|海味|生魚片/)) return "海鮮";
-  if (cuh(/noodle|ramen|beef_noodle/) || has(/麵|米粉|粄條|餛飩|抄手|冬粉/)) return "麵食";
-  if (cuh(/rice|bento/) || has(/便當|飯|自助餐|快餐|燴|池上|悟饕/)) return "便當飯類";
-  if (cuh(/taiwanese/) || has(/熱炒|快炒|台菜|小館|家常|客家|古早味|海產店|食堂/)) return "台菜熱炒";
-  if (cuh(/chinese|cantonese|sichuan|dim_sum|dumpling|hunan|shanghai|hong_kong|chongqing/) || has(/港式|燒臘|點心|川味|湘|上海|餃|包子|小籠|鍋貼|眷村|飲茶|川菜|粵菜/)) return "中式料理";
-  if (am === "fast_food") return "小吃";
-  return "其他";
+  if (t["diet:vegan"] === "only" || t["diet:vegetarian"] === "only" || cuh(/vegetarian|vegan/) || has(/素食|蔬食|素齋|素菜|齋/)) return "素食";
+  if (am === "bar" || am === "pub" || am === "biergarten" || has(/酒吧|酒館|精釀|啤酒|\bbar\b|\bpub\b|brewing/i)) return "酒吧小酒館";
+  if (sh === "beverages" || sh === "tea" || cuh(/bubble_tea|juice|smoothie|\btea\b/) || has(/手搖|珍珠|奶茶|茶飲|紅茶|50嵐|清心|可不可|迷客夏|CoCo|大苑子|萬波|五桐號|得正|麻古|鮮茶道|一沐日|果汁|飲料|茶坊|COMEBUY|老虎堂|貢茶|水巷茶弄|茶湯會|珍煮丹|龜記|再睡5分鐘|鶴茶樓|日出茶太|天仁/i)) return "手搖飲料";
+  if (am === "ice_cream" || cuh(/ice_cream|frozen_yogurt|shaved_ice/) || has(/冰店|冰品|豆花|雪花冰|剉冰|仙草|愛玉|冰淇淋|霜淇淋|杜鵑窩|冰城|冰菓/)) return "冰品豆花";
+  if (sh === "bakery" || cuh(/bakery|bagel/) || has(/麵包|烘焙|貝果|吐司專賣|bakery|boulangerie/i)) return "麵包烘焙";
+  if (sh === "pastry" || sh === "confectionery" || sh === "chocolate" || cuh(/dessert|cake|donut|crepe|waffle|pastry|chocolate|pudding/) || has(/蛋糕|甜點|鬆餅|布丁|麻糬|可麗|泡芙|甜甜圈|餅舖|餅店|手工餅|cake|dessert/i)) return "甜點蛋糕";
+  if (cuh(/brunch/) || has(/早午餐|brunch/i)) return "早午餐";
+  if (am === "cafe" || sh === "coffee" || cuh(/coffee|cafe/) || has(/咖啡|cafe|café|coffee|珈琲|starbucks|星巴克|路易莎|85度C|cama/i)) return "咖啡廳";
+  if (cuh(/hot_pot|shabu|steamboat/) || has(/火鍋|麻辣鍋|涮|小火鍋|鍋物|羊肉爐|薑母鴨|石頭火鍋|臭臭鍋|酸菜白肉|鴛鴦鍋|shabu/i)) return "火鍋";
+  if (cuh(/izakaya|yakitori/) || has(/居酒屋|串燒|燒鳥|酒場/)) return "居酒屋串燒";
+  if (am === "bbq" || cuh(/barbecue|bbq|grill|yakiniku/) || has(/燒肉|燒烤|烤肉|碳烤|炭烤|bbq/i)) return "燒肉燒烤";
+  if (cuh(/ramen/) || has(/拉麵|ラーメン|らーめん|沾麵|拉麺|ramen/i)) return "拉麵";
+  if (cuh(/sushi/) || has(/壽司|すし|鮨|爭鮮|sushi/i)) return "壽司";
+  if (cuh(/korean/) || has(/韓式|韓國|韓食|部隊鍋|拌飯|首爾|辣炒年糕|korean/i)) return "韓式";
+  if (cuh(/thai/) || has(/泰式|泰國|泰味|打拋|月亮蝦餅|thai/i)) return "泰式";
+  if (cuh(/vietnamese/) || has(/越南|越式|河粉|\bpho\b|vietnam/i)) return "越南";
+  if (cuh(/indian|malaysian|indonesian|singaporean|burmese|nepalese|asian|filipino/) || has(/印度|南洋|馬來|星馬|新加坡|印尼|緬甸|海南雞|india/i)) return "印度南洋";
+  if (cuh(/japanese|donburi|udon|soba|tonkatsu|curry|takoyaki|okonomiyaki|teishoku/) || has(/丼|定食|日式|和食|豬排|日本|咖哩|烏龍|蕎麥|章魚燒|鯛魚燒|大阪燒|日料|料亭/)) return "丼飯定食";
+  if (cuh(/breakfast|sandwich/) || has(/早餐|蛋餅|三明治|美而美|弘爺|麥味登|拉亞|早安|晨間|飯糰|蘿蔔糕|豆漿/)) return "早餐店";
+  if (has(/雞排|鹹酥雞|鹽酥雞|炸物|炸串|地瓜球|脆皮/)) return "鹹酥雞炸物";
+  if (cuh(/burger|fried_chicken|chicken|hot_dog/) || has(/漢堡|堡|炸雞|麥當勞|肯德基|摩斯|頂呱呱|丹丹|subway|mcdonald|kfc|burger/i)) return "漢堡速食";
+  if (cuh(/pizza|italian|pasta/) || has(/義大利|義式|披薩|比薩|pizza|pasta|燉飯|達美樂|必勝客|拿坡里|trattoria/i)) return "義式披薩";
+  if (cuh(/steak|french|western|european/) || has(/牛排|排餐|西餐|法式|bistro|餐酒|steak/i)) return "牛排西餐";
+  if (cuh(/mexican|american|german|spanish|international|mediterranean|turkish|greek|middle_eastern/) || has(/墨西哥|西班牙|德式|美式|土耳其|希臘|taco/i)) return "其他異國";
+  if (has(/滷味|鴨頭|關東煮|東山鴨|麻辣燙/)) return "滷味關東煮";
+  if (cuh(/cantonese|dim_sum|hong_kong/) || has(/港式|燒臘|飲茶|茶餐廳|港點|粵|叉燒|煲仔/)) return "港式燒臘";
+  if (cuh(/sichuan|hunan|chongqing|spicy/) || has(/川菜|川味|四川|麻辣|酸菜魚|重慶|湘|水煮魚/)) return "川湘麻辣";
+  if (cuh(/dumpling/) || has(/水餃|餃子|鍋貼|包子|小籠|蒸餃|湯包|饅頭/)) return "水餃鍋貼";
+  if (has(/滷肉飯|魯肉飯|雞肉飯|便當|自助餐|快餐|燴飯|池上|悟饕|飯包|爌肉/)) return "飯類便當";
+  if (has(/阿給|魚丸|小吃|臭豆腐|大腸|粽|肉圓|蚵仔|米糕|碗粿|鐵蛋|魚酥|肉羹|魷魚|蝦捲|胡椒餅|蔥油餅|割包|刈包|潤餅|豬血糕|甜不辣|生煎|水煎包|鹹粥|粥|四神湯|筒仔|蚵嗲/)) return "台式小吃";
+  if (has(/熱炒|快炒|台菜/)) return "台菜熱炒";
+  if (cuh(/seafood|fish/) || has(/海鮮|海產|活海|漁港|蟹|蝦|海味|生魚片|魚料理/)) return "海鮮";
+  if (cuh(/noodle/) || has(/麵|米粉|粄條|餛飩|抄手|冬粉/)) return "麵店";
+  if (cuh(/rice|bento/) || has(/飯|燴/)) return "飯類便當";
+  if (cuh(/taiwanese|regional/) || has(/熱炒|快炒|台菜|小館|家常|客家|合菜|食堂|古早味|辦桌/)) return "台菜熱炒";
+  if (cuh(/chinese|shanghai|beijing/) || has(/中餐|江浙|上海|北方|眷村|餐館|飯館|酒家/)) return "中式餐廳";
+  if (am === "fast_food") return "台式小吃";
+  return "其他餐廳";
 }
 const AREAS = [["老街/捷運站", 25.1695, 121.4410], ["淡江/英專路", 25.1745, 121.4515], ["新市鎮/沙崙", 25.1880, 121.4250], ["紅樹林/竹圍", 25.1420, 121.4620]]; // 我依地圖估的大約中心
 function areaOf(lat, lon) { let best = 4, bd = 2000; AREAS.forEach(([, a, b], i) => { const d = distM({ lat, lon }, { lat: a, lon: b }); if (d < bd) { bd = d; best = i; } }); return best; }
@@ -99,6 +122,8 @@ function parseOH(oh) {
   ohCache.set(oh, res); return res;
 }
 function openInfo(s, d = new Date()) {
+  const g = gMem.get(s.id);
+  if (g && g.p && g.p.openNow !== null) { const t = g.p.hours[(d.getDay() + 6) % 7] || ""; return { open: g.p.openNow, today: t.replace(/^[^:：]+[:：]\s*/, ""), src: "Google" }; }
   if (!s.hours) return null;
   const sc = parseOH(s.hours); if (!sc) return null;
   const wd = (d.getDay() + 6) % 7, t = d.getHours() * 60 + d.getMinutes();
@@ -109,43 +134,66 @@ function openInfo(s, d = new Date()) {
 }
 
 // ---------- 店家資料：OpenStreetMap ----------
-const OSM_KEY = "tsfood.osm.v2", OSM_TTL = 3 * 864e5;
-try { localStorage.removeItem("tsfood.osm.v1"); } catch (e) { }
-const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
-const SEL = `nwr(X)["amenity"~"^(restaurant|fast_food|cafe|food_court|ice_cream|bbq)$"]["name"];nwr(X)["shop"~"^(bakery|pastry|confectionery|deli|tea|coffee|beverages)$"]["name"];`;
+// 1) 網站內的 places.json（有的話最穩）2) 這台裝置的快取 3) 即時向 Overpass 下載（多台備援）
+const OSM_KEY = "tsfood.osm.v3", OSM_TTL = 7 * 864e5;
+try { ["tsfood.osm.v1", "tsfood.osm.v2"].forEach(k => localStorage.removeItem(k)); } catch (e) { }
+const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+const SEL = `nwr(X)["amenity"~"^(restaurant|fast_food|cafe|food_court|ice_cream|bbq|pub|bar|biergarten)$"]["name"];nwr(X)["shop"~"^(bakery|pastry|confectionery|deli|tea|coffee|beverages|chocolate)$"]["name"];`;
 const Q_AREA = `[out:json][timeout:90];area["boundary"="administrative"]["name"="淡水區"]->.a;(${SEL.replaceAll("X", "area.a")});out center tags qt;`;
 const Q_BBOX = `[out:json][timeout:90];(${SEL.replaceAll("X", "25.13,121.395,25.27,121.53")});out center tags qt;`;
+const KEEP = ["name", "name:zh", "name:zh-Hant", "name:en", "brand", "amenity", "shop", "cuisine", "diet:vegetarian", "diet:vegan", "opening_hours", "phone", "contact:phone", "website", "contact:website", "addr:city", "addr:district", "addr:street", "addr:housenumber"];
+async function overpassOne(u, q) {
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 60000);
+  try {
+    const r = await fetch(u, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ac.signal });
+    if (!r.ok) throw new Error(u + " HTTP " + r.status);
+    const els = (await r.json()).elements || [];
+    if (!els.length) throw new Error(u + " empty");
+    return els;
+  } finally { clearTimeout(to); }
+}
+// 兩台一組同時問，先回來的就用；都失敗再問下一組
 async function overpass(q) {
   let err;
-  for (const u of OVERPASS) {
-    try {
-      const r = await fetch(u, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" } });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return (await r.json()).elements || [];
-    } catch (e) { err = e; }
+  for (let i = 0; i < OVERPASS.length; i += 2) {
+    try { return await Promise.any(OVERPASS.slice(i, i + 2).map(u => overpassOne(u, q))); } catch (e) { err = e; }
   }
   throw err;
 }
+function slim(e) {
+  const lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon, t = e.tags || {};
+  if (lat == null || !t.name) return null;
+  const tags = {}; for (const k of KEEP) if (t[k]) tags[k] = t[k];
+  return { type: e.type, id: e.id, lat: +(+lat).toFixed(6), lon: +(+lon).toFixed(6), tags };
+}
 function toPlace(e) {
-  const t = e.tags || {}, lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
+  const t = e.tags || {}, lat = e.lat, lon = e.lon;
   if (!t.name || lat == null) return null;
   const addr = [t["addr:city"], t["addr:district"], t["addr:street"], t["addr:housenumber"] && t["addr:housenumber"] + "號"].filter(Boolean).join("");
-  return { id: e.type[0] + e.id, n: t["name:zh"] || t.name, c: guessCat(t), lat: +lat.toFixed(6), lon: +lon.toFixed(6), a: areaOf(lat, lon), addr, hours: t.opening_hours || "", phone: t.phone || t["contact:phone"] || "", web: t.website || t["contact:website"] || "", cu: t.cuisine || "" };
+  return { id: e.type[0] + e.id, n: t["name:zh-Hant"] || t["name:zh"] || t.name, c: guessCat(t), lat, lon, a: areaOf(lat, lon), addr, hours: t.opening_hours || "", phone: t.phone || t["contact:phone"] || "", web: t.website || t["contact:website"] || "", cu: t.cuisine || "" };
+}
+function buildPlaces(els) {
+  const seen = new Set(), items = [];
+  for (const e of els) { const p = toPlace(e); if (p && !seen.has(p.n + p.a)) { seen.add(p.n + p.a); items.push(p); } }
+  return items;
 }
 async function loadPlaces() {
+  try {
+    const r = await fetch("places.json", { cache: "no-cache" });
+    if (r.ok) { const j = await r.json(); if (j.items && j.items.length >= 50) return { items: buildPlaces(j.items), src: "file", t: Date.parse(j.t) || 0 }; }
+  } catch (e) { }
   const c = lsGet(OSM_KEY, null);
-  if (c && Date.now() - c.t < OSM_TTL && c.items?.length) return { items: c.items, src: "cache" };
-  $("#poolinfo").textContent = "下載淡水店家資料中…（第一次要等幾秒）";
+  if (c && Date.now() - c.t < OSM_TTL && c.els && c.els.length >= 50) return { items: buildPlaces(c.els), src: "cache", t: c.t };
+  $("#poolinfo").textContent = "下載淡水店家資料中…（第一次要等幾秒到一分鐘）";
   try {
     let els = await overpass(Q_AREA);
-    if (els.length < 30) els = await overpass(Q_BBOX);
-    const seen = new Set(), items = [];
-    for (const e of els) { const p = toPlace(e); if (p && !seen.has(p.n + p.a)) { seen.add(p.n + p.a); items.push(p); } }
-    if (!lsSet(OSM_KEY, { t: Date.now(), items })) console.warn("cache full");
-    return { items, src: "live" };
+    if (els.length < 50) els = await overpass(Q_BBOX);
+    const s = els.map(slim).filter(Boolean);
+    if (!lsSet(OSM_KEY, { t: Date.now(), els: s })) console.warn("cache full");
+    return { items: buildPlaces(s), src: "live", t: Date.now() };
   } catch (e) {
     console.error(e);
-    if (c?.items?.length) return { items: c.items, src: "stale" };
+    if (c && c.els && c.els.length) return { items: buildPlaces(c.els), src: "stale", t: c.t };
     return { items: [], src: "fail" };
   }
 }
@@ -345,54 +393,78 @@ async function reportClosed(s) {
   loadSummaries(true);
 }
 
-// ---------- Google 地圖即時資料（有金鑰才用；每日用量上限設在免費額度內） ----------
-// 依 Google 條款，評分、評論、照片不能存起來，只放在這次開啟頁面的記憶體裡。
-let gLib = null, gLoading = null, gOut = false;
-const gMem = new Map(), gImgs = new Map();
-function loadGoogle() {
-  if (!CFG.mapsKey) return Promise.resolve(null);
-  if (gLoading) return gLoading;
-  gLoading = new Promise(res => {
-    window.__tsfMaps = async () => { try { gLib = await google.maps.importLibrary("places"); res(gLib); } catch (e) { res(null); } };
-    window.gm_authFailure = () => { gLib = null; res(null); };
-    const sc = document.createElement("script");
-    sc.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(CFG.mapsKey)}&v=weekly&language=zh-TW&region=TW&loading=async&callback=__tsfMaps`;
-    sc.async = true; sc.onerror = () => res(null); document.head.appendChild(sc);
-  });
-  return gLoading;
-}
-// 這些欄位都在同一個計費等級裡，多要不會多收費
-const G_BASE = ["id", "displayName", "rating", "userRatingCount", "priceLevel", "businessStatus", "googleMapsURI", "formattedAddress", "location", "reviews", "photos"];
-const G_FULL = [...G_BASE, "priceRange", "googleMapsLinks", "nationalPhoneNumber", "regularOpeningHours", "websiteURI"];
-const isQuota = e => /RESOURCE_EXHAUSTED|quota|429/i.test(String(e && (e.message || e)));
-async function googleInfo(s) {
-  if (gMem.has(s.id)) return gMem.get(s.id);
-  if (gOut) return { err: "quota" };
-  const lib = await loadGoogle(); if (!lib) return { err: "off" };
-  const req = { textQuery: s.n + (s.lat ? "" : " 淡水"), language: "zh-TW", region: "tw", maxResultCount: 1 };
-  if (s.lat) req.locationBias = { center: { lat: s.lat, lng: s.lon }, radius: 300 };
-  let places;
-  try { ({ places } = await lib.Place.searchByText({ ...req, fields: G_FULL })); }
-  catch (e) {
-    if (isQuota(e)) { gOut = true; return { err: "quota" }; }
-    try { ({ places } = await lib.Place.searchByText({ ...req, fields: G_BASE })); }
-    catch (e2) { console.error(e2); if (isQuota(e2)) { gOut = true; return { err: "quota" }; } return { err: "fail" }; }
+// ---------- Google 地圖即時資料（Places API (New)；有金鑰才用；每日用量上限設在免費額度內） ----------
+// 依 Google 條款，評分、評論、照片、摘要都不能存起來，只放在這次開啟頁面的記憶體裡。
+let gOut = false;
+const gMem = new Map(), gImgs = new Map(), gBusy = new Map();
+const G_URL = "https://places.googleapis.com/v1/places:searchText";
+const G_FULL = ["id", "displayName", "rating", "userRatingCount", "priceLevel", "priceRange", "businessStatus", "googleMapsUri", "googleMapsLinks", "formattedAddress", "location", "reviews", "photos", "nationalPhoneNumber", "regularOpeningHours", "currentOpeningHours", "websiteUri", "reviewSummary"];
+const G_BASE = ["id", "displayName", "rating", "userRatingCount", "priceLevel", "businessStatus", "googleMapsUri", "formattedAddress", "location", "reviews", "photos"];
+async function gText(s, lang, fields) {
+  const body = { textQuery: s.n + (s.lat ? "" : " 淡水"), languageCode: lang, regionCode: "TW", maxResultCount: 1 };
+  if (s.lat) body.locationBias = { circle: { center: { latitude: s.lat, longitude: s.lon }, radius: 300 } };
+  let r;
+  try { r = await fetch(G_URL, { method: "POST", headers: { "Content-Type": "application/json", "X-Goog-Api-Key": CFG.mapsKey, "X-Goog-FieldMask": fields.map(f => "places." + f).join(",") }, body: JSON.stringify(body) }); }
+  catch (e) { throw { code: "net" }; }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const st = (j.error && j.error.status) || "";
+    if (r.status === 429 || st === "RESOURCE_EXHAUSTED") { gOut = true; throw { code: "quota" }; }
+    console.error("Google", r.status, j.error && j.error.message);
+    throw { code: r.status === 400 ? "field" : "fail" };
   }
-  const p = places && places[0];
-  if (!p) { const r = { err: "none" }; gMem.set(s.id, r); return r; }
-  const loc = p.location, far = s.lat && loc ? distM({ lat: s.lat, lon: s.lon }, { lat: loc.lat(), lon: loc.lng() }) > 400 : false;
-  const links = p.googleMapsLinks || {};
-  const r = {
-    p, far, photos: p.photos || [], reviews: p.reviews || [],
-    url: isHttps(p.googleMapsURI) ? p.googleMapsURI : gSearch(s),
-    reviewsUrl: [links.reviewsURI, links.reviewsUri].find(isHttps) || (isHttps(p.googleMapsURI) ? p.googleMapsURI : gSearch(s)),
-    photosUrl: [links.photosURI, links.photosUri].find(isHttps) || (isHttps(p.googleMapsURI) ? p.googleMapsURI : gSearch(s))
-  };
-  const ph = r.photos[0];
-  if (ph) { r.img = gPhotoURI(ph); r.imgBy = ((ph.authorAttributions || [])[0]) || null; }
-  gMem.set(s.id, r); return r;
+  return (j.places || [])[0] || null;
 }
-function gPhotoURI(ph) { try { return ph.__u || (ph.__u = ph.getURI({ maxWidth: 800, maxHeight: 600 })); } catch (e) { return ""; } }
+const normRev = x => {
+  const a = x.authorAttribution || {};
+  return { id: x.name || (a.displayName + x.publishTime), rating: x.rating || 0, text: (x.text && x.text.text) || (x.originalText && x.originalText.text) || "", lang: (x.originalText && x.originalText.languageCode) || (x.text && x.text.languageCode) || "", time: x.relativePublishTimeDescription || "", author: a.displayName || "Google 使用者", uri: isHttps(a.uri) ? a.uri : "" };
+};
+function googleInfo(s) {
+  if (gMem.has(s.id)) return Promise.resolve(gMem.get(s.id));
+  if (gBusy.has(s.id)) return gBusy.get(s.id);
+  const job = (async () => {
+    if (!CFG.mapsKey) return { err: "off" };
+    if (gOut) return { err: "quota" };
+    let x;
+    try { x = await gText(s, "zh-TW", G_FULL); }
+    catch (e) {
+      if (e.code !== "field") return { err: e.code };
+      try { x = await gText(s, "zh-TW", G_BASE); } catch (e2) { return { err: e2.code }; }
+    }
+    if (!x) { const r = { err: "none" }; gMem.set(s.id, r); return r; }
+    const loc = x.location, links = x.googleMapsLinks || {}, sm = x.reviewSummary, maps = isHttps(x.googleMapsUri) ? x.googleMapsUri : gSearch(s);
+    const p = {
+      id: x.id, name: (x.displayName && x.displayName.text) || "", rating: x.rating || 0, userRatingCount: x.userRatingCount || 0, businessStatus: x.businessStatus || "OPERATIONAL",
+      address: x.formattedAddress || "", phone: x.nationalPhoneNumber || "", hours: (x.regularOpeningHours && x.regularOpeningHours.weekdayDescriptions) || [],
+      openNow: x.currentOpeningHours && typeof x.currentOpeningHours.openNow === "boolean" ? x.currentOpeningHours.openNow : null, web: isHttps(x.websiteUri) ? x.websiteUri : "", priceRange: x.priceRange, priceLevel: x.priceLevel
+    };
+    const r = {
+      p, far: s.lat && loc ? distM({ lat: s.lat, lon: s.lon }, { lat: loc.latitude, lon: loc.longitude }) > 400 : false,
+      photos: (x.photos || []).filter(ph => ph && ph.name), reviews: (x.reviews || []).map(normRev), url: maps,
+      reviewsUrl: [links.reviewsUri, sm && sm.reviewsUri].find(isHttps) || maps, photosUrl: [links.photosUri].find(isHttps) || maps,
+      summary: sm && sm.text && sm.text.text ? { text: sm.text.text, disc: (sm.disclosureText && sm.disclosureText.text) || "摘要由 Gemini 生成", flag: isHttps(sm.flagContentUri) ? sm.flagContentUri : "" } : null,
+      more: 0
+    };
+    const ph = r.photos[0]; if (ph) { r.img = gPhotoURI(ph); r.imgBy = (ph.authorAttributions || [])[0] || null; }
+    gMem.set(s.id, r); return r;
+  })();
+  gBusy.set(s.id, job); job.finally(() => gBusy.delete(s.id));
+  return job;
+}
+// 用不同語言查，Google 會給「原本用那個語言寫的」另外 5 則評論（2026-12 實測）
+const MORE_LANGS = ["en", "ja"];
+async function moreReviews(s) {
+  const r = gMem.get(s.id); if (!r || !r.p || r.more === 1) return;
+  r.more = 1;
+  for (const lang of MORE_LANGS) {
+    try {
+      const x = await gText(s, lang, ["id", "reviews"]);
+      if (x && x.id === r.p.id) { const seen = new Set(r.reviews.map(v => v.id)); for (const v of (x.reviews || []).map(normRev)) if (!seen.has(v.id)) { seen.add(v.id); r.reviews.push(v); } }
+    } catch (e) { if (e.code === "quota") { r.more = 3; return; } }
+  }
+  r.more = 2;
+}
+const gPhotoURI = ph => `https://places.googleapis.com/v1/${ph.name}/media?maxWidthPx=800&maxHeightPx=600&key=${encodeURIComponent(CFG.mapsKey)}`;
 // 同一張 Google 照片只建立一個 <img>，避免重新整理畫面時重複下載（每張照片都算用量）
 function gImgEl(id) {
   let el = gImgs.get(id); if (el) return el;
@@ -401,7 +473,7 @@ function gImgEl(id) {
 }
 function hydrate(root) { root.querySelectorAll("[data-gimg]").forEach(ph => { const el = gImgEl(ph.dataset.gimg); if (el) ph.replaceWith(el.isConnected ? el.cloneNode() : el); else ph.remove(); }); }
 function gPrice(p) {
-  const pr = p.priceRange, num = x => x && (x.units != null ? Number(x.units) : null);
+  const pr = p.priceRange, num = x => x && x.units != null ? Number(x.units) : null;
   if (pr && (pr.startPrice || pr.endPrice)) { const a = num(pr.startPrice), b = num(pr.endPrice); if (a != null || b != null) return { lo: a ?? b, hi: b ?? a, txt: `$${a ?? ""}${b != null ? "–" + b : "+"}` }; }
   const lv = String(p.priceLevel || ""), m = /VERY_EXPENSIVE/.test(lv) ? [800, 1500, "$$$$"] : /INEXPENSIVE/.test(lv) ? [50, 200, "$"] : /MODERATE/.test(lv) ? [200, 400, "$$"] : /EXPENSIVE/.test(lv) ? [400, 800, "$$$"] : null;
   return m ? { lo: m[0], hi: m[1], txt: m[2] } : null;
@@ -430,28 +502,53 @@ const ratingHTML = s => {
 const priceHTML = s => { const p = priceOf(s); return `<span>${esc(p.txt)}${p.src === "估" ? '<span class="mute">（估）</span>' : ""}</span>`; };
 const isClosedG = s => { const g = gOk(s); return g && String(g.p.businessStatus) === "CLOSED_PERMANENTLY"; };
 
-// ---------- 定位 ----------
-function locate() {
-  return new Promise(res => {
-    const info = t => { $("#locinfo").textContent = t; };
-    if (!navigator.geolocation) { toast("這個瀏覽器不支援定位"); return res(null); }
-    info("定位中…");
-    navigator.geolocation.getCurrentPosition(p => {
-      me = { lat: p.coords.latitude, lon: p.coords.longitude };
-      const far = distM(me, { lat: 25.17, lon: 121.44 }) > 15000;
-      info(far ? "不在淡水附近" : "已定位・附近");
-      if (far) toast("你目前不在淡水附近，距離會很遠喔");
-      else if (!F.near && F.a === null) { F.near = 1000; toast("已定位！先幫你篩 1 公里內的店"); }
-      $("#sort").value = "near"; filtersChanged(); showMe(); res(me);
-    }, e => { info("開啟定位"); toast(e.code === 1 ? "你拒絕了定位權限，可以到瀏覽器設定打開" : "定位失敗，請到戶外或稍後再試"); res(null); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
-  });
+// ---------- 我的位置：手機定位、選淡水地點、在地圖上點 ----------
+// 地點座標是我依地圖估的大約位置
+const SPOTS = [["捷運淡水站", 25.1677, 121.4455], ["淡水老街", 25.1700, 121.4390], ["英專路", 25.1712, 121.4462], ["淡江大學", 25.1752, 121.4502], ["真理大學", 25.1757, 121.4335], ["漁人碼頭", 25.1830, 121.4110], ["沙崙", 25.1880, 121.4140], ["淡海新市鎮", 25.1890, 121.4320], ["捷運紅樹林站", 25.1545, 121.4590], ["捷運竹圍站", 25.1370, 121.4600]];
+{ const m = lsGet("tsfood.me", null); if (m && typeof m.lat === "number" && typeof m.lon === "number" && !(m.src === "gps" && Date.now() - (m.at || 0) > 3600e3)) me = m; }
+const inApp = /Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(navigator.userAgent);
+function locLabel() { $("#locinfo").textContent = me ? me.label || "已定位" : "選擇位置"; }
+function setMe(lat, lon, label, src) {
+  me = { lat, lon, label, src, at: Date.now() }; lsSet("tsfood.me", me);
+  locLabel(); $("#sort").value = "near"; filtersChanged(); showMe(true);
 }
-$("#locbtn").onclick = locate;
+function clearMe() { me = null; try { localStorage.removeItem("tsfood.me"); } catch (e) { } F.near = 0; locLabel(); filtersChanged(); if (meMarker) { meMarker.remove(); meMarker = null; } }
+function gps() {
+  const msg = t => { $("#gpsmsg").innerHTML = t; };
+  if (!window.isSecureContext || !navigator.geolocation) { msg("這個瀏覽器不能定位，請選下面的地點，或在地圖上點你的位置。"); return; }
+  msg("📡 定位中…第一次會跳出詢問，請按「允許」");
+  const ok = p => {
+    const { latitude: lat, longitude: lon, accuracy } = p.coords, km = distM({ lat, lon }, { lat: 25.17, lon: 121.44 }) / 1000;
+    if (km > 15) { setMe(lat, lon, "我的位置（不在淡水）", "gps"); msg(`你現在離淡水大約 ${km.toFixed(0)} 公里，所以每家店都很遠。要找淡水的店，可以改選下面的淡水地點。`); return; }
+    setMe(lat, lon, "我的位置", "gps"); $("#dlgloc").close(); toast(`定位成功（誤差約 ${Math.round(accuracy)} 公尺），店家改成由近到遠`);
+  };
+  const fail = e => {
+    const tip = e.code === 1
+      ? (inApp ? "你是在 LINE／Facebook 裡面開的，它的內建瀏覽器常常不給定位。請按右上角「⋯」→「用預設瀏覽器開啟」（Safari 或 Chrome）。" : "定位權限被拒絕了。<br>iPhone：設定 → 隱私權與安全性 → 定位服務 → 打開，並把 Safari 網站設成「使用 App 期間」。<br>Android：Chrome 網址列左邊的圖示 → 權限 → 位置 → 允許。<br>改好後重新整理這頁。")
+      : e.code === 3 ? "定位太久沒有回應，可能在室內收訊不好。" : "手機暫時抓不到位置（請確認手機的定位服務有打開）。";
+    msg("😢 " + tip + "<br><b>也可以直接選下面的地點，或在地圖上點你的位置。</b>");
+  };
+  navigator.geolocation.getCurrentPosition(ok, e => {
+    if (e.code === 1) return fail(e);
+    navigator.geolocation.getCurrentPosition(ok, fail, { enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 });
+  }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+}
+function openLoc() {
+  $("#gpsmsg").innerHTML = inApp ? "提醒：在 LINE／Facebook 裡面開常常不能定位，不行的話改用 Safari／Chrome 開。" : "";
+  $("#spots").innerHTML = SPOTS.map((s, i) => `<button type="button" class="chip ${me && me.label === s[0] + "附近" ? "on" : ""}" data-sp="${i}">${s[0]}</button>`).join("");
+  $("#dlgloc").returnValue = ""; $("#dlgloc").showModal();
+}
+$("#locbtn").onclick = openLoc;
+$("#gpsbtn").onclick = gps;
+$("#spots").onclick = e => { const b = e.target.closest("[data-sp]"); if (!b) return; const s = SPOTS[+b.dataset.sp]; setMe(s[1], s[2], s[0] + "附近", "spot"); $("#dlgloc").close(); toast(`位置設在${s[0]}附近，店家改成由近到遠`); };
+let picking = false;
+$("#pickmap").onclick = () => { $("#dlgloc").close(); picking = true; location.hash = "#map"; setView("map"); toast("👆 在地圖上點一下你的位置"); };
+$("#clearloc").onclick = () => { clearMe(); $("#dlgloc").close(); toast("不用位置，顯示全淡水"); };
 
 // ---------- 篩選 ----------
-const F = { meal: "main", c: new Set(), a: null, near: 0, r: 0, p: 0, n: 20, open: false, norep: false, ...lsGet("tsfood.pref", {}) };
-F.c = new Set(); if (![10, 20, 30, 40].includes(F.n)) F.n = 20;
-const savePref = () => lsSet("tsfood.pref", { meal: F.meal === "fav" ? "main" : F.meal, n: F.n });
+const F = { g: "all", c: new Set(), a: null, near: 0, r: 0, p: 0, n: 20, open: false, norep: false };
+{ const x = lsGet("tsfood.pref", {}); if (GROUP[x.g] || x.g === "all") F.g = x.g; if ([10, 20, 30, 40].includes(x.n)) F.n = x.n; }
+const savePref = () => lsSet("tsfood.pref", { g: F.g === "fav" ? "all" : F.g, n: F.n });
 function allShops() {
   const base = S.places.length ? S.places : BASE;
   return [...base, ...S.shops.map(s => ({ ...s, u: 1 }))].filter(s => !S.hidden.includes(s.id));
@@ -459,11 +556,9 @@ function allShops() {
 const shopById = id => allShops().find(x => x.id === id) || S.places.find(x => x.id === id);
 const distOf = s => me && s.lat ? distM(me, s) : 1e9;
 function myRating(name) { const r = S.meals.filter(m => m.shop === name && m.star > 0); return r.length ? r.reduce((a, m) => a + m.star, 0) / r.length : 0; }
-function passes(s, skipCat) {
+function passes(s, skipCat, skipGroup) {
   const c = catOf(s.c);
-  if (F.meal === "main" && c.sn) return false;
-  if (F.meal === "snack" && !c.sn) return false;
-  if (F.meal === "fav" && !favs.has(s.id)) return false;
+  if (!skipGroup) { if (F.g === "fav") { if (!favs.has(s.id)) return false; } else if (F.g !== "all" && c.g !== F.g) return false; }
   if (!skipCat && F.c.size && !F.c.has(c.n)) return false;
   if (F.a !== null && s.a !== F.a) return false;
   if (F.near && distOf(s) > F.near) return false;
@@ -478,33 +573,38 @@ function pool() {
   const ws = ymd(weekStart(new Date())), eaten = F.norep ? new Set(S.meals.filter(m => m.date >= ws).map(m => m.shop)) : null;
   return allShops().filter(s => passes(s) && !(eaten && eaten.has(s.n)));
 }
-function chipsHTML(items, isOn) { return items.map(([v, l, n], i) => `<button class="chip ${isOn(v) ? "on" : ""}" data-i="${i}">${l}${n != null ? `<span class="n">${n}</span>` : ""}</button>`).join(""); }
+function chipsHTML(items, isOn) { return items.map(([v, l, n], i) => `<button type="button" class="chip ${isOn(v) ? "on" : ""}" data-i="${i}">${l}${n != null ? `<span class="n">${n}</span>` : ""}</button>`).join(""); }
 function bindChips(el, items, onPick) { el.onclick = e => { const b = e.target.closest("button[data-i]"); if (!b) return; onPick(items[+b.dataset.i][0]); filtersChanged(); }; }
 function renderFilters() {
-  const meals = [["main", "🍽️ 正餐"], ["snack", "🧋 點心飲料"], ["all", "全部"], ["fav", `❤️ 收藏（${favs.size}）`]];
-  $$('[data-f="meal"]').forEach(el => { el.innerHTML = chipsHTML(meals, v => F.meal === v); bindChips(el, meals, v => { F.meal = v; F.c.clear(); savePref(); }); });
-  const base = allShops().filter(s => passes(s, true)), cnt = {};
-  base.forEach(s => { const c = catOf(s.c).n; cnt[c] = (cnt[c] || 0) + 1; });
-  const cats = [["*", "全部類型", base.length], ...CATS.filter(c => (F.meal === "main" ? !c.sn : F.meal === "snack" ? c.sn : true) && (cnt[c.n] || F.c.has(c.n))).map(c => [c.n, c.e + " " + c.n, cnt[c.n] || 0])];
+  const all = allShops(), g0 = all.filter(s => passes(s, true, true)), gc = {};
+  g0.forEach(s => { const k = catOf(s.c).g; gc[k] = (gc[k] || 0) + 1; });
+  const groups = [["all", "全部", g0.length], ...GROUPS.filter(g => gc[g.k] || F.g === g.k).map(g => [g.k, g.e + " " + g.n, gc[g.k] || 0]), ["fav", "❤️ 收藏", favs.size]];
+  $$('[data-f="meal"]').forEach(el => { el.innerHTML = chipsHTML(groups, v => F.g === v); bindChips(el, groups, v => { F.g = v; F.c.clear(); savePref(); }); });
+  const c0 = all.filter(s => passes(s, true)), cnt = {};
+  c0.forEach(s => { const k = catOf(s.c).n; cnt[k] = (cnt[k] || 0) + 1; });
+  const leaves = CATS.filter(c => (F.g === "all" || F.g === "fav" || c.g === F.g) && (cnt[c.n] || F.c.has(c.n)));
+  const cats = [["*", F.g === "all" || F.g === "fav" ? "全部類型" : "全部" + GROUP[F.g].n, c0.length], ...leaves.map(c => [c.n, c.e + " " + c.n, cnt[c.n] || 0])];
   $$('[data-f="cat"]').forEach(el => { el.innerHTML = chipsHTML(cats, v => v === "*" ? !F.c.size : F.c.has(v)); bindChips(el, cats, v => { if (v === "*") F.c.clear(); else F.c.has(v) ? F.c.delete(v) : F.c.add(v); }); });
+  const hint = F.c.size ? [...F.c].map(n => `${CAT[n].e} ${n}：${CAT[n].ex}`).join("　") : F.g !== "all" && F.g !== "fav" ? "包含：" + CATS.filter(c => c.g === F.g).map(c => c.n).join("、") : "";
+  $$('[data-f="hint"]').forEach(el => el.textContent = hint);
   const dist = [["all", "全淡水"], ["n500", "📍 500 公尺內"], ["n1000", "📍 1 公里內"], ["n3000", "📍 3 公里內"], ...AREA_NAMES.map((a, i) => [i, a])];
   const price = [[0, "不限"], [1, "💰 $150 以下"], [2, "💰💰 $150–300"], [3, "💰💰💰 $300 以上"]];
   const rate = [[0, "不限"], [4, "★ 4 以上"], [4.5, "★ 4.5 以上"]];
   const nn = [[10, "10 格"], [20, "20 格"], [30, "30 格"], [40, "40 格"]];
   $$('[data-f="more"]').forEach(el => {
-    el.innerHTML = `<div class="lab">距離・區域</div><div class="chips wrap" data-k="d">${chipsHTML(dist, v => v === "all" ? F.a === null && !F.near : typeof v === "string" ? F.near === +v.slice(1) : F.a === v)}</div>
+    el.innerHTML = `<div class="lab">距離・區域 ${me ? "" : '<span class="note">（用距離要先在上方「📍」設定位置）</span>'}</div><div class="chips wrap" data-k="d">${chipsHTML(dist, v => v === "all" ? F.a === null && !F.near : typeof v === "string" ? F.near === +v.slice(1) : F.a === v)}</div>
       <div class="lab">價位 <span class="note">（沒有實際價錢的店用類型估計）</span></div><div class="chips wrap" data-k="p">${chipsHTML(price, v => F.p === v)}</div>
       <div class="lab">評分 <span class="note">（有讀過 Google 的用 Google 分數，其他用站內評分；沒評分的店會被濾掉）</span></div><div class="chips wrap" data-k="r">${chipsHTML(rate, v => F.r === v)}</div>
       <div class="lab">轉盤要放幾家</div><div class="chips wrap" data-k="n">${chipsHTML(nn, v => F.n === v)}</div>
       <label class="note" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" data-k="open" ${F.open ? "checked" : ""}> 只看現在確定營業中的（只有部分店家有營業時間資料）</label>
       <label class="note" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" data-k="norep" ${F.norep ? "checked" : ""}> 排除這週已經吃過的</label>
-      <div class="row" style="margin-top:10px"><button class="btn ghost sm" data-k="reset">清除所有篩選</button></div>`;
+      <div class="row" style="margin-top:10px"><button type="button" class="btn ghost sm" data-k="reset">清除所有篩選</button></div>`;
     el.onclick = e => {
       const b = e.target.closest("button"); if (!b) return;
-      const k = b.closest("[data-k]")?.dataset.k;
-      if (k === "reset") { Object.assign(F, { a: null, near: 0, r: 0, p: 0, open: false, norep: false }); F.c.clear(); filtersChanged(); return; }
+      const k = b.closest("[data-k]") && b.closest("[data-k]").dataset.k;
+      if (k === "reset") { Object.assign(F, { g: "all", a: null, near: 0, r: 0, p: 0, open: false, norep: false }); F.c.clear(); savePref(); filtersChanged(); return; }
       if (!b.dataset.i) return; const i = +b.dataset.i;
-      if (k === "d") { const v = dist[i][0]; if (v === "all") { F.a = null; F.near = 0; } else if (typeof v === "string") { F.near = +v.slice(1); F.a = null; if (!me) locate(); } else { F.a = v; F.near = 0; } }
+      if (k === "d") { const v = dist[i][0]; if (v === "all") { F.a = null; F.near = 0; } else if (typeof v === "string") { F.near = +v.slice(1); F.a = null; if (!me) openLoc(); } else { F.a = v; F.near = 0; } }
       if (k === "p") F.p = price[i][0];
       if (k === "r") F.r = rate[i][0];
       if (k === "n") { F.n = nn[i][0]; savePref(); }
@@ -623,7 +723,7 @@ function pickSlices() {
   const p = pool().slice();
   for (let i = p.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [p[i], p[j]] = [p[j], p[i]]; }
   slices = p.slice(0, F.n);
-  $("#poolinfo").textContent = p.length ? `符合條件的有 ${p.length} 家店` : (F.meal === "fav" ? "還沒有收藏的店，到「探索」按 🤍 收藏" : F.near && !me ? "先按上方「📍開啟定位」" : "沒有符合的店，放寬一下條件吧");
+  $("#poolinfo").textContent = p.length ? `符合條件的有 ${p.length} 家店` : (F.g === "fav" ? "還沒有收藏的店，到「探索」按 🤍 收藏" : F.near && !me ? "先按上方「📍」設定你的位置" : "沒有符合的店，放寬一下條件吧");
   $("#slicecount").textContent = slices.length ? `轉盤上 ${slices.length} 家${p.length > slices.length ? "，按「換一批」換別家" : ""}` : "";
   $("#go").disabled = !slices.length;
 }
@@ -686,13 +786,13 @@ function done(s) {
   $("#cheer").textContent = "🎉 就決定是你了！";
   pushRecent(s); renderLastWin(); showWin(s);
 }
-function winHTML(s) {
-  const c = catOf(s.c), d = distOf(s), g = gMem.get(s.id);
+function winHTML(s, gr) {
+  const c = catOf(s.c), d = distOf(s), g = gr || gMem.get(s.id) || (gOut ? { err: "quota" } : null);
   let gl = "";
-  if (CFG.mapsKey) gl = !g ? "讀取 Google 評分中…" : g.p ? `Google ★ ${g.p.rating ? g.p.rating.toFixed(1) : "–"}（${(g.p.userRatingCount || 0).toLocaleString("zh-TW")} 則評論）${String(g.p.businessStatus) === "CLOSED_PERMANENTLY" ? "・⚠️ Google 顯示已歇業" : ""}` : g.err === "quota" ? "今天的 Google 免費額度用完了" : "";
+  if (CFG.mapsKey) gl = !g ? "讀取 Google 評分中…" : g.p ? `Google ★ ${g.p.rating ? g.p.rating.toFixed(1) : "–"}（${(g.p.userRatingCount || 0).toLocaleString("zh-TW")} 則評論）${g.p.businessStatus === "CLOSED_PERMANENTLY" ? "・⚠️ Google 顯示已歇業" : ""}` : g.err ? gErrText(g.err) : "";
   return cvHTML(s, { link: 1 }) + `<div class="winb"><div class="k">今天就吃</div><div class="nm">${esc(s.n)}</div>
     <div class="tags"><span class="tag">${c.e} ${esc(c.n)}</span>${d < 1e9 ? `<span class="tag">📍 ${fmtDist(d)}</span>` : ""}<span class="tag">${esc(priceOf(s).txt)}${priceOf(s).src === "估" ? "（估）" : ""}</span>${stat(s).n ? `<span class="tag">站內 ★ ${stat(s).avg.toFixed(1)}</span>` : ""}</div>
-    <p class="note" id="wg" style="margin:8px 0 0">${esc(gl)}</p>
+    <p class="note" id="wg" style="margin:8px 0 0">${esc(gl)}</p>${g && g.summary ? `<p class="aisum small">✨ ${esc(g.summary.text.split("\n")[0])}<br><span class="note">${esc(g.summary.disc)}</span></p>` : ""}
     <div class="acts"><a href="${esc(gDir(s))}" target="_blank" rel="noopener"><i>🧭</i>導航</a><button type="button" data-w="see"><i>📖</i>看詳情</button><button type="button" data-w="fav"><i>${favs.has(s.id) ? "❤️" : "🤍"}</i>收藏</button><button type="button" data-w="share"><i>📤</i>分享</button><button type="button" data-w="again"><i>🔄</i>再轉</button></div></div>`;
 }
 function showWin(s) {
@@ -700,7 +800,7 @@ function showWin(s) {
   const b = $("#winbody"); b.innerHTML = winHTML(s); hydrate(b);
   const d = $("#dlgwin"); if (!d.open) d.showModal();
   confetti();
-  if (CFG.mapsKey && !gMem.has(s.id)) googleInfo(s).then(() => { if (winShop === s && d.open) { b.innerHTML = winHTML(s); hydrate(b); } renderLastWin(); renderSoon(); });
+  if (CFG.mapsKey && !gMem.has(s.id)) googleInfo(s).then(r => { if (winShop === s && d.open) { b.innerHTML = winHTML(s, r); hydrate(b); } renderLastWin(); renderSoon(); });
 }
 $("#winbody").onclick = e => {
   const b = e.target.closest("[data-w]"); if (!b || !winShop) return;
@@ -742,6 +842,7 @@ function initMap() {
   lmap = L.map("lmap", { preferCanvas: true, scrollWheelZoom: false }).setView([25.172, 121.445], 14);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(lmap);
   layer = L.layerGroup().addTo(lmap);
+  lmap.on("click", e => { if (!picking) return; picking = false; setMe(+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6), "地圖上選的位置", "map"); toast("📍 位置設好了，店家改成由近到遠"); });
   lmap.on("popupopen", e => { const b = e.popup.getElement().querySelector("[data-open]"); if (b) b.onclick = () => { const s = shopById(b.dataset.open); if (s) openPlace(s); }; });
   renderMarkers(); showMe();
 }
@@ -778,7 +879,7 @@ function cardHTML(s) {
 }
 function renderShops() {
   const L1 = sortedList();
-  $("#listinfo").textContent = `共 ${L1.length} 家${me ? "" : "・按上方「📍開啟定位」可以依距離排序"}`;
+  $("#listinfo").textContent = `共 ${L1.length} 家${me ? "・由近到遠" : "・按上方「📍」設定位置可以依距離排序"}${S.dataInfo ? "・" + S.dataInfo : ""}`;
   $("#shops").innerHTML = L1.length ? L1.slice(0, shown).map(cardHTML).join("") : '<p class="empty">沒有符合的店家，換個關鍵字或放寬篩選。</p>';
   hydrate($("#shops"));
   $("#moreshops").hidden = L1.length <= shown;
@@ -791,13 +892,13 @@ $("#shops").onclick = e => {
 };
 $("#shops").onkeydown = e => { if (e.key === "Enter" && e.target.matches("[data-open]")) $("#shops").onclick(e); };
 let qT = 0; $("#q").oninput = () => { clearTimeout(qT); qT = setTimeout(() => { shown = PAGE; renderShops(); }, 200); };
-$("#sort").onchange = () => { if ($("#sort").value === "near" && !me) locate(); renderShops(); };
-$("#view").onclick = e => {
-  const b = e.target.closest("button"); if (!b) return; view = b.dataset.v;
-  $$("#view button").forEach(x => x.classList.toggle("on", x === b));
-  $("#lmap").hidden = view !== "map";
-  if (view === "map") { initMap(); renderMarkers(); setTimeout(() => lmap && lmap.invalidateSize(), 60); }
-};
+$("#sort").onchange = () => { if ($("#sort").value === "near" && !me) openLoc(); renderShops(); };
+function setView(v) {
+  view = v; $$("#view button").forEach(x => x.classList.toggle("on", x.dataset.v === v));
+  $("#lmap").hidden = v !== "map";
+  if (v === "map") { initMap(); renderMarkers(); setTimeout(() => lmap && lmap.invalidateSize(), 60); }
+}
+$("#view").onclick = e => { const b = e.target.closest("button"); if (b) setView(b.dataset.v); };
 
 // ---------- 店家頁 ----------
 const P = { s: null, g: null, rv: null, tab: "info", gf: "all", cf: "all", gph: 1 };
@@ -825,17 +926,17 @@ async function loadReviews(s) {
 }
 function renderPlace() {
   const s = P.s, c = catOf(s.c), st = stat(s), g = P.g && P.g.p ? P.g : null, d = distOf(s), dlg = $("#dlgp"), keep = dlg.scrollTop;
-  const phone = (g && g.p.nationalPhoneNumber) || s.phone || "";
+  const phone = (g && g.p.phone) || s.phone || "";
   const nG = g ? g.reviews.length : 0, nC = Array.isArray(P.rv) ? P.rv.length : st.n;
   const gBox = !CFG.mapsKey ? `<span class="note">Google 評分</span><a href="${esc(gSearch(s))}" target="_blank" rel="noopener">到 Google 地圖看 ↗</a>`
     : !P.g ? `<span class="note">Google 評分</span><b style="font-size:16px">讀取中…</b>`
-      : g ? `<span class="note">Google 評分</span><b>★ ${g.p.rating ? g.p.rating.toFixed(1) : "–"}</b><span class="note">${(g.p.userRatingCount || 0).toLocaleString("zh-TW")} 則評論</span>`
+      : g ? `<span class="note">Google 評分</span><b>★ ${g.p.rating ? g.p.rating.toFixed(1) : "–"}</b><span class="note">${g.p.userRatingCount.toLocaleString("zh-TW")} 則評論</span>`
         : `<span class="note">Google 評分</span><span class="note">${gErrText(P.g.err)}</span>`;
-  $("#pbody").innerHTML = `<div class="phero">${cvHTML(s, { cls: "", link: 1, fav: 1 })}</div><div class="pbd">
+  $("#pbody").innerHTML = `<div class="phero">${cvHTML(s, { link: 1, fav: 1, open: 1 })}</div><div class="pbd">
     <h2>${esc(s.n)}</h2>
     <div class="line mute">${c.e} ${esc(c.n)}・${esc(AREA_NAMES[s.a] || "")}${d < 1e9 ? "・📍 " + fmtDist(d) : ""}</div>
-    ${g && String(g.p.businessStatus) === "CLOSED_PERMANENTLY" ? '<div class="callout" style="color:var(--bad)">⚠️ Google 顯示這家店已永久歇業，之後轉盤不會再抽到。</div>' : ""}
-    ${g && String(g.p.businessStatus) === "CLOSED_TEMPORARILY" ? '<div class="callout" style="color:var(--bad)">⚠️ Google 顯示暫停營業中</div>' : ""}
+    ${g && g.p.businessStatus === "CLOSED_PERMANENTLY" ? '<div class="callout" style="color:var(--bad)">⚠️ Google 顯示這家店已永久歇業，之後轉盤不會再抽到。</div>' : ""}
+    ${g && g.p.businessStatus === "CLOSED_TEMPORARILY" ? '<div class="callout" style="color:var(--bad)">⚠️ Google 顯示暫停營業中</div>' : ""}
     <div class="scorebox"><div class="sc">${gBox}</div><div class="sc"><span class="note">站內評分</span>${st.n ? `<b>★ ${st.avg.toFixed(1)}</b><span class="note">${st.n} 則・${st.pn ? "人均 " + money(st.price) : "還沒人記價錢"}</span>` : `<b style="font-size:16px">還沒有人評</b><span class="note">吃完來寫第一則</span>`}</div></div>
     <div class="acts"><a href="${esc(gDir(s))}" target="_blank" rel="noopener"><i>🧭</i>導航</a>${phone ? `<a href="tel:${esc(phone.replace(/[^\d+]/g, ""))}"><i>📞</i>電話</a>` : ""}<button type="button" data-a="fav"><i>${favs.has(s.id) ? "❤️" : "🤍"}</i>${favs.has(s.id) ? "已收藏" : "收藏"}</button><button type="button" data-a="eat"><i>📝</i>記一餐</button><button type="button" data-a="share"><i>📤</i>分享</button><button type="button" data-a="hide"><i>🙈</i>不想再抽</button></div>
     <div class="ptabs" role="tablist">${[["info", "總覽"], ["g", `Google 評論${g ? `（${nG}）` : ""}`], ["c", `大家評論${nC ? `（${nC}）` : ""}`], ["ph", "照片"]].map(([k, l]) => `<button type="button" role="tab" data-t="${k}" class="${P.tab === k ? "on" : ""}">${l}</button>`).join("")}</div>
@@ -844,7 +945,12 @@ function renderPlace() {
   hydrate($("#pbody"));
   dlg.scrollTop = keep;
 }
-const gErrText = e => e === "quota" ? "今天全站的 Google 免費查詢額度用完了，明天會恢復" : e === "none" ? "Google 地圖上找不到這家店" : "Google 資料暫時讀不到";
+const gErrText = e => e === "quota" ? "今天全站的 Google 免費查詢額度用完了，明天下午會恢復" : e === "none" ? "Google 地圖上找不到這家店" : e === "net" ? "網路不穩，Google 資料讀不到" : "Google 資料暫時讀不到";
+function summaryHTML(g) {
+  if (!g || !g.summary) return "";
+  const sm = g.summary;
+  return `<div class="aisum"><b>✨ Google 評論重點</b><p>${esc(sm.text)}</p><div class="note">${esc(sm.disc)}・根據 ${g.p.userRatingCount.toLocaleString("zh-TW")} 則評論・<a href="${esc(g.reviewsUrl)}" target="_blank" rel="noopener">看原始評論</a>${sm.flag ? `・<a href="${esc(sm.flag)}" target="_blank" rel="noopener">回報摘要有問題</a>` : ""}</div></div>`;
+}
 function filterChips(list, cur, key) {
   const cnt = { all: list.length, good: 0, mid: 0, bad: 0 }; list.forEach(r => cnt[bucket(r)]++);
   return `<div class="chips wrap" data-fk="${key}">${BK.map(([k, l]) => `<button type="button" class="chip ${cur === k ? "on" : ""}" data-fv="${k}">${l}<span class="n">${cnt[k]}</span></button>`).join("")}</div>`;
@@ -852,30 +958,34 @@ function filterChips(list, cur, key) {
 function tabHTML() {
   const s = P.s, g = P.g && P.g.p ? P.g : null;
   if (P.tab === "info") {
-    const oi = openInfo(s), gp = g && gPrice(g.p), hrs = g && g.p.regularOpeningHours && g.p.regularOpeningHours.weekdayDescriptions;
-    const web = (g && isHttps(g.p.websiteURI) && g.p.websiteURI) || (isHttps(s.web) && s.web) || "";
+    const oi = openInfo(s), gp = g && gPrice(g.p), pr = priceOf(s);
+    const web = (g && g.p.web) || (isHttps(s.web) && s.web) || "";
     const row = (k, v) => v ? `<div><span>${k}</span><span>${v}</span></div>` : "";
-    return `<div class="info">
-      ${row("價位", esc(priceOf(s).txt) + (priceOf(s).src === "估" ? `（依「${esc(catOf(s.c).n)}」類型估計）` : `（${priceOf(s).src}）`) + (gp && priceOf(s).src !== "Google" ? `<br><span class="note">Google 價位：${esc(gp.txt)}</span>` : ""))}
-      ${row("營業時間", hrs && hrs.length ? hrs.map(esc).join("<br>") : s.hours ? (oi ? `<b style="color:${oi.open ? "var(--good)" : "var(--bad)"}">${oi.open ? "現在營業中" : "現在休息中"}</b>・今天 ${esc(oi.today)}<br>` : "") + `<span class="note">${esc(s.hours)}（OpenStreetMap）</span>` : `<span class="note">沒有資料</span>`)}
-      ${row("地址", esc((g && g.p.formattedAddress) || s.addr || ""))}
-      ${row("電話", esc((g && g.p.nationalPhoneNumber) || s.phone || ""))}
+    const hours = g && g.p.hours.length ? (oi ? `<b style="color:${oi.open ? "var(--good)" : "var(--bad)"}">${oi.open ? "現在營業中" : "現在休息中"}</b><br>` : "") + g.p.hours.map(esc).join("<br>")
+      : s.hours ? (oi ? `<b style="color:${oi.open ? "var(--good)" : "var(--bad)"}">${oi.open ? "現在營業中" : "現在休息中"}</b>・今天 ${esc(oi.today)}<br>` : "") + `<span class="note">${esc(s.hours)}（OpenStreetMap）</span>` : `<span class="note">沒有資料</span>`;
+    return `${summaryHTML(g)}<div class="info">
+      ${row("價位", esc(pr.txt) + (pr.src === "估" ? `（依「${esc(catOf(s.c).n)}」類型估計）` : `（${pr.src}）`) + (gp && pr.src !== "Google" ? `<br><span class="note">Google 價位：${esc(gp.txt)}</span>` : ""))}
+      ${row("營業時間", hours)}
+      ${row("地址", esc((g && g.p.address) || s.addr || ""))}
+      ${row("電話", esc((g && g.p.phone) || s.phone || ""))}
       ${row("網站", web ? `<a href="${esc(web)}" target="_blank" rel="noopener">${esc(web.replace(/^https:\/\//, "").slice(0, 40))}</a>` : "")}
     </div>
-    ${g && (P.g.far || (g.p.displayName && g.p.displayName !== s.n)) ? `<div class="callout">Google 上對到的是「${esc(g.p.displayName || "")}」，請確認是不是同一家。</div>` : ""}
-    ${g && g.reviews.length ? `<h3 style="margin-top:14px">Google 評論精選</h3>${gRevHTML(g.reviews.slice(0, 2))}<button type="button" class="btn ghost sm" data-t="g">看 Google 評論（好評／負評）›</button>` : ""}
+    ${g && (P.g.far || (g.p.name && g.p.name !== s.n)) ? `<div class="callout">Google 上對到的是「${esc(g.p.name)}」${g.p.address ? "（" + esc(g.p.address) + "）" : ""}，請確認是不是同一家。</div>` : ""}
+    ${g && g.reviews.length ? `<h3 style="margin-top:14px">Google 評論精選</h3>${gRevHTML(g.reviews.slice(0, 2))}<button type="button" class="btn ghost sm" data-t="g">看更多 Google 評論（好評／負評）›</button>` : ""}
     <div class="row" style="margin-top:14px"><a class="btn ghost sm" href="${esc(g ? g.url : gSearch(s))}" target="_blank" rel="noopener">在 Google 地圖開啟 ↗</a><button type="button" class="btn ghost sm" data-a="closed">回報已歇業</button></div>`;
   }
   if (P.tab === "g") {
-    if (!CFG.mapsKey) return `<p class="note">沒有設定 Google 金鑰。</p><a class="btn wide" href="${esc(gSearch(s))}" target="_blank" rel="noopener">到 Google 地圖看評論 ↗</a>`;
+    if (!CFG.mapsKey) return `<a class="btn wide" href="${esc(gSearch(s))}" target="_blank" rel="noopener">到 Google 地圖看評論 ↗</a>`;
     if (!P.g) return `<p class="note">讀取 Google 評論中…</p>`;
     if (!g) return `<p class="note">${gErrText(P.g.err)}</p><a class="btn wide" href="${esc(gSearch(s))}" target="_blank" rel="noopener">直接到 Google 地圖看 ↗</a>`;
-    const L = g.reviews.filter(r => P.gf === "all" || bucket(r.rating || 0) === P.gf);
-    return `<div class="sc" style="margin-bottom:8px"><b>★ ${g.p.rating ? g.p.rating.toFixed(1) : "–"} <span class="stars" style="font-size:18px">${starStr(g.p.rating)}</span></b><span class="note">${(g.p.userRatingCount || 0).toLocaleString("zh-TW")} 則 Google 評論</span></div>
-      ${filterChips(g.reviews.map(r => r.rating || 0), P.gf, "g")}
-      ${L.length ? gRevHTML(L) : `<div class="callout">Google 給的這幾則裡沒有${P.gf === "bad" ? "負評" : P.gf === "mid" ? "3 星評論" : "好評"}。想看更多，按下面的按鈕到 Google 地圖，把排序改成「${P.gf === "good" ? "最高評分" : "最低評分"}」。</div>`}
-      <a class="btn red wide" style="margin-top:10px" href="${esc(P.g.reviewsUrl)}" target="_blank" rel="noopener">看全部 ${(g.p.userRatingCount || 0).toLocaleString("zh-TW")} 則 Google 評論 ↗</a>
-      <p class="note">Google 每家店只提供 ${g.reviews.length || 5} 則「最相關」的評論，完整評論和排序（最新、最低評分）要到 Google 地圖看。</p>`;
+    const L = g.reviews.filter(r => P.gf === "all" || bucket(r.rating) === P.gf);
+    const more = g.more === 0 ? `<button type="button" class="btn wide" data-a="more">🌏 載入更多 Google 評論（英文、日文的評論，最多再 10 則）</button><p class="note">Google 每次只給 5 則；換語言查可以拿到另外的評論。會用掉全站每日額度 2 次。</p>`
+      : g.more === 1 ? `<p class="note">載入更多評論中…</p>` : g.more === 3 ? `<p class="note">今天的 Google 額度用完了，明天再試。</p>` : `<p class="note">已載入所有能拿到的 Google 評論，共 ${g.reviews.length} 則。</p>`;
+    return `${summaryHTML(g)}<div class="sc" style="margin:8px 0"><b>★ ${g.p.rating ? g.p.rating.toFixed(1) : "–"} <span class="stars" style="font-size:18px">${starStr(g.p.rating)}</span></b><span class="note">共 ${g.p.userRatingCount.toLocaleString("zh-TW")} 則 Google 評論，這裡顯示 ${g.reviews.length} 則</span></div>
+      ${filterChips(g.reviews.map(r => r.rating), P.gf, "g")}
+      ${L.length ? gRevHTML(L) : `<div class="callout">目前拿到的評論裡沒有${P.gf === "bad" ? "負評" : P.gf === "mid" ? "3 星評論" : "好評"}。${g.more === 0 ? "可以按下面「載入更多」，或" : ""}到 Google 地圖把排序改成「${P.gf === "good" ? "最高評分" : "最低評分"}」。</div>`}
+      <div style="margin-top:10px">${more}</div>
+      <a class="btn red wide" style="margin-top:10px" href="${esc(g.reviewsUrl)}" target="_blank" rel="noopener">到 Google 地圖看全部 ${g.p.userRatingCount.toLocaleString("zh-TW")} 則評論 ↗</a>`;
   }
   if (P.tab === "c") {
     const st = stat(s);
@@ -906,10 +1016,11 @@ function tabHTML() {
   }
   return "";
 }
+const LANG_NAME = { en: "英文", ja: "日文", ko: "韓文", "zh-Hans": "簡中" };
 function gRevHTML(list) {
   return list.map(x => {
-    const a = x.authorAttribution || {}, u = isHttps(a.uri) ? a.uri : "", r = x.rating || 0;
-    return `<div class="rv ${r <= 2 ? "bad" : ""}"><div class="who"><span class="stars">${starStr(r)}</span>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(a.displayName || "Google 使用者")}</b></a>` : `<b>${esc(a.displayName || "Google 使用者")}</b>`}<span class="note">${esc(x.relativePublishTimeDescription || "")}</span></div>${x.text ? `<p>${esc(x.text)}</p>` : ""}</div>`;
+    const foreign = x.lang && !/^zh-(Hant|TW)/i.test(x.lang) && x.lang !== "zh";
+    return `<div class="rv ${x.rating <= 2 ? "bad" : ""}"><div class="who"><span class="stars">${starStr(x.rating)}</span>${x.uri ? `<a href="${esc(x.uri)}" target="_blank" rel="noopener"><b>${esc(x.author)}</b></a>` : `<b>${esc(x.author)}</b>`}<span class="note">${esc(x.time)}</span>${foreign ? `<span class="tag">${esc(LANG_NAME[x.lang] || x.lang)}評論</span>` : ""}</div>${x.text ? `<p>${esc(x.text)}</p>` : ""}${foreign && x.text ? `<a class="note" href="https://translate.google.com/?sl=auto&tl=zh-TW&op=translate&text=${encodeURIComponent(x.text.slice(0, 1500))}" target="_blank" rel="noopener">翻成中文 ↗</a>` : ""}</div>`;
   }).join("");
 }
 $("#pbody").onclick = async e => {
@@ -925,6 +1036,7 @@ $("#pbody").onclick = async e => {
   if (a === "eat") { $("#dlgp").close(); openMeal(s.n, null, s); }
   if (a === "share") share(s);
   if (a === "morephoto") { P.gph += 3; renderPlace(); }
+  if (a === "more") { const p = moreReviews(s); renderPlace(); await p; if (P.s === s) renderPlace(); }
   if (a === "hide") {
     if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.lastChild.textContent = "確定？"; return; }
     try { await api.hide(s.id); toast("好，之後不會再抽到這家（可到「群組」恢復）"); $("#dlgp").close(); } catch (err) { toast("操作失敗"); }
@@ -1090,13 +1202,19 @@ function renderAll() { cancelAnimationFrame(rq); rq = requestAnimationFrame(() =
 let sq = 0;
 function renderSoon() { clearTimeout(sq); sq = setTimeout(() => { renderShops(); renderLastWin(); renderRecent(); }, 50); }
 // 對話框點背景就關閉
-for (const d of $$("#dlgwin,#dlgp,#dlgv")) d.addEventListener("click", e => { if (e.target === d) d.close(); });
+for (const d of $$("#dlgwin,#dlgp,#dlgv,#dlgloc")) d.addEventListener("click", e => { if (e.target === d) d.close(); });
 
+locLabel(); if (me) $("#sort").value = "near";
 renderFilters(); route(); renderAll(); renderGroup();
 initFirebase();
-loadPlaces().then(({ items, src }) => {
+async function startLoad() {
+  $("#databanner").hidden = true;
+  const { items, src, t } = await loadPlaces();
   S.places = items;
-  $("#dataSrc").textContent = src === "fail" ? "店家資料下載失敗，先用備用清單" : `淡水店家資料 ${items.length} 家（OpenStreetMap${src === "stale" ? "，舊資料" : ""}）`;
-  if (src === "fail") toast("店家資料下載失敗，先用備用清單");
+  const day = t ? new Date(t).toLocaleDateString("zh-TW") : "";
+  S.dataInfo = src === "fail" ? "" : `店家資料 ${day} 更新（OpenStreetMap）`;
+  $("#dataSrc").textContent = src === "fail" ? "店家資料下載失敗" : `淡水店家 ${items.length} 家・${S.dataInfo}${src === "stale" ? "（舊資料）" : ""}`;
+  if (src === "fail") { $("#databanner").innerHTML = `😢 淡水店家資料下載失敗（資料來源伺服器太忙），現在只有 ${BASE.length} 家備用名單。<button type="button" class="btn sm red" id="retryload">重新下載</button>`; $("#databanner").hidden = false; $("#retryload").onclick = startLoad; }
   renderAll();
-});
+}
+startLoad();
