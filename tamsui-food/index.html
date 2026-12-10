@@ -44,6 +44,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[t
 .lab{font-weight:700;font-size:14px;color:var(--mute);margin:10px 0 2px;display:block}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
+.chips:not(.wrap){-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:28px}
 .chips.wrap{flex-wrap:wrap}
 .chip{flex:none;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 13px;font:700 15px "Noto Sans TC";min-height:40px;cursor:pointer;white-space:nowrap}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -153,6 +154,13 @@ dialog.sheet{width:min(100vw,680px)}
 .info>div>span:first-child{color:var(--mute)}
 .photo{width:100%;max-height:70vh;object-fit:contain;border-radius:12px;background:#000;display:block}
 .callout{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px;margin:8px 0}
+.aisum{background:linear-gradient(135deg,light-dark(#eef4ff,#1b2433),light-dark(#f6efff,#271d33));border:1px solid light-dark(#d6e2ff,#33415c);border-radius:16px;padding:12px 14px;margin:8px 0 12px}
+.aisum p{margin:6px 0;white-space:pre-line;line-height:1.7}
+.aisum.small{font-size:14px;text-align:start;margin:10px 0 0;padding:10px 12px}
+.hint{margin:0 0 4px;min-height:1em}
+#databanner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin:0 0 12px;color:var(--bad)}
+#databanner[hidden]{display:none}
+.spots{display:flex;flex-wrap:wrap;gap:8px}
 dialog.win{width:min(92vw,430px);overflow:visible;background:transparent}
 .winc{background:var(--card);border-radius:24px;overflow:hidden;border:4px solid var(--yel);box-shadow:0 0 0 4px var(--red),0 20px 60px rgba(0,0,0,.5);animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
@@ -188,17 +196,19 @@ code{background:var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anyw
 <body>
 <header>
   <a class="brand" href="#spin">🎡 淡水<span>今天</span>吃什麼</a>
-  <button class="pill" id="locbtn" title="用定位找附近的店">📍 <span id="locinfo">開啟定位</span></button>
+  <button class="pill" id="locbtn" title="用定位找附近的店">📍 <span id="locinfo">選擇位置</span></button>
   <button class="iconbtn" id="mutebtn" aria-label="音效開關">🔊</button>
 </header>
 <nav class="tabs" id="nav">
   <a href="#spin"><i>🎡</i>轉盤</a><a href="#map"><i>🔍</i>探索</a><a href="#log"><i>📒</i>紀錄</a><a href="#stats"><i>📊</i>統計</a><a href="#group"><i>👥</i>群組</a>
 </nav>
 <main>
+<div class="callout" id="databanner" hidden></div>
 <section id="p-spin">
   <div class="hero"><h1>今天<em>吃什麼</em>？轉了再說！</h1><p class="note" id="poolinfo" aria-live="polite">載入店家中…</p></div>
   <div class="chips" data-f="meal"></div>
   <div class="chips" data-f="cat"></div>
+  <p class="note hint" data-f="hint"></p>
   <div class="wheelwrap"><div class="wheelbox" id="wbox"><div class="ptr" id="ptr"></div><div class="bulbs" id="bulbs"></div><canvas id="wheel" aria-label="美食轉盤"></canvas><button class="hub" id="go">轉!</button></div></div>
   <div class="cheer" id="cheer" aria-live="polite"></div>
   <div class="spinbar"><button class="btn ghost sm" id="reshuffle">🔀 換一批店</button><span class="note" id="slicecount"></span></div>
@@ -212,6 +222,7 @@ code{background:var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anyw
     <input id="q" type="search" placeholder="搜尋店名、類型，例如：阿給、拉麵、咖啡" aria-label="搜尋店家">
     <div class="chips" data-f="meal" style="margin-top:6px"></div>
     <div class="chips" data-f="cat"></div>
+    <p class="note hint" data-f="hint"></p>
   </div>
   <div class="row" style="justify-content:space-between">
     <div class="seg" id="view"><button data-v="list" class="on">📋 清單</button><button data-v="map">🗺️ 地圖</button></div>
@@ -245,6 +256,17 @@ code{background:var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anyw
 </main>
 
 <dialog id="dlgwin" class="win"><canvas id="confetti" aria-hidden="true"></canvas><form method="dialog" style="padding:0;display:block"><div class="winc"><div class="ribbon">🎉 恭喜抽中 🎉</div><div id="winbody"></div></div></form></dialog>
+
+<dialog id="dlgloc"><form method="dialog">
+  <h2 style="margin:0">📍 你在哪裡？</h2>
+  <p class="note" style="margin:0">設定位置後，店家會由近到遠排，也可以只看附近的店。</p>
+  <button type="button" class="btn red wide" id="gpsbtn">📡 用手機定位（最準）</button>
+  <p class="note" id="gpsmsg" style="margin:0" aria-live="polite"></p>
+  <div class="lab">或選一個淡水的地點（大約位置）</div>
+  <div class="spots" id="spots"></div>
+  <button type="button" class="btn ghost wide" id="pickmap">🗺️ 在地圖上點我的位置</button>
+  <div class="row" style="justify-content:space-between"><button type="button" class="btn ghost sm" id="clearloc">不用位置（看全淡水）</button><button class="btn ghost sm" value="cancel">關閉</button></div>
+</form></dialog>
 
 <dialog id="dlgp" class="sheet"><form method="dialog" style="padding:0;display:block"><button class="xbtn" aria-label="關閉">✕</button><div id="pbody"></div></form></dialog>
 
