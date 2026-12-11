@@ -13,6 +13,7 @@
 /* 夜市抽獎攤 × 外送 App：上方招牌、下方分頁列、卡片有大圖 */
 :root{color-scheme:light dark;--bg:light-dark(#fff7ea,#17110e);--card:light-dark(#ffffff,#271d18);--ink:light-dark(#2b1a12,#fbeee0);--mute:light-dark(#7a6253,#b9a594);--red:#d8342a;--red2:#a3221a;--yel:#ffc83d;--sea:light-dark(#0f6b75,#5cc3cc);--line:light-dark(#f0dfc8,#43332a);--soft:light-dark(#fff1d6,#33261f);--good:light-dark(#1d7a3c,#6fd393);--bad:light-dark(#b3261e,#ff9d94);--sh:0 6px 18px light-dark(rgba(120,60,20,.12),rgba(0,0,0,.4))}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 a{color:var(--sea)}
@@ -64,7 +65,8 @@ input[type=checkbox]{width:auto;min-height:auto;accent-color:var(--red)}
 .hero h1 em{font-style:normal;color:var(--red)}
 .wheelwrap{display:grid;place-items:center;padding:26px 0 6px}
 .wheelbox{position:relative;width:min(86vw,440px);aspect-ratio:1}
-.wheelbox canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 0 0 9px var(--red2),0 0 0 17px var(--yel),0 0 0 19px var(--red2),0 16px 34px rgba(0,0,0,.32)}
+.wheelbox::before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 9px var(--red2),0 0 0 17px var(--yel),0 0 0 19px var(--red2),0 16px 34px rgba(0,0,0,.32)}
+.wheelbox canvas{position:relative;width:100%;height:100%;display:block;border-radius:50%;will-change:transform;transform-origin:50% 50%}
 .ptr{position:absolute;left:50%;top:-24px;transform:translateX(-50%);transform-origin:50% 20%;width:0;height:0;border:17px solid transparent;border-top:38px solid var(--ink);filter:drop-shadow(0 3px 2px rgba(0,0,0,.4));z-index:4}
 .ptr.tk1{animation:tk1 .14s ease-out}.ptr.tk2{animation:tk2 .14s ease-out}
 @keyframes tk1{50%{transform:translateX(-50%) rotate(-16deg)}}@keyframes tk2{50%{transform:translateX(-50%) rotate(-16deg)}}
@@ -72,7 +74,7 @@ input[type=checkbox]{width:auto;min-height:auto;accent-color:var(--red)}
 .bulbs i{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff6c8;box-shadow:0 0 8px #ffe27a}
 .spinning .bulbs i{animation:blink .32s steps(1) infinite}.spinning .bulbs i:nth-child(even){animation-delay:.16s}
 .won .bulbs i{animation:blink .14s steps(1) infinite}.won .bulbs i:nth-child(even){animation-delay:.07s}
-@keyframes blink{0%{background:#fff6c8;box-shadow:0 0 12px #ffe27a}50%{background:#ff6b3d;box-shadow:0 0 3px #ff6b3d}}
+@keyframes blink{0%{opacity:1}50%{opacity:.25}}
 .hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:25%;aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ff6a5c,var(--red) 55%,var(--red2));color:#fff;font:900 clamp(20px,5vw,28px) "Noto Sans TC";box-shadow:0 0 0 6px var(--yel),0 0 0 8px var(--red2),0 6px 14px rgba(0,0,0,.35);cursor:pointer;z-index:3}
 .hub:disabled{cursor:wait}
 .hub:not(:disabled){animation:breathe 1.8s ease-in-out infinite}
@@ -125,8 +127,8 @@ dialog::backdrop{background:rgba(20,10,5,.6)}
 dialog form{padding:18px;display:grid;gap:10px}
 dialog.sheet>form{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 dialog.sheet{width:min(100vw,680px)}
-#dlgloc,#dlg,#dlg2,#dlgf{width:min(94vw,520px)}
-@media(max-width:600px){dialog.sheet,#dlgloc,#dlg,#dlg2,#dlgf{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:22px 22px 0 0;max-height:94dvh}}
+#dlgloc,#dlg,#dlg2,#dlgf,#dlg3,#dlgc{width:min(94vw,520px)}
+@media(max-width:600px){dialog.sheet,#dlgloc,#dlg,#dlg2,#dlgf,#dlg3,#dlgc{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:22px 22px 0 0;max-height:94dvh}}
 .xbtn{position:absolute;right:10px;top:10px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer}
 .phero .cv{height:min(40vh,300px)}
 .xstick{position:sticky;display:block;top:10px;right:auto;margin:10px 10px -50px auto}
@@ -134,7 +136,7 @@ dialog.sheet{width:min(100vw,680px)}
 .pbd h2{font-size:24px;margin:0 0 4px;line-height:1.25;padding-inline-end:6px}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
 @media(min-width:560px){.acts{grid-template-columns:repeat(6,1fr)}}
-.winb .acts{grid-template-columns:repeat(5,1fr)}
+.winb .acts{grid-template-columns:repeat(6,1fr)}.winb .acts.c3{grid-template-columns:repeat(3,1fr)}
 .acts a,.acts button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:var(--soft);border-radius:14px;padding:8px 2px;font:700 13px "Noto Sans TC";color:var(--ink);text-decoration:none;cursor:pointer;min-height:60px;justify-content:center}
 .acts i{font-style:normal;font-size:20px}
 .scorebox{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
@@ -195,6 +197,11 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .scroll{overflow-x:auto}
 code{background:var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:5.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:5em minmax(0,1fr) 4.8em}}
+.chips.act{padding-top:0}.chips.act[hidden]{display:none}
+.chip.act{background:light-dark(#fff3c4,#3a2f12);border-color:var(--yel);font-size:13px;min-height:34px;padding:3px 10px}.chip.act b{margin-inline-start:4px;opacity:.6}
+.tg{display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;font-size:15px;cursor:pointer}.tg input{margin-top:5px;width:18px;height:18px}
+.custom .mrow,.custom .chips.act,.custom .shoponly,.custom .hint{display:none!important}
+.p3{display:grid;gap:8px;margin:10px 0 16px}.p3 .shop{cursor:pointer}
 /* ---------- 手機專用（600px 以下）---------- */
 .mrow{display:flex;gap:8px;align-items:center}.mrow .chips{flex:1}
 .fbtn{display:none;flex:none;align-items:center;gap:4px;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 12px;font:700 15px "Noto Sans TC";min-height:40px;cursor:pointer;margin-bottom:4px}
@@ -220,7 +227,7 @@ code{background:var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anyw
   .hero h1{display:none}.hero{margin:0 0 6px}.hero .note{margin:0}
   .wheelwrap{padding:28px 0 4px}
   .wheelbox{width:clamp(220px,min(80vw,100dvh - 330px),420px)}
-  .wheelbox canvas{box-shadow:0 0 0 7px var(--red2),0 0 0 13px var(--yel),0 0 0 15px var(--red2),0 12px 26px rgba(0,0,0,.3)}
+  .wheelbox::before{box-shadow:0 0 0 7px var(--red2),0 0 0 13px var(--yel),0 0 0 15px var(--red2),0 12px 26px rgba(0,0,0,.3)}
   .ptr{top:-22px;border-width:14px;border-top-width:32px}
   .cheer{font-size:18px;min-height:28px;margin:10px 0 0}
   .lastwin{padding:8px;margin-top:10px}.lastwin .cv{width:60px;height:60px}.lastwin b{font-size:17px}
@@ -250,7 +257,7 @@ code{background:var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anyw
   .acts{gap:6px;margin:10px 0}
   .acts a,.acts button{flex-direction:row;gap:5px;min-height:44px;padding:6px 4px;font-size:13px}
   .acts i{font-size:17px}
-  .winb .acts{gap:4px}.winb .acts a,.winb .acts button{flex-direction:column;gap:0;min-height:54px;font-size:12px;white-space:nowrap;padding:6px 0}
+  .winb .acts,.winb .acts.c3{gap:4px;grid-template-columns:repeat(3,1fr)}.winb .acts a,.winb .acts button{flex-direction:column;gap:0;min-height:54px;font-size:12px;white-space:nowrap;padding:6px 0}
   .winb{padding:10px 12px 14px}
   .sc{padding:8px 10px}.sc b{font-size:24px}
   .ptabs{position:sticky;top:0;z-index:4;background:var(--card);margin:12px -14px 10px;padding:0 56px 0 6px}
@@ -278,11 +285,14 @@ code{background:var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anyw
 <section id="p-spin">
   <div class="hero"><h1>今天<em>吃什麼</em>？轉了再說！</h1><p class="note" id="poolinfo" aria-live="polite">載入店家中…</p></div>
   <div class="mrow"><button type="button" class="fbtn" data-openf aria-label="篩選">⚙️<span>篩選</span><b data-fcount></b></button><div class="chips" data-f="meal"></div></div>
+  <div class="chips act" data-f="act" hidden></div>
   <div class="chips dsk" data-f="cat"></div>
   <p class="note hint dsk" data-f="hint"></p>
   <div class="wheelwrap"><div class="wheelbox" id="wbox"><div class="ptr" id="ptr"></div><div class="bulbs" id="bulbs"></div><canvas id="wheel" aria-label="美食轉盤"></canvas><button class="hub" id="go">轉!</button></div></div>
   <div class="cheer" id="cheer" aria-live="polite"></div>
-  <div class="spinbar"><button class="btn ghost sm" id="reshuffle">🔀 換一批店</button><span class="note" id="slicecount"></span></div>
+  <div class="spinbar"><button class="btn ghost sm" id="reshuffle">🔀 換一批店</button><button class="btn ghost sm shoponly" id="pick3">🎯 抽 3 家比一比</button><button class="btn red sm" id="relaxbtn" hidden>↩ 一鍵放寬條件</button></div>
+  <p class="note" id="slicecount" style="text-align:center;margin:6px 0 0"></p>
+  <div class="row c" style="margin-top:8px"><div class="seg" id="mode"><button data-m="shop" class="on">🏪 淡水店家</button><button data-m="custom">✏️ 自訂選項</button></div></div>
   <div id="lastwin"></div>
   <details class="panel filt dsk"><summary>⚙️ 篩選與轉盤設定 <span class="note" data-fsum></span></summary><div data-f="more"></div></details>
   <div class="panel" id="recentbox" hidden><h3>🕘 最近抽到</h3><div class="recent" id="recent"></div></div>
@@ -292,6 +302,7 @@ code{background:var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anyw
   <div class="searchbar">
     <input id="q" type="search" placeholder="搜尋店名、類型，例如：阿給、拉麵、咖啡" aria-label="搜尋店家">
     <div class="mrow" style="margin-top:6px"><button type="button" class="fbtn" data-openf aria-label="篩選">⚙️<span>篩選</span><b data-fcount></b></button><div class="chips" data-f="meal"></div></div>
+    <div class="chips act" data-f="act" hidden></div>
     <div class="chips dsk" data-f="cat"></div>
     <p class="note hint dsk" data-f="hint"></p>
   </div>
@@ -342,12 +353,25 @@ code{background:var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anyw
 <dialog id="dlgf" class="sheet"><form method="dialog" class="fsheet">
   <div class="fhead"><h2>⚙️ 篩選</h2><button class="xbtn" aria-label="關閉">✕</button></div>
   <div class="fbody">
-    <div class="lab">細分類 <span class="note">（可以複選）</span></div>
+    <div data-f="more"></div>
+    <div class="lab">🍽️ 細分類 <span class="note">（可以複選）</span></div>
     <div class="chips wrap" data-f="cat"></div>
     <p class="note hint" data-f="hint"></p>
-    <div data-f="more"></div>
   </div>
   <div class="ffoot"><button class="btn red wide" value="ok" data-fres>看結果</button></div>
+</form></dialog>
+
+<dialog id="dlg3" class="sheet"><form method="dialog" class="fsheet">
+  <div class="fhead"><h2>🎯 抽 3 家比一比</h2><button class="xbtn" aria-label="關閉">✕</button></div>
+  <div class="fbody" id="p3"></div>
+  <div class="ffoot"><button type="button" class="btn ghost wide" id="re3">🔀 再抽 3 家</button></div>
+</form></dialog>
+
+<dialog id="dlgc" class="sheet"><form method="dialog">
+  <h2 style="margin:0">✏️ 自訂轉盤選項</h2>
+  <p class="note" style="margin:0">一行一個（也可以用逗號分開），最多 40 個。只存在這台裝置。適合「大家各提一個想吃的」或不在清單上的選擇。</p>
+  <textarea id="ctext" rows="9" placeholder="例如：&#10;滷肉飯&#10;拉麵&#10;火鍋"></textarea>
+  <div class="row" style="justify-content:flex-end"><button class="btn ghost" value="cancel" formnovalidate>取消</button><button class="btn red" value="ok">放上轉盤</button></div>
 </form></dialog>
 
 <dialog id="dlgp" class="sheet"><form method="dialog" style="padding:0;display:block"><button class="xbtn xstick" aria-label="關閉">✕</button><div id="pbody"></div></form></dialog>

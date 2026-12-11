@@ -487,7 +487,6 @@ function priceOf(s) {
   if (gp) return { v: (gp.lo + gp.hi) / 2, txt: gp.txt, src: "Google" };
   const c = catOf(s.c); return { v: (c.lo + c.hi) / 2, txt: `$${c.lo}–${c.hi}`, src: "估" };
 }
-const priceLv = v => v < 150 ? 1 : v <= 300 ? 2 : 3;
 const ratingHTML = s => {
   const r = ratingOf(s);
   if (r) return `<span><span class="stars">★</span> <b>${r.v.toFixed(1)}</b> <span class="mute">(${r.n.toLocaleString("zh-TW")}) ${r.src}</span></span>`;
@@ -540,9 +539,14 @@ $("#pickmap").onclick = () => { $("#dlgloc").close(); picking = true; location.h
 $("#clearloc").onclick = () => { clearMe(); $("#dlgloc").close(); toast("不用位置，顯示全淡水"); };
 
 // ---------- 篩選 ----------
-const F = { g: "all", c: new Set(), a: null, near: 0, r: 0, p: 0, n: 20, open: false, norep: false };
-{ const x = lsGet("tsfood.pref", {}); if (GROUP[x.g] || x.g === "all") F.g = x.g; if ([10, 20, 30, 40].includes(x.n)) F.n = x.n; }
-const savePref = () => lsSet("tsfood.pref", { g: F.g === "fav" ? "all" : F.g, n: F.n });
+// 評分區間 [代號, 文字, 下限, 上限(不含)]；價位用「每人大約花費」的中間值
+const RATE = [["0", "不限", 0, 99], ["35", "★ 3.5 以上", 3.5, 99], ["3539", "★ 3.5～3.9", 3.5, 4], ["40", "★ 4 以上", 4, 99], ["4044", "★ 4.0～4.4", 4, 4.5], ["45", "★ 4.5 以上", 4.5, 99]];
+const PRICE = [[0, "不限", 0, 1e9], [1, "💰 $100 以下", 0, 100], [2, "💰 $100–200", 100, 200], [3, "💰💰 $200–400", 200, 400], [4, "💰💰💰 $400 以上", 400, 1e9]];
+const F = { g: "all", c: new Set(), x: new Set(), a: null, near: 0, r: "0", unr: true, p: 0, n: 20, open: false, norep: false, fast: false, mode: "shop" };
+{ const x = lsGet("tsfood.pref", {}); if (GROUP[x.g] || x.g === "all") F.g = x.g; if ([10, 20, 30, 40].includes(x.n)) F.n = x.n; F.fast = !!x.fast; if (x.mode === "custom") F.mode = "custom"; if (Array.isArray(x.x)) x.x.forEach(k => GROUP[k] && F.x.add(k)); }
+const savePref = () => lsSet("tsfood.pref", { g: F.g === "fav" ? "all" : F.g, n: F.n, fast: F.fast, mode: F.mode, x: [...F.x] });
+const rateRange = k => RATE.find(x => x[0] === k) || RATE[0];
+const inRate = (v, k) => { const R = rateRange(k); return v >= R[2] && v < R[3]; };
 function allShops() {
   const base = S.places.length ? S.places : BASE;
   return [...base, ...S.shops.map(s => ({ ...s, u: 1 }))].filter(s => !S.hidden.includes(s.id));
@@ -554,11 +558,14 @@ function passes(s, skipCat, skipGroup) {
   const c = catOf(s.c);
   if (!skipGroup) { if (F.g === "fav") { if (!favs.has(s.id)) return false; } else if (F.g !== "all" && c.g !== F.g) return false; }
   if (!skipCat && F.c.size && !F.c.has(c.n)) return false;
+  if (!skipGroup && F.x.has(c.g) && F.g !== c.g) return false;
   if (F.a !== null && s.a !== F.a) return false;
   if (F.near && distOf(s) > F.near) return false;
-  if (F.r) { const r = ratingOf(s); if (!r || r.v < F.r) return false; }
-  if (F.p && priceLv(priceOf(s).v) !== F.p) return false;
-  if (F.open) { const o = openInfo(s); if (!o || !o.open) return false; }
+  // 評分：大部分店還沒有讀過 Google 分數，預設「沒評分的也放進來」，只排除已知分數不在範圍內的
+  if (F.r !== "0") { const r = ratingOf(s); if (r ? !inRate(r.v, F.r) : !F.unr) return false; }
+  if (F.p) { const v = priceOf(s).v, P = PRICE[F.p]; if (v < P[2] || v >= P[3]) return false; }
+  // 只有約一成店家有營業時間：排除「確定沒開」的，不知道的保留
+  if (F.open) { const o = openInfo(s); if (o && !o.open) return false; }
   const st = stat(s); if (st.closed >= 2 && st.closed > st.n) return false;
   if (isClosedG(s)) return false;
   return true;
@@ -581,38 +588,85 @@ function renderFilters() {
   $$('[data-f="cat"]').forEach(el => { el.innerHTML = chipsHTML(cats, v => v === "*" ? !F.c.size : F.c.has(v)); bindChips(el, cats, v => { if (v === "*") F.c.clear(); else F.c.has(v) ? F.c.delete(v) : F.c.add(v); }); });
   const hint = F.c.size ? [...F.c].map(n => `${CAT[n].e} ${n}：${CAT[n].ex}`).join("　") : F.g !== "all" && F.g !== "fav" ? "包含：" + CATS.filter(c => c.g === F.g).map(c => c.n).join("、") : "";
   $$('[data-f="hint"]').forEach(el => el.textContent = hint);
-  const dist = [["all", "全淡水"], ["n500", "📍 500 公尺內"], ["n1000", "📍 1 公里內"], ["n3000", "📍 3 公里內"], ...AREA_NAMES.map((a, i) => [i, a])];
-  const price = [[0, "不限"], [1, "💰 $150 以下"], [2, "💰💰 $150–300"], [3, "💰💰💰 $300 以上"]];
-  const rate = [[0, "不限"], [4, "★ 4 以上"], [4.5, "★ 4.5 以上"]];
+  const dist = [["all", "全淡水"], ["n400", "🚶 步行 5 分（400m）"], ["n800", "🚶 步行 10 分（800m）"], ["n1500", "🚶 步行 20 分（1.5km）"], ["n3000", "🛵 騎車 10 分（3km）"], ...AREA_NAMES.map((a, i) => [i, "📌 " + a])];
+  const rated = all.filter(x => ratingOf(x)).map(x => ratingOf(x).v);
+  const rate = RATE.map(([k, l]) => [k, l, k === "0" ? null : rated.filter(v => inRate(v, k)).length]);
+  const pc = all.map(x => priceOf(x).v);
+  const price = PRICE.map(([k, l, lo, hi]) => [k, l, k ? pc.filter(v => v >= lo && v < hi).length : null]);
   const nn = [[10, "10 格"], [20, "20 格"], [30, "30 格"], [40, "40 格"]];
+  const ex = GROUPS.map(g => [g.k, (F.x.has(g.k) ? "🚫 " : "") + g.e + " " + g.n]);
+  const tog = (k, on, txt) => `<label class="tg"><input type="checkbox" data-k="${k}" ${on ? "checked" : ""}><span>${txt}</span></label>`;
   $$('[data-f="more"]').forEach(el => {
-    el.innerHTML = `<div class="lab">距離・區域 ${me ? "" : '<span class="note">（用距離要先在上方「📍」設定位置）</span>'}</div><div class="chips wrap" data-k="d">${chipsHTML(dist, v => v === "all" ? F.a === null && !F.near : typeof v === "string" ? F.near === +v.slice(1) : F.a === v)}</div>
-      <div class="lab">價位 <span class="note">（沒有實際價錢的店用類型估計）</span></div><div class="chips wrap" data-k="p">${chipsHTML(price, v => F.p === v)}</div>
-      <div class="lab">評分 <span class="note">（有讀過 Google 的用 Google 分數，其他用站內評分；沒評分的店會被濾掉）</span></div><div class="chips wrap" data-k="r">${chipsHTML(rate, v => F.r === v)}</div>
-      <div class="lab">轉盤要放幾家</div><div class="chips wrap" data-k="n">${chipsHTML(nn, v => F.n === v)}</div>
-      <label class="note" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" data-k="open" ${F.open ? "checked" : ""}> 只看現在確定營業中的（只有部分店家有營業時間資料）</label>
-      <label class="note" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" data-k="norep" ${F.norep ? "checked" : ""}> 排除這週已經吃過的</label>
-      <div class="row" style="margin-top:10px"><button type="button" class="btn ghost sm" data-k="reset">清除所有篩選</button></div>`;
+    el.innerHTML = `<div class="lab">⚡ 快速情境</div><div class="chips wrap" data-k="q">${chipsHTML(SCENES.map(x => [x[0], x[1]]), v => SCENES.find(x => x[0] === v)[2]())}</div>
+      <div class="lab">📍 距離・區域 ${me ? "" : '<span class="note">（用距離要先設定位置）</span>'}</div><div class="chips wrap" data-k="d">${chipsHTML(dist, v => v === "all" ? F.a === null && !F.near : typeof v === "string" ? F.near === +v.slice(1) : F.a === v)}</div>
+      <div class="lab">⭐ 評分 <span class="note">（數字是目前「已知分數」的店家數）</span></div><div class="chips wrap" data-k="r">${chipsHTML(rate, v => F.r === v)}</div>
+      ${tog("unr", F.unr, `還沒評分的店也放進來 <span class="note">（建議開著：Google 分數要點開店家才會讀，免費額度一天有限，所以大部分店一開始沒有分數）</span>`)}
+      <div class="lab">💰 每人預算 <span class="note">（沒有實際價錢的店依類型估計）</span></div><div class="chips wrap" data-k="p">${chipsHTML(price, v => F.p === v)}</div>
+      <div class="lab">🙅 今天不想吃 <span class="note">（點了會排除）</span></div><div class="chips wrap" data-k="x">${chipsHTML(ex, v => F.x.has(v))}</div>
+      <div class="lab">其他</div>
+      ${tog("open", F.open, "排除現在確定沒開的 <span class=\"note\">（只有約一成店家有營業時間資料，不知道的會保留）</span>")}
+      ${tog("norep", F.norep, "排除這週已經吃過的")}
+      <div class="lab">🎡 轉盤要放幾家</div><div class="chips wrap" data-k="n">${chipsHTML(nn, v => F.n === v)}</div>
+      ${tog("fast", F.fast, "⚡ 快速轉（2 秒出結果）")}
+      <div class="row" style="margin-top:12px"><button type="button" class="btn ghost sm" data-k="reset">清除所有篩選</button></div>`;
     el.onclick = e => {
       const b = e.target.closest("button"); if (!b) return;
       const k = b.closest("[data-k]") && b.closest("[data-k]").dataset.k;
-      if (k === "reset") { Object.assign(F, { g: "all", a: null, near: 0, r: 0, p: 0, open: false, norep: false }); F.c.clear(); savePref(); filtersChanged(); return; }
+      if (k === "reset") { relax(true); return; }
       if (!b.dataset.i) return; const i = +b.dataset.i;
+      if (k === "q") { const sc = SCENES[i]; sc[2]() ? sc[4]() : sc[3](); }
       if (k === "d") { const v = dist[i][0]; if (v === "all") { F.a = null; F.near = 0; } else if (typeof v === "string") { F.near = +v.slice(1); F.a = null; if (!me) openLoc(); } else { F.a = v; F.near = 0; } }
       if (k === "p") F.p = price[i][0];
       if (k === "r") F.r = rate[i][0];
+      if (k === "x") { const g = ex[i][0]; F.x.has(g) ? F.x.delete(g) : F.x.add(g); savePref(); }
       if (k === "n") { F.n = nn[i][0]; savePref(); }
       filtersChanged();
     };
-    el.onchange = e => { const k = e.target.dataset.k; if (k === "open" || k === "norep") { F[k] = e.target.checked; filtersChanged(); } };
+    el.onchange = e => { const k = e.target.dataset.k; if (["open", "norep", "unr", "fast"].includes(k)) { F[k] = e.target.checked; if (k === "fast") savePref(); filtersChanged(); } };
   });
-  const n = (F.a !== null || F.near ? 1 : 0) + (F.p ? 1 : 0) + (F.r ? 1 : 0) + (F.open ? 1 : 0) + (F.norep ? 1 : 0);
+  const n = (F.a !== null || F.near ? 1 : 0) + (F.p ? 1 : 0) + (F.r !== "0" ? 1 : 0) + (F.open ? 1 : 0) + (F.norep ? 1 : 0) + F.x.size;
   $$("[data-fsum]").forEach(el => el.textContent = n ? `（已套用 ${n} 個條件）` : "");
   $$("[data-fcount]").forEach(el => el.textContent = n + F.c.size || "");
   const pn = pool().length;
   $$("[data-fres]").forEach(el => el.textContent = pn ? `看結果（${pn} 家）` : "沒有符合的店，放寬一點");
+  // 已套用的條件：一眼看到、點 ✕ 就拿掉
+  const act = [];
+  if (F.near) act.push(["near", `📍 ${F.near >= 1000 ? F.near / 1000 + " km" : F.near + " m"} 內`]);
+  if (F.a !== null) act.push(["a", "📌 " + AREA_NAMES[F.a]]);
+  if (F.r !== "0") act.push(["r", rateRange(F.r)[1] + (F.unr ? "（含未評分）" : "")]);
+  if (F.p) act.push(["p", PRICE[F.p][1]]);
+  if (F.open) act.push(["open", "🕐 排除沒開的"]);
+  if (F.norep) act.push(["norep", "🆕 這週沒吃過"]);
+  F.x.forEach(g => act.push(["x:" + g, "🚫 " + GROUP[g].n]));
+  F.c.forEach(c => act.push(["c:" + c, CAT[c].e + " " + c]));
+  $$('[data-f="act"]').forEach(el => {
+    el.hidden = !act.length;
+    el.innerHTML = act.map(([k, l]) => `<button type="button" class="chip act" data-rm="${esc(k)}">${esc(l)} <b aria-label="移除">✕</b></button>`).join("") + (act.length > 1 ? `<button type="button" class="chip act" data-rm="all">全部清除</button>` : "");
+    el.onclick = e => {
+      const b = e.target.closest("[data-rm]"); if (!b) return; const k = b.dataset.rm;
+      if (k === "all") return relax(true);
+      if (k === "near") F.near = 0; else if (k === "a") F.a = null; else if (k === "r") F.r = "0"; else if (k === "p") F.p = 0;
+      else if (k === "open" || k === "norep") F[k] = false; else if (k.startsWith("x:")) { F.x.delete(k.slice(2)); savePref(); } else if (k.startsWith("c:")) F.c.delete(k.slice(2));
+      filtersChanged();
+    };
+  });
 }
+// 快速情境：[代號, 文字, 是否已套用, 套用, 取消]
+const SCENES = [
+  ["walk", "🚶 走路 10 分鐘內", () => F.near === 800, () => { F.near = 800; F.a = null; if (!me) openLoc(); }, () => { F.near = 0; }],
+  ["cheap", "💸 $100 內吃飽", () => F.p === 1, () => { F.p = 1; }, () => { F.p = 0; }],
+  ["good", "⭐ 4 星以上", () => F.r === "40", () => { F.r = "40"; }, () => { F.r = "0"; }],
+  ["open", "🕐 排除沒開的", () => F.open, () => { F.open = true; }, () => { F.open = false; }],
+  ["new", "🆕 這週沒吃過", () => F.norep, () => { F.norep = true; }, () => { F.norep = false; }],
+  ["night", "🌙 宵夜", () => F.g === "night", () => { F.g = "night"; F.c.clear(); }, () => { F.g = "all"; }],
+  ["sweet", "🧋 下午茶甜點", () => F.g === "snack", () => { F.g = "snack"; F.c.clear(); }, () => { F.g = "all"; }]
+];
 document.addEventListener("click", e => { if (e.target.closest("[data-openf]")) { const d = $("#dlgf"); if (!d.open) { d.showModal(); d.querySelector(".fbody").scrollTop = 0; } } });
+function relax(all) {
+  Object.assign(F, { a: null, near: 0, r: "0", p: 0, open: false, norep: false }); F.x.clear(); F.c.clear();
+  if (all) F.g = "all";
+  savePref(); filtersChanged(); toast("已清除篩選");
+}
 function filtersChanged() { renderFilters(); pickSlices(); drawWheel(); shown = PAGE; renderShops(); }
 
 // ---------- 音效：全部用程式即時合成（原創旋律，沒有用到任何現成音樂） ----------
@@ -717,13 +771,26 @@ function cvHTML(s, o = {}) {
 const cv = $("#wheel"), ctx = cv.getContext("2d");
 let slices = [], rot = 0, spinning = false;
 const SLICE_COL = ["#ffc83d", "#d8342a", "#fff3d6", "#0f6b75", "#ff8a3d", "#f7a8c4", "#6a4c93", "#2a9d8f"];
+const DEF_CUSTOM = ["滷肉飯", "拉麵", "火鍋", "便當", "炒飯", "義大利麵"];
+const customItems = () => { const L = lsGet("tsfood.custom", DEF_CUSTOM); return Array.isArray(L) ? L.filter(x => typeof x === "string" && x.trim()).slice(0, 40) : DEF_CUSTOM; };
 function pickSlices() {
+  const cm = F.mode === "custom";
+  $("#p-spin").classList.toggle("custom", cm);
+  $$("#mode button").forEach(b => b.classList.toggle("on", b.dataset.m === F.mode));
+  $("#reshuffle").innerHTML = cm ? "✏️ 編輯選項" : "🔀 換一批店";
+  if (cm) {
+    slices = customItems().map((n, i) => ({ id: "cu" + i, n, c: "其他", custom: 1 }));
+    $("#poolinfo").textContent = `✏️ 自訂轉盤：${slices.length} 個選項`;
+    $("#slicecount").textContent = "抽中後可以「排除再轉」，一路淘汰到最後一個";
+    $("#relaxbtn").hidden = true; $("#go").disabled = !slices.length; return;
+  }
   const p = pool().slice();
   for (let i = p.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [p[i], p[j]] = [p[j], p[i]]; }
   slices = p.slice(0, F.n);
   $("#poolinfo").textContent = S.loading ? `⏳ 下載全部店家中，先用 ${p.length} 家精選` : p.length ? `符合條件的有 ${p.length} 家店` : (F.g === "fav" ? "還沒有收藏的店，到「探索」按 🤍 收藏" : F.near && !me ? "先按上方「📍」設定你的位置" : "沒有符合的店，放寬一下條件吧");
   $("#slicecount").textContent = slices.length ? `轉盤上 ${slices.length} 家${p.length > slices.length ? "，按「換一批」換別家" : ""}` : "";
   $("#go").disabled = !slices.length;
+  $("#relaxbtn").hidden = p.length > 0 || S.loading;
 }
 function drawWheel() {
   const W = cv.clientWidth; if (!W) return;
@@ -734,7 +801,7 @@ function drawWheel() {
   const seg = 2 * Math.PI / n, fsz = n <= 10 ? Math.min(19, W / 22) : n <= 20 ? Math.min(15, W / 28) : n <= 30 ? Math.min(13, W / 33) : Math.min(11.5, W / 38);
   const ncol = n % SLICE_COL.length === 1 ? SLICE_COL.length - 1 : SLICE_COL.length;
   for (let i = 0; i < n; i++) {
-    const a0 = rot + i * seg - Math.PI / 2, col = SLICE_COL[i % ncol];
+    const a0 = i * seg - Math.PI / 2, col = SLICE_COL[i % ncol];
     ctx.beginPath(); ctx.moveTo(r, r); ctx.arc(r, r, r, a0, a0 + seg); ctx.closePath();
     const gr = ctx.createRadialGradient(r, r, r * .2, r, r, r); gr.addColorStop(0, col); gr.addColorStop(1, shade(col));
     ctx.fillStyle = gr; ctx.fill(); ctx.strokeStyle = "rgba(120,20,10,.55)"; ctx.lineWidth = 1.5; ctx.stroke();
@@ -744,14 +811,17 @@ function drawWheel() {
     let name = slices[i].n; if ([...name].length > max) name = [...name].slice(0, max - 1).join("") + "…";
     ctx.font = `900 ${fsz}px "Noto Sans TC",sans-serif`; ctx.fillText(name, r - 12, 0);
     const tw = ctx.measureText(name).width;
-    if (n <= 20 && r - 12 - tw - 6 > r * .36) { ctx.font = `${fsz}px sans-serif`; ctx.fillText(c.e, r - 12 - tw - 4, 0); }
+    if (n <= 20 && !slices[i].custom && r - 12 - tw - 6 > r * .36) { ctx.font = `${fsz}px sans-serif`; ctx.fillText(c.e, r - 12 - tw - 4, 0); }
     ctx.restore();
   }
   ctx.beginPath(); ctx.arc(r, r, r - 1, 0, 7); ctx.strokeStyle = "rgba(0,0,0,.15)"; ctx.lineWidth = 2; ctx.stroke();
+  setRot();
 }
+// 轉的時候只旋轉畫好的圖（交給 GPU），不重畫每一格，手機上才順
+function setRot() { cv.style.transform = `rotate(${rot}rad)`; }
 function shade(hex) { const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.round(v * .82)); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
-new ResizeObserver(() => drawWheel()).observe(cv);
-$("#bulbs").innerHTML = Array.from({ length: 28 }, (_, i) => `<i style="transform:rotate(${i / 28 * 360}deg) translateY(calc(-1 * (min(86vw,440px)/2 + 13px)))"></i>`).join("");
+new ResizeObserver(() => { const W = cv.clientWidth; $("#wbox").style.setProperty("--br", (W / 2 + (W < 400 ? 10 : 13)) + "px"); drawWheel(); }).observe(cv);
+$("#bulbs").innerHTML = Array.from({ length: 28 }, (_, i) => `<i style="transform:rotate(${i / 28 * 360}deg) translateY(calc(-1 * var(--br,230px)))"></i>`).join("");
 let tkFlip = false;
 function ptrTick() { const p = $("#ptr"); p.classList.remove("tk1", "tk2"); tkFlip = !tkFlip; p.classList.add(tkFlip ? "tk1" : "tk2"); }
 $("#go").onclick = () => {
@@ -762,19 +832,42 @@ $("#go").onclick = () => {
   const n = slices.length, seg = 2 * Math.PI / n, win = Math.random() * n | 0, TAU = 2 * Math.PI;
   const base = ((-(win * seg + seg / 2)) % TAU + TAU) % TAU, cur = ((rot % TAU) + TAU) % TAU;
   const target = rot + (base - cur + TAU) % TAU + TAU * (6 + (Math.random() * 3 | 0)) + (Math.random() - .5) * seg * .6;
-  const start = rot, dur = reduced() ? 900 : 6200, t0 = performance.now();
+  const start = rot, dur = reduced() ? 900 : F.fast ? 2200 : 6200, t0 = performance.now();
   let last = Math.floor(start / seg);
   const step = now => {
     const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4);
     rot = start + (target - start) * e;
     const cs = Math.floor(rot / seg); if (cs !== last) { last = cs; tick(); ptrTick(); }
-    drawWheel();
+    setRot();
     if (k < 1) requestAnimationFrame(step);
     else { spinning = false; $("#go").disabled = false; $("#wbox").classList.remove("spinning"); done(slices[win]); }
   };
   requestAnimationFrame(step);
 };
-$("#reshuffle").onclick = () => { if (spinning) return; pickSlices(); drawWheel(); };
+$("#reshuffle").onclick = () => { if (spinning) return; if (F.mode === "custom") return openCustom(); pickSlices(); drawWheel(); };
+$("#relaxbtn").onclick = () => relax(false);
+$("#mode").onclick = e => { const b = e.target.closest("[data-m]"); if (!b || spinning) return; F.mode = b.dataset.m; savePref(); pickSlices(); drawWheel(); if (F.mode === "custom" && !lsGet("tsfood.custom", null)) openCustom(); };
+function openCustom() { $("#ctext").value = customItems().join("\n"); $("#dlgc").returnValue = ""; $("#dlgc").showModal(); }
+$("#dlgc").addEventListener("close", () => {
+  if ($("#dlgc").returnValue !== "ok") return;
+  const L = [...new Set($("#ctext").value.split(/\n|,|，|、/).map(x => x.trim().slice(0, 30)).filter(Boolean))].slice(0, 40);
+  if (L.length < 2) { toast("至少要 2 個選項"); return; }
+  lsSet("tsfood.custom", L); pickSlices(); drawWheel(); toast(`轉盤有 ${L.length} 個選項了`);
+});
+// 抽 3 家比一比：大家一起看，選一家
+function render3() {
+  const p = pool().slice(); for (let i = p.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [p[i], p[j]] = [p[j], p[i]]; }
+  const L = p.slice(0, 3);
+  $("#p3").innerHTML = L.length ? L.map(s => `<div class="p3">${cardHTML(s)}<button type="button" class="btn red wide" data-pick="${esc(s.id)}">就吃這家！</button></div>`).join("") : '<p class="empty">沒有符合的店，先放寬篩選。</p>';
+  hydrate($("#p3"));
+}
+$("#pick3").onclick = () => { if (spinning) return; ac(); render3(); $("#dlg3").showModal(); $("#p3").scrollTop = 0; };
+$("#re3").onclick = () => { tick(); render3(); };
+$("#p3").onclick = e => {
+  const pk = e.target.closest("[data-pick]"); if (pk) { const s = shopById(pk.dataset.pick); $("#dlg3").close(); if (s) done(s); return; }
+  const f = e.target.closest("[data-fav]"); if (f) { e.preventDefault(); toggleFav(f.dataset.fav); f.textContent = favs.has(f.dataset.fav) ? "❤️" : "🤍"; return; }
+  const c = e.target.closest("[data-open]"); if (c) { e.preventDefault(); const s = shopById(c.dataset.open); if (s) openPlace(s); }
+};
 
 // ---------- 中獎 ----------
 let winShop = null;
@@ -782,7 +875,8 @@ function done(s) {
   stopBGM(); winSound(); speak("恭喜！今天吃，" + s.n + "！", 700);
   $("#wbox").classList.add("won"); setTimeout(() => $("#wbox").classList.remove("won"), 3000);
   $("#cheer").textContent = "🎉 就決定是你了！";
-  pushRecent(s); renderLastWin(); showWin(s);
+  if (!s.custom) { pushRecent(s); renderLastWin(); }
+  showWin(s);
 }
 function winHTML(s, gr) {
   const c = catOf(s.c), d = distOf(s), g = gr || gMem.get(s.id) || (gOut ? { err: "quota" } : null);
@@ -791,14 +885,16 @@ function winHTML(s, gr) {
   return cvHTML(s, { link: 1 }) + `<div class="winb"><div class="k">今天就吃</div><div class="nm">${esc(s.n)}</div>
     <div class="tags"><span class="tag">${c.e} ${esc(c.n)}</span>${d < 1e9 ? `<span class="tag">📍 ${fmtDist(d)}</span>` : ""}<span class="tag">${esc(priceOf(s).txt)}${priceOf(s).src === "估" ? "（估）" : ""}</span>${stat(s).n ? `<span class="tag">站內 ★ ${stat(s).avg.toFixed(1)}</span>` : ""}</div>
     <p class="note" id="wg" style="margin:8px 0 0">${esc(gl)}</p>${g && g.summary ? `<p class="aisum small">✨ ${esc(g.summary.text.split("\n")[0])}<br><span class="note">${esc(g.summary.disc)}</span></p>` : ""}
-    <div class="acts"><a href="${esc(gDir(s))}" target="_blank" rel="noopener"><i>🧭</i>導航</a><button type="button" data-w="see"><i>📖</i>看詳情</button><button type="button" data-w="fav"><i>${favs.has(s.id) ? "❤️" : "🤍"}</i>收藏</button><button type="button" data-w="share"><i>📤</i>分享</button><button type="button" data-w="again"><i>🔄</i>再轉</button></div></div>`;
+    <div class="acts"><a href="${esc(gDir(s))}" target="_blank" rel="noopener"><i>🧭</i>導航</a><button type="button" data-w="see"><i>📖</i>看詳情</button><button type="button" data-w="fav"><i>${favs.has(s.id) ? "❤️" : "🤍"}</i>收藏</button><button type="button" data-w="share"><i>📤</i>分享</button><button type="button" data-w="out"><i>🗑️</i>排除再轉</button><button type="button" data-w="again"><i>🔄</i>再轉</button></div></div>`;
 }
 function showWin(s) {
   winShop = s;
-  const b = $("#winbody"); b.innerHTML = winHTML(s); hydrate(b);
+  const b = $("#winbody");
+  b.innerHTML = s.custom ? `<div class="winb" style="padding-top:20px"><div class="k">就決定是</div><div class="nm">${esc(s.n)}</div><div class="acts c3"><button type="button" data-w="out"><i>🗑️</i>排除再轉</button><button type="button" data-w="again"><i>🔄</i>再轉</button><button type="button" data-w="ok"><i>👌</i>就這個</button></div></div>` : winHTML(s);
+  if (!s.custom) hydrate(b);
   const d = $("#dlgwin"); if (!d.open) d.showModal();
   confetti();
-  if (CFG.mapsKey && !gMem.has(s.id)) googleInfo(s).then(r => { if (winShop === s && d.open) { b.innerHTML = winHTML(s, r); hydrate(b); } renderLastWin(); renderSoon(); });
+  if (!s.custom && CFG.mapsKey && !gMem.has(s.id)) googleInfo(s).then(r => { if (winShop === s && d.open) { b.innerHTML = winHTML(s, r); hydrate(b); } renderLastWin(); renderSoon(); });
 }
 $("#winbody").onclick = e => {
   const b = e.target.closest("[data-w]"); if (!b || !winShop) return;
@@ -807,6 +903,13 @@ $("#winbody").onclick = e => {
   if (w === "fav") { toggleFav(s.id); b.querySelector("i").textContent = favs.has(s.id) ? "❤️" : "🤍"; }
   if (w === "share") share(s);
   if (w === "again") { $("#dlgwin").close(); setTimeout(() => $("#go").click(), 150); }
+  if (w === "ok") $("#dlgwin").close();
+  // 淘汰模式：把抽中的移出這次的轉盤，剩下的再轉
+  if (w === "out") {
+    $("#dlgwin").close(); slices = slices.filter(x => x.id !== s.id); rot = 0; drawWheel(); $("#go").disabled = !slices.length;
+    $("#slicecount").textContent = slices.length ? `淘汰模式：轉盤剩 ${slices.length} 個（按「${F.mode === "custom" ? "編輯選項" : "換一批"}」恢復）` : "全部淘汰完了！";
+    if (slices.length === 1) setTimeout(() => done(slices[0]), 300); else if (slices.length) setTimeout(() => $("#go").click(), 250);
+  }
 };
 async function share(s) {
   const url = location.origin + location.pathname, text = `今天吃「${s.n}」！🎡 淡水今天吃什麼 轉盤抽的` + (s.lat ? `\n導航：${gDir(s)}` : "");
@@ -1200,7 +1303,7 @@ function renderAll() { cancelAnimationFrame(rq); rq = requestAnimationFrame(() =
 let sq = 0;
 function renderSoon() { clearTimeout(sq); sq = setTimeout(() => { renderShops(); renderLastWin(); renderRecent(); }, 50); }
 // 對話框點背景就關閉
-for (const d of $$("#dlgwin,#dlgp,#dlgv,#dlgloc,#dlgf")) d.addEventListener("click", e => { if (e.target === d) d.close(); });
+for (const d of $$("#dlgwin,#dlgp,#dlgv,#dlgloc,#dlgf,#dlg3,#dlgc")) d.addEventListener("click", e => { if (e.target === d) d.close(); });
 
 locLabel(); if (me) $("#sort").value = "near";
 renderFilters(); route(); renderAll(); renderGroup();
