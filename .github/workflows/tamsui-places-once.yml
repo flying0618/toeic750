@@ -1,0 +1,25 @@
+# 一次性：在 GitHub 的機器上下載淡水店家資料，提交 places.json 回這個分支。
+# 只在這個工作分支、而且只有這個檔案或下載腳本改動時才會跑；用完會刪掉。
+name: tamsui-food places.json (one-off)
+on:
+  push:
+    branches: [claude/tamsui-food-wheel-map-5j4obt]
+    paths: [".github/workflows/tamsui-places-once.yml", "tamsui-food/tools/build-places.mjs"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tamsui-food/tools/build-places.mjs
+      - name: commit places.json to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tamsui-food/places.json
+          git commit -m "tamsui-food: add places.json (OpenStreetMap data for 淡水區)"
+          git push origin HEAD:claude/tamsui-food-wheel-map-5j4obt
