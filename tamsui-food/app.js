@@ -1185,9 +1185,28 @@ function openMeal(shop, m, s) {
   star = m ? m.star || 0 : 0; starUI(); previewPhoto();
   $("#mpubwrap").hidden = !!m || S.mode !== "cloud"; $("#mpub").checked = true;
   $("#mwarn").textContent = S.mode === "cloud" ? "" : "目前只存在這台裝置。";
-  $("#shoplist").innerHTML = [...new Set([...allShops().map(x => x.n), ...S.meals.map(x => x.shop)])].slice(0, 2000).map(n => `<option value="${esc(n)}">`).join("");
+  shopNames = null; shopSugg();
   $("#dlg").returnValue = ""; $("#dlg").showModal();
 }
+// 店名建議：不用瀏覽器內建的 datalist（幾百個選項在手機上很卡），只顯示最多 8 個按鈕
+let shopNames = null, sgT = 0;
+function shopSugg() {
+  const q = $("#mshop").value.trim().toLowerCase(), el = $("#msugg");
+  let L, head = "";
+  if (!q) {
+    L = [...new Set([...recentList().map(r => r.n), ...[...S.meals].sort((a, b) => b.at - a.at).map(m => m.shop)])].slice(0, 8);
+    head = L.length ? "最近抽到／吃過：" : "";
+  } else {
+    if (!shopNames) shopNames = [...new Set([...allShops().map(x => x.n), ...S.meals.map(x => x.shop)])];
+    const hit = shopNames.filter(n => n.toLowerCase().includes(q));
+    if (hit.length === 1 && hit[0].toLowerCase() === q) { el.innerHTML = ""; return; }
+    L = hit.sort((a, b) => (b.toLowerCase().startsWith(q) - a.toLowerCase().startsWith(q)) || a.length - b.length).slice(0, 8);
+    head = L.length ? "" : "清單裡沒有這家，直接記也可以";
+  }
+  el.innerHTML = (head ? `<span class="note">${head}</span>` : "") + L.map(n => `<button type="button" class="chip" data-n="${esc(n)}">${esc(n)}</button>`).join("");
+}
+$("#mshop").oninput = () => { clearTimeout(sgT); sgT = setTimeout(shopSugg, 120); };
+$("#msugg").onclick = e => { const b = e.target.closest("[data-n]"); if (!b) return; $("#mshop").value = b.dataset.n; $("#msugg").innerHTML = ""; $("#mshop").blur(); };
 function previewPhoto() {
   $("#mpv").innerHTML = photoData ? `<img class="pv" src="${photoData}" alt="照片預覽"> <button type="button" class="btn ghost sm" id="rmphoto">移除照片</button>` : "";
   const r = $("#rmphoto"); if (r) r.onclick = () => { photoData = null; photoFull = ""; $("#mphoto").value = ""; previewPhoto(); };
