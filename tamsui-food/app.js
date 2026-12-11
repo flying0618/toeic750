@@ -727,7 +727,7 @@ function pickSlices() {
   const p = pool().slice();
   for (let i = p.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [p[i], p[j]] = [p[j], p[i]]; }
   slices = p.slice(0, F.n);
-  $("#poolinfo").textContent = p.length ? `符合條件的有 ${p.length} 家店` : (F.g === "fav" ? "還沒有收藏的店，到「探索」按 🤍 收藏" : F.near && !me ? "先按上方「📍」設定你的位置" : "沒有符合的店，放寬一下條件吧");
+  $("#poolinfo").textContent = S.loading ? `⏳ 下載全部店家中，先用 ${p.length} 家精選` : p.length ? `符合條件的有 ${p.length} 家店` : (F.g === "fav" ? "還沒有收藏的店，到「探索」按 🤍 收藏" : F.near && !me ? "先按上方「📍」設定你的位置" : "沒有符合的店，放寬一下條件吧");
   $("#slicecount").textContent = slices.length ? `轉盤上 ${slices.length} 家${p.length > slices.length ? "，按「換一批」換別家" : ""}` : "";
   $("#go").disabled = !slices.length;
 }
@@ -1212,8 +1212,13 @@ locLabel(); if (me) $("#sort").value = "near";
 renderFilters(); route(); renderAll(); renderGroup();
 initFirebase();
 async function startLoad() {
-  $("#databanner").hidden = true;
+  const bn = $("#databanner");
+  // 還在下載時說清楚：現在看到的 20 家只是暫時的精選，不是全部
+  S.loading = true; bn.className = "callout loading"; bn.hidden = false;
+  bn.innerHTML = `<span>⏳ 正在下載淡水全部店家資料…下載完會自動更新。現在先顯示 ${BASE.length} 家精選。</span>`;
+  const t0 = Date.now(), tick = setInterval(() => { const sp = bn.querySelector("span"); if (sp && S.loading) sp.textContent = `⏳ 正在下載淡水全部店家資料（已等 ${Math.round((Date.now() - t0) / 1000)} 秒，第一次最多約 1–2 分鐘）…下載完會自動更新。現在先顯示 ${BASE.length} 家精選。`; }, 1000);
   const { items, src, t } = await loadPlaces();
+  clearInterval(tick); S.loading = false; bn.className = "callout"; bn.hidden = true;
   S.places = items;
   const day = t ? new Date(t).toLocaleDateString("zh-TW") : "";
   S.dataInfo = src === "fail" ? "" : `店家資料 ${day} 更新（OpenStreetMap）`;
