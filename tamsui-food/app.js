@@ -143,7 +143,7 @@ const Q_AREA = `[out:json][timeout:90];area["boundary"="administrative"]["name"=
 const Q_BBOX = `[out:json][timeout:90];(${SEL.replaceAll("X", "25.13,121.395,25.27,121.53")});out center tags qt;`;
 const KEEP = ["name", "name:zh", "name:zh-Hant", "name:en", "brand", "amenity", "shop", "cuisine", "diet:vegetarian", "diet:vegan", "opening_hours", "phone", "contact:phone", "website", "contact:website", "addr:city", "addr:district", "addr:street", "addr:housenumber"];
 async function overpassOne(u, q) {
-  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 60000);
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 45000);
   try {
     const r = await fetch(u, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ac.signal });
     if (!r.ok) throw new Error(u + " HTTP " + r.status);
@@ -152,14 +152,8 @@ async function overpassOne(u, q) {
     return els;
   } finally { clearTimeout(to); }
 }
-// 兩台一組同時問，先回來的就用；都失敗再問下一組
-async function overpass(q) {
-  let err;
-  for (let i = 0; i < OVERPASS.length; i += 2) {
-    try { return await Promise.any(OVERPASS.slice(i, i + 2).map(u => overpassOne(u, q))); } catch (e) { err = e; }
-  }
-  throw err;
-}
+// 四台同時問，最快回來的就用（手機網路慢時，不用一台一台等逾時）
+async function overpass(q) { return Promise.any(OVERPASS.map(u => overpassOne(u, q))); }
 function slim(e) {
   const lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon, t = e.tags || {};
   if (lat == null || !t.name) return null;
